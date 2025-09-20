@@ -1,31 +1,23 @@
+
 "use client";
 
-import { useEffect } from "react";
-import { useCurrentUser } from "@/hooks/use-current-user";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import UserSelection from "@/components/user-selection";
+import { users } from "@/lib/data";
 
 export default function Home() {
-  const { login, currentUser } = useCurrentUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    // Automatically log in as Rohan Sharma (child01)
-    if (!currentUser || currentUser.id !== 'child01') {
-      login("child01");
-    } else if (currentUser && currentUser.id === 'child01') {
-      router.push('/dashboard');
-    }
-  }, [login, currentUser, router]);
+  const selectableUsers = users.filter(u => ['student', 'parent', 'teacher'].includes(u.role));
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-grid-zinc-700/[0.2]">
-      <div className="flex flex-col items-center text-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-lg text-muted-foreground">
-          Logging in as Rohan Sharma...
-        </p>
-      </div>
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-background">
+       <div className="w-full max-w-4xl mx-auto">
+        <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold tracking-tight text-primary">Welcome to EduVerse Architect</h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+                Select a user profile to log in and explore the application.
+            </p>
+        </div>
+        <UserSelection users={selectableUsers} />
+       </div>
     </main>
   );
 }
