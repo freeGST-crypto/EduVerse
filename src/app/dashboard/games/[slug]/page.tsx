@@ -9,7 +9,17 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+
+type CardState = {
+  value: string;
+  isFlipped: boolean;
+  isMatched: boolean;
+};
 
 export default function GamePage() {
   const params = useParams();
@@ -17,20 +27,74 @@ export default function GamePage() {
   const slug = typeof params.slug === 'string' ? params.slug : '';
   const [game, setGame] = useState<Game | undefined>(undefined);
   
+  // States for different games
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordedVideo, setRecordedVideo] = useState<string | null>(null);
   const [currentTwister, setCurrentTwister] = useState<string>('');
 
+  // Memory Game State
+  const [cards, setCards] = useState<CardState[]>([]);
+  const [flippedCards, setFlippedCards] = useState<number[]>([]);
+  const [moves, setMoves] = useState(0);
+  
+  // Riddle Game State
+  const [currentRiddleIndex, setCurrentRiddleIndex] = useState(0);
+  const [showRiddleAnswer, setShowRiddleAnswer] = useState(false);
+  
+  // Spelling Bee State
+  const [currentSpellingIndex, setCurrentSpellingIndex] = useState(0);
+  const [spellingInput, setSpellingInput] = useState('');
+  const [lastSpellingResult, setLastSpellingResult] = useState<'correct' | 'incorrect' | null>(null);
+
+  // Quiz Game State
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [isAnswerCorrect, setIsAnswerCorrect] = useState<boolean | null>(null);
+  const [score, setScore] = useState(0);
+
+
+  // Common setup effect
   useEffect(() => {
     const foundGame = games.find((g) => g.slug === slug);
     setGame(foundGame);
-    if(foundGame?.type === 'tongue-twister' && foundGame.tongueTwisters) {
-        setCurrentTwister(foundGame.tongueTwisters[0]);
+
+    if (foundGame) {
+        switch(foundGame.type) {
+            case 'tongue-twister':
+                if (foundGame.tongueTwisters) {
+                    setCurrentTwister(foundGame.tongueTwisters[0]);
+                }
+                break;
+            case 'memory':
+                if (foundGame.memoryMatch) {
+                    const memoryCards = [...foundGame.memoryMatch, ...foundGame.memoryMatch]
+                        .sort(() => Math.random() - 0.5)
+                        .map(value => ({ value, isFlipped: false, isMatched: false }));
+                    setCards(memoryCards);
+                }
+                break;
+            case 'riddle':
+                setCurrentRiddleIndex(0);
+                setShowRiddleAnswer(false);
+                break;
+            case 'spelling':
+                 setCurrentSpellingIndex(0);
+                 setSpellingInput('');
+                 setLastSpellingResult(null);
+                break;
+            case 'quiz':
+                setCurrentQuestionIndex(0);
+                setSelectedAnswer(null);
+                setIsAnswerCorrect(null);
+                setScore(0);
+                break;
+        }
     }
   }, [slug]);
 
+  // Camera Permission for Tongue Twister
   useEffect(() => {
     if (game?.type === 'tongue-twister') {
       const getCameraPermission = async () => {
@@ -49,15 +113,28 @@ export default function GamePage() {
     }
   }, [game]);
 
+  // Memory Game Logic
+  useEffect(() => {
+    if (flippedCards.length === 2) {
+      const [firstIndex, secondIndex] = flippedCards;
+      if (cards[firstIndex].value === cards[secondIndex].value) {
+        // Match
+        setCards(prev => prev.map((card, index) => 
+            (index === firstIndex || index === secondIndex) ? { ...card, isMatched: true } : card
+        ));
+      }
+      setTimeout(() => setFlippedCards([]), 1000);
+    }
+  }, [flippedCards, cards]);
+
+
   const handleStartRecording = () => {
-    // In a real app, you would use MediaRecorder API to record video
     setIsRecording(true);
     toast({ title: "Recording started!", description: "The camera is now recording." });
   };
   
   const handleStopRecording = () => {
     setIsRecording(false);
-    // This is a placeholder for the recorded video
     setRecordedVideo("https://placehold.co/600x400.mp4?text=Your+Recording");
     toast({ title: "Recording stopped!", description: "Your video has been saved." });
   };
@@ -70,14 +147,99 @@ export default function GamePage() {
         setRecordedVideo(null); // Reset video for next challenge
     }
   };
-
-  const handleSubmit = () => {
+  
+  // Generic Submit / Earn Points
+  const handleSubmit = (points: number, message: string) => {
     toast({
         title: "Submission Successful!",
-        description: "You've earned 25 points for completing the challenge!",
+        description: `You've earned ${points} points for ${message}!`,
         action: <CheckCircle className="h-5 w-5 text-green-500" />
     });
-    handleNextTwister();
+  }
+
+  // Memory Game Card Flip Handler
+  const handleCardFlip = (index: number) => {
+    if (flippedCards.length === 2 || cards[index].isFlipped) return;
+
+    const newFlippedCards = [...flippedCards, index];
+    setCards(prev => prev.map((card, i) => i === index ? { ...card, isFlipped: true } : card));
+    setFlippedCards(newFlippedCards);
+    if (newFlippedCards.length === 1) setMoves(m => m + 1);
+  };
+  
+  const isGameWon = cards.every(c => c.isMatched);
+  
+  const resetMemoryGame = () => {
+     if (game?.memoryMatch) {
+        const memoryCards = [...game.memoryMatch, ...game.memoryMatch]
+            .sort(() => Math.random() - 0.5)
+            .map(value => ({ value, isFlipped: false, isMatched: false }));
+        setCards(memoryCards);
+        setFlippedCards([]);
+        setMoves(0);
+    }
+  }
+
+  // Riddle Game Handlers
+  const handleNextRiddle = () => {
+    if (game?.riddles && currentRiddleIndex < game.riddles.length - 1) {
+        setCurrentRiddleIndex(prev => prev + 1);
+        setShowRiddleAnswer(false);
+    } else {
+        handleSubmit(50, "completing all riddles");
+    }
+  }
+
+  // Spelling Bee Handlers
+  const handlePlayAudio = () => {
+      // In a real app, this would play audio from game.spellBee[currentSpellingIndex].audio
+      toast({ title: "Audio played (simulation)"});
+  }
+  const handleCheckSpelling = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!game?.spellBee) return;
+      const correctWord = game.spellBee[currentSpellingIndex].word;
+      if (spellingInput.trim().toUpperCase() === correctWord.toUpperCase()) {
+          setLastSpellingResult('correct');
+          toast({ title: "Correct!", description: "Great job spelling that word."});
+          handleSubmit(15, "spelling a word correctly");
+      } else {
+          setLastSpellingResult('incorrect');
+           toast({ variant: 'destructive', title: "Incorrect!", description: `The correct spelling was ${correctWord}.`});
+      }
+  }
+
+  const handleNextSpellingWord = () => {
+      if (game?.spellBee && currentSpellingIndex < game.spellBee.length - 1) {
+          setCurrentSpellingIndex(prev => prev + 1);
+          setSpellingInput('');
+          setLastSpellingResult(null);
+      } else {
+          toast({ title: "Spell Bee Complete!", description: "You finished all the words."});
+      }
+  }
+
+  // Quiz Game Handlers
+  const handleSelectAnswer = (option: string) => {
+      if(isAnswerCorrect !== null) return;
+      setSelectedAnswer(option);
+      const isCorrect = option === game?.questions?.[currentQuestionIndex].correctAnswer;
+      setIsAnswerCorrect(isCorrect);
+      if (isCorrect) {
+          setScore(s => s + 1);
+          handleSubmit(10, "answering a question correctly");
+      }
+  }
+
+  const handleNextQuestion = () => {
+      if(game?.questions && currentQuestionIndex < game.questions.length - 1) {
+          setCurrentQuestionIndex(prev => prev + 1);
+          setSelectedAnswer(null);
+          setIsAnswerCorrect(null);
+      } else {
+          // End of quiz
+          toast({ title: `Quiz Finished!`, description: `You scored ${score}/${game?.questions?.length || 0}.` });
+      }
   }
 
 
@@ -101,7 +263,6 @@ export default function GamePage() {
                     </p>
                 </CardContent>
             </Card>
-
             <Card>
                 <CardContent className="p-4">
                     {!hasCameraPermission && (
@@ -128,7 +289,6 @@ export default function GamePage() {
                     </div>
                 </CardContent>
             </Card>
-            
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 {!recordedVideo ? (
                     isRecording ? (
@@ -142,7 +302,7 @@ export default function GamePage() {
                     )
                 ) : (
                     <>
-                        <Button onClick={handleSubmit} size="lg" className="bg-green-600 hover:bg-green-700">
+                        <Button onClick={() => handleSubmit(25, "completing the tongue-twister challenge")} size="lg" className="bg-green-600 hover:bg-green-700">
                            <Upload className="mr-2 h-5 w-5" /> Submit & Earn Points
                         </Button>
                          <Button onClick={handleNextTwister} size="lg" variant="outline">
@@ -153,7 +313,151 @@ export default function GamePage() {
             </div>
           </div>
         );
-      // Add cases for other game types here
+      
+      case 'memory':
+            return (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                        <Badge variant="outline" className="text-lg py-2 px-4">Moves: {moves}</Badge>
+                        <Button onClick={resetMemoryGame} variant="outline"><RotateCcw className="mr-2 h-4 w-4" /> Reset</Button>
+                    </div>
+                    {isGameWon ? (
+                        <Card className="text-center p-8">
+                            <CardTitle className="text-3xl text-green-500 mb-4">You Won!</CardTitle>
+                            <CardDescription className="mb-6">You matched all the cards in {moves} moves.</CardDescription>
+                            <Button size="lg" onClick={() => handleSubmit(50, "completing the Memory Game")}>Claim 50 Points</Button>
+                        </Card>
+                    ) : (
+                        <div className="grid grid-cols-4 gap-4">
+                            {cards.map((card, index) => (
+                                <div key={index} 
+                                    className={cn("aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform", 
+                                        card.isFlipped ? 'bg-primary/20' : 'bg-secondary',
+                                        card.isMatched && 'bg-green-500/20 ring-2 ring-green-500'
+                                    )}
+                                    onClick={() => handleCardFlip(index)}
+                                    style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)', transformStyle: 'preserve-3d' }}
+                                >
+                                    <div className="text-2xl font-bold" style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+                                        {card.isFlipped || card.isMatched ? card.value : <HelpCircle className="text-muted-foreground" />}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+            
+      case 'riddle':
+        const riddle = game.riddles?.[currentRiddleIndex];
+        return (
+            <div className="space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Riddle #{currentRiddleIndex + 1}</CardTitle>
+                        <CardDescription>Read the riddle and guess the answer!</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-2xl font-bold text-center p-8 bg-muted rounded-lg">"{riddle?.riddle}"</p>
+                    </CardContent>
+                </Card>
+                <Card className={cn(showRiddleAnswer ? 'block' : 'hidden')}>
+                    <CardHeader>
+                        <CardTitle className="text-center text-green-500">Answer: {riddle?.answer}</CardTitle>
+                    </CardHeader>
+                </Card>
+                <div className="flex gap-4 justify-center">
+                    <Button onClick={() => setShowRiddleAnswer(true)} variant="outline" size="lg">
+                        {showRiddleAnswer ? <EyeOff className="mr-2 h-5 w-5" /> : <Eye className="mr-2 h-5 w-5" />}
+                        {showRiddleAnswer ? "Hide Answer" : "Show Answer"}
+                    </Button>
+                    <Button onClick={handleNextRiddle} size="lg">
+                        <RotateCcw className="mr-2 h-5 w-5" /> Next Riddle
+                    </Button>
+                </div>
+            </div>
+        )
+      
+      case 'spelling':
+        const spellWord = game.spellBee?.[currentSpellingIndex];
+        return (
+            <div className="space-y-6 max-w-md mx-auto">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Spell Bee Challenge</CardTitle>
+                        <CardDescription>Listen to the word and type the correct spelling below.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                        <Button size="lg" onClick={handlePlayAudio}><Volume2 className="mr-2 h-6 w-6"/> Play Word (Audio)</Button>
+                    </CardContent>
+                </Card>
+                 <form onSubmit={handleCheckSpelling} className="flex gap-2">
+                    <Input 
+                        value={spellingInput}
+                        onChange={(e) => setSpellingInput(e.target.value)}
+                        placeholder="Type your spelling here..."
+                        className="text-lg h-12"
+                        disabled={lastSpellingResult !== null}
+                    />
+                    <Button type="submit" size="lg" disabled={lastSpellingResult !== null}>Check</Button>
+                 </form>
+                {lastSpellingResult && (
+                    <Alert variant={lastSpellingResult === 'correct' ? 'default' : 'destructive'} className="text-center">
+                        <AlertTitle>{lastSpellingResult === 'correct' ? 'Correct!' : 'Incorrect!'}</AlertTitle>
+                        {lastSpellingResult === 'incorrect' && <AlertDescription>The correct spelling was: <strong>{spellWord?.word}</strong></AlertDescription>}
+                        <Button onClick={handleNextSpellingWord} className="mt-4">Next Word</Button>
+                    </Alert>
+                )}
+            </div>
+        )
+
+      case 'quiz':
+        const question = game.questions?.[currentQuestionIndex];
+        const progress = ((currentQuestionIndex + 1) / (game.questions?.length || 1)) * 100;
+        if (!question) return <p>Quiz question not found.</p>;
+        const isQuizOver = currentQuestionIndex >= (game.questions?.length || 0) -1 && isAnswerCorrect !== null;
+        
+        return (
+             <div className="space-y-6 max-w-2xl mx-auto">
+                <Progress value={progress} />
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Question {currentQuestionIndex + 1} / {game.questions?.length}</CardTitle>
+                        <CardDescription className="text-lg pt-2">{question.question}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {question.options.map(option => (
+                            <Button 
+                                key={option}
+                                variant="outline"
+                                size="lg"
+                                className={cn("h-auto py-4 whitespace-normal",
+                                    selectedAnswer === option && isAnswerCorrect === true && "bg-green-200 border-green-500 text-green-800",
+                                    selectedAnswer === option && isAnswerCorrect === false && "bg-red-200 border-red-500 text-red-800",
+                                )}
+                                onClick={() => handleSelectAnswer(option)}
+                                disabled={selectedAnswer !== null}
+                            >
+                                {option}
+                            </Button>
+                        ))}
+                    </CardContent>
+                </Card>
+                {isAnswerCorrect !== null && (
+                    <div className="text-center">
+                        <Alert variant={isCorrect ? 'default' : 'destructive'}>
+                            <AlertTitle>{isCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
+                            {!isCorrect && <AlertDescription>The correct answer was: <strong>{question.correctAnswer}</strong></AlertDescription>}
+                        </Alert>
+                        <Button onClick={handleNextQuestion} size="lg" className="mt-4">
+                           {isQuizOver ? "Finish Quiz" : "Next Question"}
+                        </Button>
+                    </div>
+                )}
+             </div>
+        )
+
+
       default:
         return (
           <Card>

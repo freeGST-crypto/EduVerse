@@ -255,6 +255,8 @@ export type Game = {
   wordScrambles?: WordScramble[];
   tongueTwisters?: string[];
   riddles?: Riddle[];
+  memoryMatch?: string[];
+  spellBee?: SpellBeeWord[];
   startTime: Date;
   endTime: Date;
   entryFee?: number;
@@ -280,6 +282,11 @@ export type Riddle = {
   riddle: string;
   answer: string;
   hint?: string;
+};
+
+export type SpellBeeWord = {
+  audio: string;
+  word: string;
 };
 
 // ==============================

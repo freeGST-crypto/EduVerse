@@ -264,7 +264,11 @@ export let games: Game[] = [
         description: 'Test your knowledge of general science.',
         startTime: new Date(Date.now() - 10 * 60 * 1000),
         endTime: new Date(Date.now() + 20 * 60 * 1000),
-        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'}
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        questions: [
+            { question: 'What is the chemical symbol for water?', options: ['H2O', 'CO2', 'O2', 'NaCl'], correctAnswer: 'H2O' },
+            { question: 'What planet is known as the Red Planet?', options: ['Mars', 'Venus', 'Jupiter', 'Saturn'], correctAnswer: 'Mars' },
+        ]
     },
     { 
         id: 'game02',
@@ -276,19 +280,24 @@ export let games: Game[] = [
         description: 'Solve riddles about historical events.',
         startTime: new Date(Date.now() + 60 * 60 * 1000),
         endTime: new Date(Date.now() + 90 * 60 * 1000),
-        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'}
+        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
+        riddles: [
+            { riddle: "I have a great wall, but it's not for a house. I was ruled by dynasties. What am I?", answer: "China" },
+            { riddle: "I speak of independence with a famous declaration. My bell is cracked. What city am I?", answer: "Philadelphia" },
+        ]
     },
     { 
         id: 'game03',
         gameId: 'game03', 
-        title: 'Math Memory Match', 
+        title: 'Card Flip Memory', 
         type: 'memory', 
         difficulty: 'hard', 
-        slug: 'math-memory-match', 
-        description: 'Match mathematical concepts.',
+        slug: 'card-flip-memory', 
+        description: 'Match pairs of scientific symbols.',
         startTime: new Date(Date.now() - 30 * 60 * 1000),
-        endTime: new Date(Date.now() - 1 * 60 * 1000),
-        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'}
+        endTime: new Date(Date.now() + 60 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        memoryMatch: ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O'] // Pairs are duplicated in the component
     },
     { 
         id: 'game04',
@@ -305,6 +314,68 @@ export let games: Game[] = [
             "Peter Piper picked a peck of pickled peppers",
             "She sells seashells by the seashore",
             "How much wood would a woodchuck chuck if a woodchuck could chuck wood?"
+        ]
+    },
+    {
+        id: 'game05',
+        gameId: 'game05',
+        title: 'Spell Bee Challenge',
+        type: 'spelling',
+        difficulty: 'medium',
+        slug: 'spell-bee-challenge',
+        description: 'Listen to the word and spell it correctly.',
+        startTime: new Date(Date.now() - 15 * 60 * 1000),
+        endTime: new Date(Date.now() + 45 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        spellBee: [
+            { audio: '/audio/placeholder.mp3', word: 'ACCOMMODATE' },
+            { audio: '/audio/placeholder.mp3', word: 'CONSCIOUS' },
+            { audio: '/audio/placeholder.mp3', word: 'PSEUDONYM' },
+        ],
+    },
+    { 
+        id: 'game06', 
+        gameId: 'game06',
+        title: 'Mythology Quiz', 
+        type: 'quiz', 
+        difficulty: 'medium', 
+        slug: 'mythology-quiz', 
+        description: 'How well do you know your gods and monsters?',
+        startTime: new Date(Date.now() + 2 * 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 3 * 60 * 60 * 1000),
+        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
+        questions: [
+            { question: 'Who is the Greek god of the sea?', options: ['Zeus', 'Hades', 'Poseidon', 'Apollo'], correctAnswer: 'Poseidon' },
+            { question: 'In Norse mythology, what is the name of Thor\'s hammer?', options: ['Gungnir', 'Mjolnir', 'Excalibur', 'Stormbreaker'], correctAnswer: 'Mjolnir' },
+        ]
+    },
+     { 
+        id: 'game07',
+        gameId: 'game07', 
+        title: 'Animal Kingdom Memory', 
+        type: 'memory', 
+        difficulty: 'easy', 
+        slug: 'animal-kingdom-memory', 
+        description: 'Match pairs of animals.',
+        startTime: new Date(Date.now() - 1 * 60 * 1000),
+        endTime: new Date(Date.now() + 15 * 60 * 1000),
+        creator: {id: 'child02', name: 'Priya Sharma', sudoName: 'Priya_Learns', avatar: 'https://picsum.photos/seed/child02/200/200'},
+        memoryMatch: ['Lion', 'Tiger', 'Bear', 'Elephant', 'Monkey', 'Zebra']
+    },
+    { 
+        id: 'game08',
+        gameId: 'game08',
+        title: 'Geography Genius', 
+        type: 'quiz', 
+        difficulty: 'hard', 
+        slug: 'geography-genius', 
+        description: 'Challenge yourself with tough geography questions.',
+        startTime: new Date(Date.now() + 5 * 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 6 * 60 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        questions: [
+            { question: 'What is the capital of Australia?', options: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], correctAnswer: 'Canberra' },
+            { question: 'Which is the longest river in the world?', options: ['Amazon', 'Nile', 'Yangtze', 'Mississippi'], correctAnswer: 'Nile' },
         ]
     },
 ];
