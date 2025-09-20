@@ -21,7 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown, Gamepad2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -35,7 +35,7 @@ import { useAuth } from '@/hooks/use-auth';
 
 const postFormSchema = z.object({
   content: z.string().min(10, 'Content must be at least 10 characters long.'),
-  subject: z.string().min(1, 'Please select a subject.'),
+  subject: z.string({ required_error: 'Please select a subject.' }).min(1, 'Please select a subject.'),
   subCategory: z.string().optional(),
   type: z.enum(['video', 'qa']),
   videoUrl: z.string().url().optional().or(z.literal('')),
@@ -61,18 +61,18 @@ const subjects = [
   { value: 'biology', label: 'Biology' },
   { value: 'chemistry', label: 'Chemistry' },
   { value: 'physics', label: 'Physics' },
-  { value: 'computer-science', label: 'Computer Science' },
+  { value: 'computer science', label: 'Computer Science' },
   { value: 'art', label: 'Art' },
   { value: 'music', label: 'Music' },
   { value: 'mythology', label: 'Mythology' },
   { value: 'entertainment', label: 'Entertainment' },
-  { value: 'general-knowledge', label: 'General Knowledge' },
-  { value: 'current-affairs', label: 'Current Affairs' },
-  { value: 'environmental-science', label: 'Environmental Science' },
+  { value: 'general knowledge', label: 'General Knowledge' },
+  { value: 'current affairs', label: 'Current Affairs' },
+  { value: 'environmental science', label: 'Environmental Science' },
   { value: 'civics', label: 'Civics' },
   { value: 'economics', label: 'Economics' },
   { value: 'cooking', label: 'Cooking' },
-  { value: 'games', label: 'Games & Challenges'},
+  { value: 'games & challenges', label: 'Games & Challenges'},
 ];
 
 const entertainmentCategories = ['Mini Skits', 'Dance', 'Music', 'Magic', 'Comedy', 'Puppet Shows', 'Storytelling', 'Tongue Twister Challenge'];
@@ -319,5 +319,3 @@ export function CreatePostDialog({
       </DialogContent>
   );
 }
-
-    

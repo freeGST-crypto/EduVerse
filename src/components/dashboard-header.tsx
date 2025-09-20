@@ -22,12 +22,14 @@ import {
   Home,
   MessageSquare,
   CircleUser,
+  Book,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 
 const navItems = [
     { href: "/dashboard", icon: Home, label: "Home" },
+    { href: "/dashboard/subjects", icon: Book, label: "Subjects" },
     { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
     { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
     { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
