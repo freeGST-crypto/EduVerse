@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -154,6 +155,8 @@ function getGameIcon(type: string): LucideIcon {
       return Tv;
     case 'award':
       return Award;
+    case 'tongue-twister':
+        return Video;
     default:
       return Brain;
   }
@@ -266,7 +269,7 @@ export default function BrainGamesPage() {
                     </CardContent>
                     <CardFooter>
                       <Button asChild>
-                        <Link href={`/dashboard/games`}>Play</Link>
+                        <Link href={`/dashboard/games/${game.slug}`}>Play</Link>
                       </Button>
                     </CardFooter>
                   </Card>
@@ -325,3 +328,5 @@ export default function BrainGamesPage() {
     </Dialog>
   );
 }
+
+    

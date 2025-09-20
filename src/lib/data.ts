@@ -290,6 +290,23 @@ export let games: Game[] = [
         endTime: new Date(Date.now() - 1 * 60 * 1000),
         creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'}
     },
+    { 
+        id: 'game04',
+        gameId: 'game04', 
+        title: 'Tongue Twister Fun', 
+        type: 'tongue-twister', 
+        difficulty: 'easy', 
+        slug: 'tongue-twister-fun', 
+        description: 'Record yourself saying tricky tongue twisters!',
+        startTime: new Date(Date.now() - 5 * 60 * 1000),
+        endTime: new Date(Date.now() + 25 * 60 * 1000),
+        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
+        tongueTwisters: [
+            "Peter Piper picked a peck of pickled peppers",
+            "She sells seashells by the seashore",
+            "How much wood would a woodchuck chuck if a woodchuck could chuck wood?"
+        ]
+    },
 ];
 
 export const rewards: Reward[] = [
@@ -335,3 +352,5 @@ export const gameScores: GameScore[] = [
         date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     },
 ];
+
+    

@@ -259,7 +259,7 @@ export type Game = {
   endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };
@@ -447,3 +447,5 @@ export type Chat = {
   };
   messages?: ChatMessage[];
 };
+
+    
