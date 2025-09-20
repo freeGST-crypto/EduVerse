@@ -287,35 +287,48 @@ export default function GamePage() {
         const { solution, categories } = game.logicPuzzle;
         let isCorrect = true;
     
-        const mainItems = categories[0].items;
-        const otherItems = categories.slice(1).flatMap(cat => cat.items);
-    
-        // Check all pairs
-        for (const mainItem of mainItems) {
-            for (const otherItem of otherItems) {
-                // Determine if this pair should be a 'yes' according to the solution
-                let isSolutionPair = false;
-                for (const solutionKey in solution) {
-                    const solutionValues = Array.isArray(solution[solutionKey]) ? solution[solutionKey] : [solution[solutionKey]];
-                    if (
-                        (solutionKey === mainItem && solutionValues.includes(otherItem)) ||
-                        (solutionKey === otherItem && solutionValues.includes(mainItem)) ||
-                        (solutionValues.includes(mainItem) && solutionKey === otherItem)
-                    ) {
-                        isSolutionPair = true;
-                        break;
-                    }
-                }
-    
-                const gridValue = gameState.grid[`${mainItem}-${otherItem}`];
+        const allItems = categories.flatMap(c => c.items);
+        const solutionPairs = new Set<string>();
+
+        // Create a set of all correct pairs from the solution
+        for (const key in solution) {
+            const values = Array.isArray(solution[key]) ? solution[key] : [solution[key]];
+            for (const value of values) {
+                const pair = [key, value].sort().join('-');
+                solutionPairs.add(pair);
+            }
+        }
+
+        // Check every possible pair in the grid
+        for (let i = 0; i < allItems.length; i++) {
+            for (let j = i + 1; j < allItems.length; j++) {
+                const item1 = allItems[i];
+                const item2 = allItems[j];
                 
-                // If solution says it's a pair, grid must say 'yes'
+                // Find which category each item belongs to
+                const cat1 = categories.find(c => c.items.includes(item1));
+                const cat2 = categories.find(c => c.items.includes(item2));
+
+                // Only check pairs from different categories
+                if (cat1?.title === cat2?.title) continue;
+
+                // Determine the grid key (main category item first)
+                const mainCategory = categories[0];
+                const gridKey = mainCategory.items.includes(item1) 
+                    ? `${item1}-${item2}`
+                    : mainCategory.items.includes(item2)
+                    ? `${item2}-${item1}`
+                    : null;
+                
+                if (!gridKey || !(gridKey in gameState.grid)) continue;
+                
+                const gridValue = gameState.grid[gridKey];
+                const isSolutionPair = solutionPairs.has([item1, item2].sort().join('-'));
+
                 if (isSolutionPair && gridValue !== 'yes') {
                     isCorrect = false;
                     break;
                 }
-    
-                // If solution says it's NOT a pair, grid must NOT say 'yes' (it can be 'no' or 'unset')
                 if (!isSolutionPair && gridValue === 'yes') {
                     isCorrect = false;
                     break;
@@ -323,7 +336,7 @@ export default function GamePage() {
             }
             if (!isCorrect) break;
         }
-    
+
         if (isCorrect) {
             toast({ title: 'Congratulations!', description: 'You solved the puzzle correctly!', className: 'bg-green-100 dark:bg-green-900' });
             handleSubmit(100, "solving the logic puzzle");
@@ -815,4 +828,3 @@ export default function GamePage() {
     
 
     
-

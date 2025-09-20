@@ -128,12 +128,17 @@ export function CreatePostDialog({
     form.reset();
     onClose();
   }
+  
+  const dialogTitle = initialContent.includes('Let\'s celebrate') ? 'Share Achievement'
+                    : postType === 'video' ? 'Share a Video'
+                    : 'Ask a Question';
+
 
   return (
       <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
           <DialogTitle>
-            {postType === 'video' ? 'Share a Video' : 'Ask a Question'}
+            {dialogTitle}
           </DialogTitle>
           <DialogDescription>
             {postType === 'video'

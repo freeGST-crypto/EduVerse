@@ -22,9 +22,9 @@ function MessageStatus({ status }: { status: ChatMessage['status'] }) {
         return <CheckCheck className="h-4 w-4 text-blue-500" />;
     }
     if (status === 'delivered') {
-        return <CheckCheck className="h-4 w-4" />;
+        return <CheckCheck className="h-4 w-4 text-muted-foreground" />;
     }
-    return <Check className="h-4 w-4" />;
+    return <Check className="h-4 w-4 text-muted-foreground" />;
 }
 
 export default function ChatRoomPage() {
