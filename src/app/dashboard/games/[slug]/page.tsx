@@ -10,13 +10,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon, Swords, Heart, Bomb } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon, Swords, Heart, Bomb, Focus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { WordNinjaGame } from '@/components/word-ninja-game';
+import { FocusTapsGame } from '@/components/focus-taps-game';
 
 
 type CardState = {
@@ -104,6 +105,11 @@ export default function GamePage() {
                 initialState = { score: 0, lives: 3, level: 0, gameOver: false };
             }
             break;
+        case 'focus-taps':
+             if (game.focusTaps) {
+                initialState = { score: 0, lives: 3, level: 0, gameOver: false };
+            }
+            break;
     }
     setGameState(initialState);
     setLoading(false);
@@ -144,8 +150,8 @@ export default function GamePage() {
         setTimeout(() => {
            setGameState((prev: any) => ({
                 ...prev,
-                cards: prev.cards.map((card: CardState & {id: number}) =>
-                    (card.id === firstIndex || card.id === secondIndex) ? { ...card, isFlipped: false } : c
+                cards: prev.cards.map((card: CardState & {id: number}, index: number) =>
+                    (index === firstIndex || index === secondIndex) ? { ...card, isFlipped: false } : card
                 ),
                 flippedCards: [],
             }));
@@ -184,6 +190,7 @@ export default function GamePage() {
 
   // Memory Game Card Flip Handler
   const handleCardFlip = (cardId: number) => {
+    if (!gameState.cards) return;
     const card = gameState.cards.find((c: any) => c.id === cardId);
     if (!card.isFlipped && !card.isMatched && gameState.flippedCards.length < 2) {
       setGameState((prev: any) => {
@@ -305,21 +312,28 @@ export default function GamePage() {
                 const cat1 = categories.find(c => c.items.includes(item1))!;
                 const cat2 = categories.find(c => c.items.includes(item2))!;
                 
-                // Only check grid if items are in different categories
+                // Only check grid if items are in different categories and neither are from the main category (row headers)
                 if (cat1.title !== cat2.title) {
-                    const mainItem = categories[0].items.includes(item1) ? item1 : item2;
-                    const otherItem = categories[0].items.includes(item1) ? item2 : item1;
-                    const gridKey = `${mainItem}-${otherItem}`;
+                    const mainCategoryItems = categories[0].items;
+                    const isItem1Main = mainCategoryItems.includes(item1);
+                    const isItem2Main = mainCategoryItems.includes(item2);
 
-                    const gridValue = gameState.grid[gridKey];
+                    // We only check pairs where one is from the main category and one is not.
+                    if (isItem1Main !== isItem2Main) {
+                        const mainItem = isItem1Main ? item1 : item2;
+                        const otherItem = isItem1Main ? item2 : item1;
+                        const gridKey = `${mainItem}-${otherItem}`;
 
-                    if (isPairInSolution && gridValue !== 'yes') {
-                        isCorrect = false;
-                        break;
-                    }
-                    if (!isPairInSolution && gridValue === 'yes') {
-                        isCorrect = false;
-                        break;
+                        const gridValue = gameState.grid[gridKey];
+                        
+                        if (isPairInSolution && gridValue !== 'yes') {
+                            isCorrect = false;
+                            break;
+                        }
+                        if (!isPairInSolution && gridValue === 'yes') {
+                            isCorrect = false;
+                            break;
+                        }
                     }
                 }
             }
@@ -375,6 +389,11 @@ export default function GamePage() {
     const resetWordNinja = () => {
         setGameState({ score: 0, lives: 3, level: 0, gameOver: false });
     };
+
+    const handleFocusTapsGameOver = (finalScore: number) => {
+        setGameState((p:any) => ({...p, gameOver: true, score: finalScore }));
+        handleSubmit(finalScore, 'playing Focus Taps');
+    }
 
   if (loading) {
       return (
@@ -651,8 +670,8 @@ export default function GamePage() {
                                                     <div className="w-8 h-8 flex items-center justify-center cursor-pointer hover:bg-muted" 
                                                          onClick={() => handleGridClick(rowItem, colItem, 'yes')}
                                                          onContextMenu={(e) => { e.preventDefault(); handleGridClick(rowItem, colItem, 'no')}}>
-                                                        {gameState.grid[`${rowItem}-${colItem}`] === 'yes' && <Check className="text-green-500"/>}
-                                                        {gameState.grid[`${rowItem}-${colItem}`] === 'no' && <X className="text-red-500"/>}
+                                                        {gameState.grid[`${mainItem}-${otherItem}`] === 'yes' && <Check className="text-green-500"/>}
+                                                        {gameState.grid[`${mainItem}-${otherItem}`] === 'no' && <X className="text-red-500"/>}
                                                     </div>
                                                 </td>
                                             ))}
@@ -670,7 +689,7 @@ export default function GamePage() {
                             <ul className="list-disc list-inside space-y-2 text-sm">
                                 {puzzle.clues.map((clue, i) => <li key={i}>{clue}</li>)}
                             </ul>
-                            <p className='text-xs text-muted-foreground mt-4'>Left-click to mark '✓'. Right-click to mark 'X'.</p>
+                            <p className='text-xs text-muted-foreground mt-4'>Left-click for ✓. Right-click for X.</p>
                         </CardContent>
                     </Card>
                      <div className="flex flex-col gap-2">
@@ -759,6 +778,15 @@ export default function GamePage() {
                 onReset={resetWordNinja}
             />
         );
+    
+    case 'focus-taps':
+        if (!game.focusTaps) return <p>Focus Taps game data not found.</p>;
+        return (
+            <FocusTapsGame 
+                levels={game.focusTaps}
+                onGameOver={handleFocusTapsGameOver}
+            />
+        );
 
       case 'puzzle':
       case 'shape-puzzle':
@@ -803,3 +831,4 @@ export default function GamePage() {
     
 
     
+

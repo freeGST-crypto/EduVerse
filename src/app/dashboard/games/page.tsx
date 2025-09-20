@@ -34,6 +34,7 @@ import {
   Shapes,
   Calculator,
   Swords,
+  Focus,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -189,6 +190,8 @@ function getGameIcon(type: Game['type']): LucideIcon {
         return Forward;
     case 'word-ninja':
         return Swords;
+    case 'focus-taps':
+        return Focus;
     default:
       return Brain;
   }

@@ -1,6 +1,6 @@
 
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -404,6 +404,13 @@ const wordNinjaLevels: WordNinjaLevel[] = [
     { category: 'Fruit', words: ['APPLE', 'BANANA', 'CHERRY', 'GRAPE', 'MANGO'] },
 ];
 
+const focusTapsLevels: FocusTapsLevel[] = [
+    { duration: 30, spawnRate: 1.5, target: 'Star', distractors: ['Circle', 'Square'] },
+    { duration: 30, spawnRate: 2, target: 'Heart', distractors: ['Star', 'Square', 'Triangle'] },
+    { duration: 25, spawnRate: 2.5, target: 'Triangle', distractors: ['Star', 'Circle', 'Square', 'Heart'] },
+];
+
+
 export let games: Game[] = [
     { 
         id: 'game01', 
@@ -608,6 +615,19 @@ export let games: Game[] = [
         endTime: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
         creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
         wordNinja: wordNinjaLevels,
+    },
+    {
+        id: 'game15',
+        gameId: 'game15',
+        title: 'Focus Taps',
+        type: 'focus-taps',
+        difficulty: 'easy',
+        slug: 'focus-taps',
+        description: 'Tap the target shape as fast as you can, but avoid the distractors!',
+        startTime: new Date(Date.now() - 1 * 60 * 1000),
+        endTime: new Date(Date.now() + 60 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        focusTaps: focusTapsLevels,
     }
 ];
 
@@ -835,6 +855,7 @@ export const stories: Story[] = [
     
 
     
+
 
 
 

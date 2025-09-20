@@ -286,11 +286,12 @@ export type Game = {
   logicPuzzle?: LogicPuzzle;
   sequenceLevels?: SequenceLevel[];
   wordNinja?: WordNinjaLevel[];
+  focusTaps?: FocusTapsLevel[];
   startTime: Date;
   endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle' | 'sequence' | 'word-ninja';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle' | 'sequence' | 'word-ninja' | 'focus-taps';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };
@@ -334,6 +335,13 @@ export type SequenceLevel = {
 export type WordNinjaLevel = {
     category: string;
     words: string[];
+};
+
+export type FocusTapsLevel = {
+    duration: number; // in seconds
+    spawnRate: number; // objects per second
+    target: string; // LucideIcon name
+    distractors: string[]; // array of LucideIcon names
 };
 
 // ==============================
