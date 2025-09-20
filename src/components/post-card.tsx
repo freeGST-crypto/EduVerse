@@ -28,8 +28,8 @@ export function PostCard({ post, onLike, onComment }: PostCardProps) {
     const [showComments, setShowComments] = useState(false);
     const [commentText, setCommentText] = useState('');
 
-    const [isLiked, setIsLiked] = useState(user && post.likes && (post.likes as unknown as string[]).includes(user.id));
-    const [likeCount, setLikeCount] = useState(typeof post.likes === 'number' ? post.likes : (post.likes as unknown as string[]).length);
+    const [isLiked, setIsLiked] = useState(user && post.likes && Array.isArray(post.likes) ? post.likes.includes(user.id) : false);
+    const [likeCount, setLikeCount] = useState(Array.isArray(post.likes) ? post.likes.length : post.likes || 0);
 
     const handleLike = () => {
         if (!user) {
