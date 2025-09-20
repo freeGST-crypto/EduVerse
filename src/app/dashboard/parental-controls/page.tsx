@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { Product, User } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
 
 
 const availableSubjects = [
@@ -244,7 +245,7 @@ export default function ParentalControlsPage() {
                         <div key={request.id} className="flex items-center justify-between rounded-lg border p-4">
                            <div className="flex items-center gap-4">
                                 <div className="relative h-16 w-16 rounded-md overflow-hidden">
-                                    <img src={request.product.image_url} className="object-cover h-full w-full" />
+                                    <Image src={request.product.image_url} alt={request.product.name} fill className="object-cover" />
                                 </div>
                                 <div>
                                     <p className="font-semibold">{request.product.name}</p>
