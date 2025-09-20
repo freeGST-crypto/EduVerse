@@ -35,6 +35,8 @@ import {
   Calculator,
   Swords,
   Focus,
+  BrainCircuit,
+  Map,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -60,14 +62,10 @@ type UserScore = {
   totalScore: number;
 };
 
-const annualAwards = [
-    { title: 'Brilliant of the Year', icon: Trophy, href: '#leaderboard', description: 'Highest score across all quizzes.' },
-    { title: 'Talent of the Year', icon: Star, href: '/dashboard/talent-hub', description: 'Most celebrated creative talent.' },
-    { title: 'Dance of the Year', icon: Clapperboard, href: '/dashboard/entertainment', description: 'Most liked dance performance.' },
-    { title: 'Experiment of the Year', icon: FlaskConical, href: '/dashboard/subjects/science', description: 'Most innovative science experiment video.' },
-    { title: 'Singer of the Year', icon: Mic, href: '/dashboard/entertainment', description: 'Best vocal performance.' },
-];
-
+const activityCards = [
+    { title: 'Brain Lab', icon: BrainCircuit, href: '/dashboard/brain-lab', description: 'Sharpen your mind with daily challenges.' },
+    { title: 'Brain Quest', icon: Map, href: '/dashboard/brain-quest', description: 'Embark on an adventure of knowledge.' },
+]
 
 function Countdown({ startTime, endTime }: { startTime: Date; endTime: Date }) {
   const [now, setNow] = useState(new Date());
@@ -275,7 +273,7 @@ export default function BrainGamesPage() {
       <div className="space-y-8">
         <div className="flex justify-between items-center">
             <div>
-                <h1 className="text-3xl font-bold">Brain Games & Contests</h1>
+                <h1 className="text-3xl font-bold">Brain Hub</h1>
                 <p className="text-muted-foreground">Challenge yourself, compete, and earn points!</p>
             </div>
             <DialogTrigger asChild>
@@ -284,16 +282,17 @@ export default function BrainGamesPage() {
               </Button>
             </DialogTrigger>
         </div>
-
+        
         <section>
-          <h2 className="text-2xl font-bold mb-4">Student of the Year - Annual Awards</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {annualAwards.map(award => (
-              <Link href={award.href} key={award.title}>
-                  <Card className="h-full flex flex-col items-center justify-center text-center p-4 hover:bg-primary/10 hover:shadow-lg transition-all">
-                    <award.icon className="h-10 w-10 text-primary mb-2" />
-                    <CardTitle className="text-lg">{award.title}</CardTitle>
-                    <CardDescription className="text-xs">{award.description}</CardDescription>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {activityCards.map(card => (
+              <Link href={card.href} key={card.title}>
+                  <Card className="h-full flex items-center p-4 hover:bg-primary/10 hover:shadow-lg transition-all">
+                    <card.icon className="h-10 w-10 text-primary mr-4" />
+                    <div>
+                        <CardTitle className="text-lg">{card.title}</CardTitle>
+                        <CardDescription className="text-xs">{card.description}</CardDescription>
+                    </div>
                   </Card>
               </Link>
             ))}
@@ -332,8 +331,8 @@ export default function BrainGamesPage() {
 
         <Card id="leaderboard">
           <CardHeader>
-            <CardTitle>Leaderboard</CardTitle>
-            <CardDescription>Top players across all games and quizzes.</CardDescription>
+            <CardTitle>Top Players</CardTitle>
+            <CardDescription>Top players across all games and quizzes. See the full <Link href="/dashboard/leaderboard" className="text-primary underline">Leaderboard</Link>.</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -347,6 +346,7 @@ export default function BrainGamesPage() {
               <TableBody>
                 {[...userScores]
                   .sort((a, b) => b.totalScore - a.totalScore)
+                  .slice(0, 5) // Show top 5
                   .map((userScore, index) => (
                     <TableRow key={userScore.user.id}>
                       <TableCell className="font-bold">{index + 1}</TableCell>
@@ -382,5 +382,3 @@ export default function BrainGamesPage() {
     </Dialog>
   );
 }
-
-    

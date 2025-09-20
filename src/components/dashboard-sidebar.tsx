@@ -38,11 +38,10 @@ const navItems = [
   { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
   { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
   { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
+  { href: "/dashboard/contests", icon: Trophy, label: "Contests" },
   { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
   { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
-  { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
-  { href: "/dashboard/brain-lab", icon: BrainCircuit, label: "Brain Lab" },
-  { href: "/dashboard/brain-quest", icon: Map, label: "Brain Quest" },
+  { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
   { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
   { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
   { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
@@ -133,7 +132,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
               key={item.label}
               href={item.href}
               className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
-                pathname.startsWith(item.href) && item.href !== "/dashboard" || pathname === item.href
+                (pathname.startsWith(item.href) && item.href !== "/dashboard") || (pathname === item.href) || (item.href === "/dashboard/games" && (pathname.startsWith("/dashboard/brain-lab") || pathname.startsWith("/dashboard/brain-quest")))
                   ? "bg-primary/10 font-bold text-primary"
                   : ""
               }`}
