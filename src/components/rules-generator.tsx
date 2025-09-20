@@ -1,13 +1,12 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { generateRules } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Sparkles } from "lucide-react";
 import CodeBlock from "./ui/code-block";
@@ -38,6 +37,22 @@ wallet: object with:
 
 const parentalControlRequirements = "Only authenticated parents linked by parentEmail can view or manage their child's data. A child's 'isParentalVerified' status can only be updated by their verified parent.".trim();
 const pointDataRequirements = "Users can only read their own knowledgePoints and wallet data. No user can modify another user's points or wallet directly. Updates must go through trusted server-side functions.".trim();
+
+const communityModulesSchema = `
+- Posts Feed (posts collection):
+  - postId, authorId, content, timestamp
+  - likes: array of userIds
+  - comments: subcollection with: commentId, authorId, text, timestamp
+- Stories (stories collection):
+  - storyId, userId, mediaUrl, type ("image" | "video"), caption, timestamp
+  - Rule: Auto-delete after 24 hours (mention TTL policy).
+- Study Rooms (studyRooms collection):
+  - roomId, topic, hostId, startTime, description
+  - participants: array of userIds
+- Chat System (chatThreads collection):
+  - threadId, participants: array of userIds
+  - messages: subcollection with: messageId, senderId, text, timestamp, isRead
+`.trim();
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -114,6 +129,21 @@ export default function RulesGenerator() {
               className="text-xs"
             />
           </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Community Modules</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Label htmlFor="communityModulesSchema" className="sr-only">Community Modules Schema</Label>
+                <Textarea
+                    id="communityModulesSchema"
+                    name="communityModulesSchema"
+                    defaultValue={communityModulesSchema}
+                    rows={10}
+                    className="text-xs"
+                />
+            </CardContent>
         </Card>
         <SubmitButton />
       </div>
