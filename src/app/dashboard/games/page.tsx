@@ -25,6 +25,7 @@ import {
   Database,
   Forward,
   Book,
+  Video,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -328,5 +329,3 @@ export default function BrainGamesPage() {
     </Dialog>
   );
 }
-
-    
