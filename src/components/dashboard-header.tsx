@@ -28,6 +28,8 @@ import {
   GraduationCap,
   School,
   ShoppingCart,
+  Shield,
+  Handshake,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
@@ -43,6 +45,7 @@ const navItems = [
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
     { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
+    { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
     { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
     { href: "/dashboard/rewards", icon: Gift, label: "Rewards" },
@@ -54,11 +57,16 @@ const teacherNavItems = [
     { href: "/dashboard/my-classes", icon: School, label: "My Classes" },
 ]
 
+const adminNavItems = [
+    { href: "/admin", icon: Shield, label: "Admin Dashboard" },
+]
+
+
 export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
 
-  const allNavItems = user.role === 'teacher' ? [...navItems, ...teacherNavItems] : navItems;
+  const allNavItems = user.role === 'teacher' ? [...navItems, ...teacherNavItems] : user.role === 'admin' ? [...navItems, ...adminNavItems] : navItems;
   const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
 
   return (

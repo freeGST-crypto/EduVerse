@@ -363,13 +363,25 @@ export type CoinPackage = {
   price: number;
 };
 
+export type PointsConfig = {
+  createStudyRoom: number;
+  studentJoinsRoom: number;
+  askQuestion: number;
+  answerQuestion: number;
+  createVideoPost: number;
+  createQuiz: number;
+  createBrainGame: number;
+  playBrainGame: number;
+};
+
 export type Achievement = {
   id: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: string; // LucideIcon name as string
   tier: 'bronze' | 'silver' | 'gold';
 };
+
 
 export type QuestStep = {
   id: string;

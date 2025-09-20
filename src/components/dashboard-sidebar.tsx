@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   BookCopy,
-  LayoutDashboard,
   LogOut,
   Users,
   Wallet,
@@ -22,6 +21,8 @@ import {
   GraduationCap,
   School,
   ShoppingCart,
+  Shield,
+  Handshake
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ const navItems = [
   { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
   { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
   { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
+  { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
   { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
   { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
   { href: "/dashboard/rewards", icon: Gift, label: "Rewards Store" },
@@ -48,6 +50,10 @@ const navItems = [
 
 const teacherNavItems = [
     { href: "/dashboard/my-classes", icon: School, label: "My Classes" },
+]
+
+const adminNavItems = [
+    { href: "/admin", icon: Shield, label: "Admin Dashboard" },
 ]
 
 export default function DashboardSidebar({ user }: { user: User }) {
@@ -79,6 +85,20 @@ export default function DashboardSidebar({ user }: { user: User }) {
             </Link>
           ))}
           {user.role === 'teacher' && teacherNavItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
+                pathname.startsWith(item.href) && item.href !== "/dashboard" || pathname === item.href
+                  ? "bg-primary/10 font-bold text-primary"
+                  : ""
+              }`}
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          ))}
+           {user.role === 'admin' && adminNavItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}

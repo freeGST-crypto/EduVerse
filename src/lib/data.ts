@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -209,6 +209,36 @@ export let users: User[] = [
     gender: 'Male',
     age: 42,
     subjects: ['History', 'Civics'],
+  },
+  {
+    id: 'admin01',
+    userId: 'admin01',
+    name: 'Admin User',
+    sudoName: 'Admin',
+    email: 'admin@eduverse.com',
+    role: 'admin',
+    avatar: 'https://picsum.photos/seed/admin01/200/200',
+    avatarUrl: 'https://picsum.photos/seed/admin01/200/200',
+    class: '',
+    school: 'EduVerse Inc.',
+    syllabus: '',
+    area: 'Corporate',
+    state: 'Corporate',
+    languages: ['English'],
+    sports: [],
+    willing_to_tutor: false,
+    coins: 0,
+    subscription_status: 'premium',
+    transactions: [],
+    parental_controls: { max_screen_time: 0, history_enabled: false },
+    achievements: [],
+    following: [],
+    followers: [],
+    createdAt: Timestamp.fromDate(new Date()),
+    updatedAt: Timestamp.fromDate(new Date()),
+    isParent: false,
+    parentEmail: null,
+    isParentalVerified: false,
   },
 ];
 
@@ -607,5 +637,33 @@ export const partners: Partner[] = [
       { id: 'co-02', title: 'Google Data Analytics', description: 'Kickstart your career in data analytics.', imageUrl: 'https://picsum.photos/seed/co02/400/225', price: 3900, duration: '6 months', mode: 'Online' },
     ],
   },
+];
+
+export const pointsConfig: PointsConfig = {
+  createStudyRoom: 50,
+  studentJoinsRoom: 5,
+  askQuestion: 10,
+  answerQuestion: 20,
+  createVideoPost: 30,
+  createQuiz: 40,
+  createBrainGame: 40,
+  playBrainGame: 15,
+};
+
+export const coinUsageConfig: CoinUsageConfig = {
+  aiRecommendations: 5,
+  languageTranslation: 10,
+};
+
+export const coinPackages: CoinPackage[] = [
+  { id: 'cp1', coins: 500, price: 49 },
+  { id: 'cp2', coins: 1200, price: 99 },
+  { id: 'cp3', coins: 2500, price: 199 },
+  { id: 'cp4', coins: 7500, price: 499 },
+];
+
+export const achievements: Achievement[] = [
+  { id: 'ach1', title: 'First Steps', description: 'Joined the platform.', icon: 'Star', tier: 'bronze' },
+  { id: 'ach2', title: 'Question Asker', description: 'Asked your first question.', icon: 'HelpCircle', tier: 'bronze' },
 ];
     

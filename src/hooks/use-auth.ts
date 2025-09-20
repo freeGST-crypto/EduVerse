@@ -15,5 +15,9 @@ export const useAuth = () => {
     simLogout();
   }
 
-  return { user: currentUser, authLoading: loading, login: simLogin, logout, setUser };
+  const login = (userId: string) => {
+    simLogin(userId);
+  }
+
+  return { user: currentUser, authLoading: loading, login, logout, setUser };
 };
