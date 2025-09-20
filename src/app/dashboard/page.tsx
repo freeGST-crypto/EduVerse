@@ -8,18 +8,15 @@ import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearch } from '@/hooks/use-search';
 import { Card, CardContent } from '@/components/ui/card';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { Post, Tutor, User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Users as UsersIcon, UserCheck, Bot } from 'lucide-react';
+import { GraduationCap, Users as UsersIcon, UserCheck } from 'lucide-react';
 import { FollowingFeed } from '@/components/following-feed';
 import { useAuth } from '@/hooks/use-auth';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useRouter } from 'next/navigation';
 import { createPost, getPosts } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
@@ -36,11 +33,11 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);
-  const router = useRouter();
   const [followersCount, setFollowersCount] = useState<number | null>(null);
   
   useEffect(() => {
     if (user) {
+        // This is a mock calculation for follower count
         const count = user.followers?.length > 0
             ? user.followers.reduce((acc, id) => acc + Math.floor(Math.random() * 5), 25)
             : 125;
@@ -55,7 +52,7 @@ export default function HomePage() {
         try {
             setPostsLoading(true);
             const [fetchedPosts, fetchedTutors] = await Promise.all([
-                getPosts(),
+                getPosts({ feedType: 'trending' }), // Fetch all for trending and filtering
                 getTutors(),
             ]);
             setPosts(fetchedPosts);
@@ -94,11 +91,11 @@ export default function HomePage() {
     }
   }
 
-  const trendingPosts = [...posts].sort((a, b) => (b.likes.length + b.shares) - (a.likes.length + a.shares));
+  const trendingPosts = [...posts].sort((a, b) => ((b.likes.length || 0) + (b.shares || 0)) - ((a.likes.length || 0) + (a.shares || 0)));
 
-  const filterPosts = (postsToFilter: typeof posts) => {
+  const filterPosts = (postsToFilter: Post[]) => {
     return postsToFilter.filter(post => {
-      const subjectMatch = subjectFilter === 'All' || post.subject.toLowerCase() === subjectFilter.toLowerCase();
+      const subjectMatch = subjectFilter === 'All' || (post.subject && post.subject.toLowerCase() === subjectFilter.toLowerCase());
       const searchMatch = !searchQuery || post.content.toLowerCase().includes(searchQuery.toLowerCase()) || post.authorInfo.name.toLowerCase().includes(searchQuery.toLowerCase());
       return subjectMatch && searchMatch;
     });
@@ -150,7 +147,7 @@ export default function HomePage() {
               )}
             </TabsContent>
           <TabsContent value="following" className="mt-4">
-             <FollowingFeed posts={posts} />
+             <FollowingFeed />
           </TabsContent>
         </Tabs>
       </div>
@@ -160,7 +157,7 @@ export default function HomePage() {
           ) : user ? (
             <Card>
               <CardContent className='p-4'>
-                  <Link href="/profile" className='block hover:bg-muted p-2 rounded-lg'>
+                  <Link href="/dashboard/profile" className='block hover:bg-muted p-2 rounded-lg'>
                       <div className='flex items-center gap-3'>
                           <Avatar className='h-12 w-12'>
                               <AvatarImage src={user.avatar} />
@@ -193,7 +190,7 @@ export default function HomePage() {
                 </h3>
                   <div className="space-y-2">
                       {featuredTutors.map(tutor => (
-                           <Link key={tutor.userId} href={`/tutors`} className="block rounded-md p-2 hover:bg-muted">
+                           <Link key={tutor.userId} href={`/dashboard/tutors`} className="block rounded-md p-2 hover:bg-muted">
                             <div className="flex items-center gap-3">
                                 <Avatar>
                                     <AvatarImage src={tutor.avatar} />
