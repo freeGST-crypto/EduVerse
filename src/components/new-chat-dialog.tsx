@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, User, Users } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { getChatRecipients, createChat } from '@/lib/services/chat';
 import type { User as AppUser } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
