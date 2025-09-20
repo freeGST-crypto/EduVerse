@@ -1,6 +1,6 @@
 
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { Book, Atom, Code, Palmtree, Mic, Utensils, History, Globe, Brain, Dna, FlaskConical, Languages } from "lucide-react";
+import { Book, Atom, Code, Palmtree, Mic, Utensils, History, Globe, Brain, Dna, FlaskConical, Languages, Gamepad2 } from "lucide-react";
 import Link from "next/link";
 
 const subjects = [
