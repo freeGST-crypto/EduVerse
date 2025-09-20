@@ -26,6 +26,10 @@ import {
   Forward,
   Book,
   Video,
+  Star,
+  Clapperboard,
+  Mic,
+  FlaskConical,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -50,6 +54,15 @@ type UserScore = {
   user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
   totalScore: number;
 };
+
+const annualAwards = [
+    { title: 'Brilliant of the Year', icon: Trophy, href: '#leaderboard', description: 'Highest score across all quizzes.' },
+    { title: 'Talent of the Year', icon: Star, href: '/dashboard/talent-hub', description: 'Most celebrated creative talent.' },
+    { title: 'Dance of the Year', icon: Clapperboard, href: '/dashboard/entertainment', description: 'Most liked dance performance.' },
+    { title: 'Experiment of the Year', icon: FlaskConical, href: '/dashboard/subjects/science', description: 'Most innovative science experiment video.' },
+    { title: 'Singer of the Year', icon: Mic, href: '/dashboard/entertainment', description: 'Best vocal performance.' },
+];
+
 
 function Countdown({ startTime, endTime }: { startTime: Date; endTime: Date }) {
   const [now, setNow] = useState(new Date());
@@ -158,6 +171,10 @@ function getGameIcon(type: string): LucideIcon {
       return Award;
     case 'tongue-twister':
         return Video;
+    case 'memory':
+        return Brain;
+    case 'riddle':
+        return HelpCircle;
     default:
       return Brain;
   }
@@ -238,10 +255,10 @@ export default function BrainGamesPage() {
 
   return (
     <Dialog open={isCreateGameDialogOpen} onOpenChange={setCreateGameDialogOpen}>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div className="flex justify-between items-center">
             <div>
-                <h1 className="text-3xl font-bold">Brain Games</h1>
+                <h1 className="text-3xl font-bold">Brain Games & Contests</h1>
                 <p className="text-muted-foreground">Challenge yourself, compete, and earn points!</p>
             </div>
             <DialogTrigger asChild>
@@ -251,36 +268,55 @@ export default function BrainGamesPage() {
             </DialogTrigger>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {games.map((game) => {
-                const Icon = getGameIcon(game.type);
-                return (
-                  <Card key={game.id}>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Icon className="w-5 h-5" /> {game.title}
-                      </CardTitle>
-                      <CardDescription>{game.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Countdown
-                        startTime={new Date(game.startTime as Date)}
-                        endTime={new Date(game.endTime as Date)}
-                      />
-                    </CardContent>
-                    <CardFooter>
-                      <Button asChild>
-                        <Link href={`/dashboard/games/${game.slug}`}>Play</Link>
-                      </Button>
-                    </CardFooter>
+        <section>
+          <h2 className="text-2xl font-bold mb-4">Student of the Year - Annual Awards</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {annualAwards.map(award => (
+              <Link href={award.href} key={award.title}>
+                  <Card className="h-full flex flex-col items-center justify-center text-center p-4 hover:bg-primary/10 hover:shadow-lg transition-all">
+                    <award.icon className="h-10 w-10 text-primary mb-2" />
+                    <CardTitle className="text-lg">{award.title}</CardTitle>
+                    <CardDescription className="text-xs">{award.description}</CardDescription>
                   </Card>
-                );
-              })}
-        </div>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        <Card>
+        <section>
+          <h2 className="text-2xl font-bold mb-4">Community Games & Quizzes</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {games.map((game) => {
+                  const Icon = getGameIcon(game.type);
+                  return (
+                    <Card key={game.id}>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Icon className="w-5 h-5" /> {game.title}
+                        </CardTitle>
+                        <CardDescription>{game.description}</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Countdown
+                          startTime={new Date(game.startTime as Date)}
+                          endTime={new Date(game.endTime as Date)}
+                        />
+                      </CardContent>
+                      <CardFooter>
+                        <Button asChild>
+                          <Link href={`/dashboard/games/${game.slug}`}>Play</Link>
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+          </div>
+        </section>
+
+        <Card id="leaderboard">
           <CardHeader>
             <CardTitle>Leaderboard</CardTitle>
+            <CardDescription>Top players across all games and quizzes.</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -329,3 +365,5 @@ export default function BrainGamesPage() {
     </Dialog>
   );
 }
+
+    
