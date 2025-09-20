@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -25,7 +25,8 @@ export default function GamePage() {
   const params = useParams();
   const { toast } = useToast();
   const slug = typeof params.slug === 'string' ? params.slug : '';
-  const [game, setGame] = useState<Game | undefined>(undefined);
+  const [game, setGame] = useState<Game | null>(null);
+  const [loading, setLoading] = useState(true);
   
   // States for different games
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -58,40 +59,44 @@ export default function GamePage() {
   // Common setup effect
   useEffect(() => {
     const foundGame = games.find((g) => g.slug === slug);
+    if (!foundGame) {
+      setLoading(false);
+      return;
+    }
+
     setGame(foundGame);
 
-    if (foundGame) {
-        switch(foundGame.type) {
-            case 'tongue-twister':
-                if (foundGame.tongueTwisters) {
-                    setCurrentTwister(foundGame.tongueTwisters[0]);
-                }
-                break;
-            case 'memory':
-                if (foundGame.memoryMatch) {
-                    const memoryCards = [...foundGame.memoryMatch, ...foundGame.memoryMatch]
-                        .sort(() => Math.random() - 0.5)
-                        .map(value => ({ value, isFlipped: false, isMatched: false }));
-                    setCards(memoryCards);
-                }
-                break;
-            case 'riddle':
-                setCurrentRiddleIndex(0);
-                setShowRiddleAnswer(false);
-                break;
-            case 'spelling':
-                 setCurrentSpellingIndex(0);
-                 setSpellingInput('');
-                 setLastSpellingResult(null);
-                break;
-            case 'quiz':
-                setCurrentQuestionIndex(0);
-                setSelectedAnswer(null);
-                setIsAnswerCorrect(null);
-                setScore(0);
-                break;
-        }
+    switch(foundGame.type) {
+        case 'tongue-twister':
+            if (foundGame.tongueTwisters) {
+                setCurrentTwister(foundGame.tongueTwisters[0]);
+            }
+            break;
+        case 'memory':
+            if (foundGame.memoryMatch) {
+                const memoryCards = [...foundGame.memoryMatch, ...foundGame.memoryMatch]
+                    .sort(() => Math.random() - 0.5)
+                    .map(value => ({ value, isFlipped: false, isMatched: false }));
+                setCards(memoryCards);
+            }
+            break;
+        case 'riddle':
+            setCurrentRiddleIndex(0);
+            setShowRiddleAnswer(false);
+            break;
+        case 'spelling':
+             setCurrentSpellingIndex(0);
+             setSpellingInput('');
+             setLastSpellingResult(null);
+            break;
+        case 'quiz':
+            setCurrentQuestionIndex(0);
+            setSelectedAnswer(null);
+            setIsAnswerCorrect(null);
+            setScore(0);
+            break;
     }
+    setLoading(false);
   }, [slug]);
 
   // Camera Permission for Tongue Twister
@@ -120,10 +125,18 @@ export default function GamePage() {
       if (cards[firstIndex].value === cards[secondIndex].value) {
         // Match
         setCards(prev => prev.map((card, index) => 
-            (index === firstIndex || index === secondIndex) ? { ...card, isMatched: true } : card
+            (index === firstIndex || index === secondIndex) ? { ...card, isMatched: true, isFlipped: true } : card
         ));
+         setTimeout(() => setFlippedCards([]), 500);
+      } else {
+        // No match, flip back
+        setTimeout(() => {
+            setCards(prev => prev.map((card, index) =>
+                (index === firstIndex || index === secondIndex) ? { ...card, isFlipped: false } : card
+            ));
+            setFlippedCards([]);
+        }, 1000);
       }
-      setTimeout(() => setFlippedCards([]), 1000);
     }
   }, [flippedCards, cards]);
 
@@ -159,12 +172,13 @@ export default function GamePage() {
 
   // Memory Game Card Flip Handler
   const handleCardFlip = (index: number) => {
-    if (flippedCards.length === 2 || cards[index].isFlipped || cards[index].isMatched) return;
-
-    const newFlippedCards = [...flippedCards, index];
-    setCards(prev => prev.map((card, i) => i === index ? { ...card, isFlipped: true } : card));
-    setFlippedCards(newFlippedCards);
-    if (newFlippedCards.length === 1) setMoves(m => m + 1);
+    if (flippedCards.length < 2 && !cards[index].isFlipped) {
+      const newFlippedCards = [...flippedCards, index];
+      setCards(prev => prev.map((card, i) => i === index ? { ...card, isFlipped: true } : card));
+      setFlippedCards(newFlippedCards);
+      if (newFlippedCards.length === 1 && moves === 0) setMoves(1);
+      else if(newFlippedCards.length === 2) setMoves(m => m + 1);
+    }
   };
   
   const isGameWon = cards.length > 0 && cards.every(c => c.isMatched);
@@ -187,6 +201,7 @@ export default function GamePage() {
         setShowRiddleAnswer(false);
     } else {
         handleSubmit(50, "completing all riddles");
+        toast({ title: "Congratulations!", description: "You've completed all the riddles!"});
     }
   }
 
@@ -242,6 +257,13 @@ export default function GamePage() {
       }
   }
 
+  if (loading) {
+      return (
+        <div className="flex h-64 items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      );
+  }
 
   if (!game) {
     return notFound();
@@ -265,17 +287,17 @@ export default function GamePage() {
             </Card>
             <Card>
                 <CardContent className="p-4">
-                    {!hasCameraPermission && (
-                        <Alert variant="destructive">
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                                Please allow camera access in your browser to play this game.
-                            </AlertDescription>
-                        </Alert>
-                    )}
-                    <div className="relative aspect-video bg-secondary rounded-lg overflow-hidden">
-                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                         {isRecording && (
+                    <div className="relative aspect-video bg-secondary rounded-lg overflow-hidden flex items-center justify-center">
+                        <video ref={videoRef} className={cn("w-full h-full object-cover", !hasCameraPermission && "hidden")} autoPlay muted playsInline />
+                         {!hasCameraPermission && (
+                            <Alert variant="destructive" className="max-w-md">
+                                <AlertTitle>Camera Access Required</AlertTitle>
+                                <AlertDescription>
+                                    Please allow camera access in your browser to play this game.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        {isRecording && (
                             <div className="absolute top-4 left-4 flex items-center gap-2 text-white bg-black/50 p-2 rounded-lg">
                                 <Mic className="h-5 w-5 text-red-500 animate-pulse" />
                                 <span>Recording...</span>
@@ -331,15 +353,20 @@ export default function GamePage() {
                         <div className="grid grid-cols-4 gap-4">
                             {cards.map((card, index) => (
                                 <div key={index} 
-                                    className={cn("aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform", 
-                                        !card.isFlipped && !card.isMatched && 'bg-secondary',
-                                        card.isFlipped && !card.isMatched && 'bg-primary/20',
-                                        card.isMatched && 'bg-green-500/20 ring-2 ring-green-500'
+                                    className={cn("aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform transform-style-3d", 
+                                        card.isFlipped ? '[transform:rotateY(180deg)]' : ''
                                     )}
                                     onClick={() => handleCardFlip(index)}
                                 >
-                                    <div className="text-2xl font-bold">
-                                        {card.isFlipped || card.isMatched ? card.value : <HelpCircle className="text-muted-foreground" />}
+                                    <div className="absolute w-full h-full backface-hidden flex items-center justify-center bg-secondary rounded-lg">
+                                        <HelpCircle className="text-muted-foreground" />
+                                    </div>
+                                    <div className={cn("absolute w-full h-full backface-hidden [transform:rotateY(180deg)] flex items-center justify-center rounded-lg",
+                                        card.isMatched ? 'bg-green-500/20 ring-2 ring-green-500' : 'bg-primary/20'
+                                    )}>
+                                        <div className="text-2xl font-bold">
+                                            {card.value}
+                                        </div>
                                     </div>
                                 </div>
                             ))}
@@ -350,6 +377,7 @@ export default function GamePage() {
             
       case 'riddle':
         const riddle = game.riddles?.[currentRiddleIndex];
+        if (!riddle) return <p>Riddle not found.</p>;
         return (
             <div className="space-y-6">
                 <Card>
@@ -382,6 +410,7 @@ export default function GamePage() {
       
       case 'spelling':
         const spellWord = game.spellBee?.[currentSpellingIndex];
+        if (!spellWord) return <p>Spelling word not found.</p>;
         return (
             <div className="space-y-6 max-w-md mx-auto">
                 <Card>
@@ -415,9 +444,9 @@ export default function GamePage() {
 
       case 'quiz':
         const question = game.questions?.[currentQuestionIndex];
-        const progress = ((currentQuestionIndex + 1) / (game.questions?.length || 1)) * 100;
+        const progress = ((currentQuestionIndex) / (game.questions?.length || 1)) * 100;
         if (!question) return <p>Quiz question not found.</p>;
-        const isQuizOver = currentQuestionIndex >= (game.questions?.length || 0) -1 && isAnswerCorrect !== null;
+        const isQuizOver = currentQuestionIndex >= (game.questions?.length || 0) -1 && selectedAnswer !== null;
         
         return (
              <div className="space-y-6 max-w-2xl mx-auto">
@@ -445,7 +474,7 @@ export default function GamePage() {
                         ))}
                     </CardContent>
                 </Card>
-                {isAnswerCorrect !== null && (
+                {selectedAnswer !== null && (
                     <div className="text-center">
                         <Alert variant={isAnswerCorrect ? 'default' : 'destructive'}>
                             <AlertTitle>{isAnswerCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
@@ -483,3 +512,6 @@ export default function GamePage() {
     </div>
   );
 }
+
+
+    
