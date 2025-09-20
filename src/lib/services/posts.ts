@@ -5,7 +5,7 @@ import type { Post, User, Comment } from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
 import { moderateContent } from '@/ai/flows/content-moderation-flow';
 import { recommendPosts } from '@/ai/flows/recommend-posts-flow';
-import { evaluateContent }s from '@/ai/flows/evaluate-content-flow';
+import { evaluateContent } from '@/ai/flows/evaluate-content-flow';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
 
