@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { NewChatDialog } from './new-chat-dialog';
 import { Button } from './ui/button';
-import { PlusCircle, Loader2 } from 'lucide-radix';
+import { PlusCircle, Loader2 } from 'lucide-react';
 
 interface ChatListProps {
     currentUser: User;
