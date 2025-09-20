@@ -24,6 +24,7 @@ export type User = {
   name: string;
   sudoName: string;
   email: string;
+  bio?: string;
   role: 'student' | 'teacher' | 'parent' | 'admin';
   class: string;
   school: string;
@@ -476,3 +477,5 @@ export type Chat = {
     [key: string]: boolean;
   };
 };
+
+    

@@ -1,3 +1,4 @@
+
 import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story } from './types';
 import { Timestamp } from 'firebase/firestore';
 
@@ -33,6 +34,7 @@ export let users: User[] = [
     isParent: true,
     parentEmail: null,
     isParentalVerified: false,
+    bio: 'Parent of Rohan and Priya, focused on providing them a safe and enriching digital learning environment.',
   },
   {
     id: 'child01',
@@ -70,6 +72,7 @@ export let users: User[] = [
     location: 'Mumbai, India',
     gender: 'Male',
     age: 14,
+    bio: 'Aspiring cricketer and history buff. Always ready for a quiz challenge!',
   },
   {
     id: 'child02',
@@ -104,6 +107,7 @@ export let users: User[] = [
     location: 'Mumbai, India',
     gender: 'Female',
     age: 11,
+    bio: 'Love learning new things, especially about animals and art.',
   },
   {
     id: 'child03',
@@ -139,6 +143,7 @@ export let users: User[] = [
     gender: 'Male',
     age: 16,
     subjects: ['Computer Science', 'Physics'],
+    bio: 'Future software engineer. I enjoy building cool projects and helping others with Physics problems.',
   },
   {
     id: 'teacher01',
@@ -174,6 +179,7 @@ export let users: User[] = [
     gender: 'Female',
     age: 34,
     subjects: ['Mathematics', 'Science'],
+    bio: 'Passionate math and science teacher with over 10 years of experience. I believe in making learning fun and interactive.',
   },
     {
     id: 'teacher02',
@@ -209,6 +215,7 @@ export let users: User[] = [
     gender: 'Male',
     age: 42,
     subjects: ['History', 'Civics'],
+    bio: 'History enthusiast dedicated to bringing the past to life for students.',
   },
   {
     id: 'admin01',
@@ -702,4 +709,6 @@ export const stories: Story[] = [
         createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
     },
 ];
+    
+
     

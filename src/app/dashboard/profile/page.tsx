@@ -67,6 +67,12 @@ export default function ProfilePage() {
                 <CardTitle>Profile Details</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {currentUser.bio && (
+                    <div>
+                        <h4 className="font-semibold mb-2 text-sm text-muted-foreground">About Me</h4>
+                        <p className="text-sm italic text-foreground/80">{currentUser.bio}</p>
+                    </div>
+                )}
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><strong>Syllabus/Stream:</strong> {currentUser.syllabus}</div>
                   <div><strong>Area:</strong> {currentUser.area}</div>
