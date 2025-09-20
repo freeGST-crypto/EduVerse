@@ -61,13 +61,32 @@ const adminNavItems = [
     { href: "/admin", icon: Shield, label: "Admin Dashboard" },
 ]
 
+const parentNavItems = [
+    { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
+    { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+];
+
 
 export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
 
-  const allNavItems = user.role === 'teacher' ? [...navItems, ...teacherNavItems] : user.role === 'admin' ? [...navItems, ...adminNavItems] : navItems;
-  const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
+  let allNavItems;
+    switch(user.role) {
+        case 'teacher':
+            allNavItems = [...navItems, ...teacherNavItems];
+            break;
+        case 'admin':
+            allNavItems = [...navItems, ...adminNavItems];
+            break;
+        case 'parent':
+            allNavItems = parentNavItems;
+            break;
+        default:
+            allNavItems = navItems;
+    }
+
+  const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || allNavItems[0] || { label: "Dashboard" };
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
