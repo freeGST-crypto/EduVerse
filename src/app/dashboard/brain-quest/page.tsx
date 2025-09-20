@@ -5,9 +5,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Brain, Calculator, CheckCircle, Lightbulb, Map, Mountain, Waves } from 'lucide-react';
+import { Brain, Mountain, Waves, Map, CheckCircle } from 'lucide-react';
 import { games } from '@/lib/data';
-import { Game } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -15,9 +14,9 @@ const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
 
 // Define the regions and the games they link to
 const questRegions = [
-    { id: 'logic-lake', name: 'Logic Lake', gameSlug: 'logic-grid-detective', icon: Waves, description: 'Solve intricate logic puzzles.' },
-    { id: 'math-mountains', name: 'Math Mountains', gameSlug: 'math-sprint-challenge', icon: Mountain, description: 'Test your arithmetic speed.' },
-    { id: 'memory-maze', name: 'Memory Maze', gameSlug: 'animal-kingdom-memory', icon: Brain, description: 'Challenge your recall abilities.' },
+    { id: 'logic-lake', name: 'Logic Lake', gameSlug: 'logic-grid-detective', icon: Waves, description: 'Solve intricate logic puzzles.', position: 'top-1/4 left-1/4' },
+    { id: 'math-mountains', name: 'Math Mountains', gameSlug: 'math-sprint-challenge', icon: Mountain, description: 'Test your arithmetic speed.', position: 'top-1/2 right-1/4' },
+    { id: 'memory-maze', name: 'Memory Maze', gameSlug: 'animal-kingdom-memory', icon: Brain, description: 'Challenge your recall abilities.', position: 'bottom-1/4 left-1/2' },
 ];
 
 type QuestProgress = {
@@ -54,8 +53,9 @@ export default function BrainQuestPage() {
         <Card className="bg-muted/30">
             <CardContent className="p-6">
                 <TooltipProvider>
-                    <div className="relative aspect-[2/1] w-full bg-cover bg-center rounded-lg" style={{ backgroundImage: "url('/placeholder-map.svg')" }}>
-                        {questRegions.map((region, index) => {
+                    <div className="relative aspect-video w-full bg-blue-100 dark:bg-blue-900/20 rounded-lg overflow-hidden">
+                        {/* You can add decorative map-like elements here, e.g. using SVGs */}
+                        {questRegions.map((region) => {
                             const isCompleted = progress[region.id];
                             const game = games.find(g => g.slug === region.gameSlug);
                             if (!game) return null;
@@ -66,11 +66,9 @@ export default function BrainQuestPage() {
                                         <Link href={`/dashboard/games/${game.slug}`}>
                                             <div
                                                 className={cn(
-                                                    "absolute w-24 h-24 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-lg shadow-lg border-2 transition-all hover:scale-105 hover:shadow-xl",
+                                                    "absolute w-28 h-28 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-lg shadow-lg border-2 transition-all hover:scale-105 hover:shadow-xl -translate-x-1/2 -translate-y-1/2",
                                                     isCompleted ? 'border-green-500' : 'border-primary',
-                                                    index === 0 && "top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2",
-                                                    index === 1 && "top-1/3 right-1/4",
-                                                    index === 2 && "bottom-1/4 left-1/2 -translate-x-1/2",
+                                                    region.position
                                                 )}
                                             >
                                                 <region.icon className={cn("w-8 h-8", isCompleted ? "text-green-500" : "text-primary")} />
