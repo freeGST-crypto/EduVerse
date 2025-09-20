@@ -20,6 +20,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { createPost, getPosts } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
+import { users as allUsers } from '@/lib/data';
+import { UserListDialog } from '@/components/user-list-dialog';
 
 const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
@@ -33,15 +35,13 @@ export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);
-  const [followersCount, setFollowersCount] = useState<number | null>(null);
+  const [followers, setFollowers] = useState<User[]>([]);
+  const [following, setFollowing] = useState<User[]>([]);
   
   useEffect(() => {
     if (user) {
-        // This is a mock calculation for follower count
-        const count = user.followers?.length > 0
-            ? user.followers.reduce((acc, id) => acc + Math.floor(Math.random() * 5), 25)
-            : 125;
-        setFollowersCount(count);
+        setFollowers(allUsers.filter(u => user.followers.includes(u.id)));
+        setFollowing(allUsers.filter(u => user.following.includes(u.id)));
     }
   }, [user]);
 
@@ -157,7 +157,7 @@ export default function HomePage() {
           ) : user ? (
             <Card>
               <CardContent className='p-4'>
-                  <Link href="/dashboard/profile" className='block hover:bg-muted p-2 rounded-lg'>
+                   <Link href="/dashboard/profile" className='block hover:bg-muted p-2 rounded-lg'>
                       <div className='flex items-center gap-3'>
                           <Avatar className='h-12 w-12'>
                               <AvatarImage src={user.avatar} />
@@ -168,17 +168,21 @@ export default function HomePage() {
                               <p className='text-sm text-muted-foreground'>@{user.name}</p>
                           </div>
                       </div>
-                      <div className='flex justify-around mt-4'>
-                          <div className='text-center'>
-                              <p className='font-bold text-lg'>{followersCount !== null ? followersCount : '...'}</p>
-                              <p className='text-xs text-muted-foreground flex items-center gap-1'><UsersIcon className='h-3 w-3'/>Followers</p>
-                          </div>
-                           <div className='text-center'>
-                              <p className='font-bold text-lg'>{user.following.length}</p>
-                              <p className='text-xs text-muted-foreground flex items-center gap-1'><UserCheck className='h-3 w-3'/>Following</p>
-                          </div>
-                      </div>
                   </Link>
+                  <div className='flex justify-around mt-2'>
+                        <UserListDialog users={followers} title="Followers">
+                            <div className='text-center cursor-pointer p-2 rounded-lg hover:bg-muted'>
+                                <p className='font-bold text-lg'>{followers.length}</p>
+                                <p className='text-xs text-muted-foreground flex items-center gap-1'><UsersIcon className='h-3 w-3'/>Followers</p>
+                            </div>
+                        </UserListDialog>
+                         <UserListDialog users={following} title="Following">
+                            <div className='text-center cursor-pointer p-2 rounded-lg hover:bg-muted'>
+                                <p className='font-bold text-lg'>{following.length}</p>
+                                <p className='text-xs text-muted-foreground flex items-center gap-1'><UserCheck className='h-3 w-3'/>Following</p>
+                            </div>
+                        </UserListDialog>
+                  </div>
               </CardContent>
             </Card>
           ) : null}
