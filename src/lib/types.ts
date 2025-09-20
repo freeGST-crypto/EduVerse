@@ -438,7 +438,7 @@ export type StoryReelWithViewed = StoryReel & {
 export type ChatMessage = {
   id: string;
   senderId: string;
-  text?: string;
+  text: string;
   mediaUrl?: string;
   timestamp: Timestamp;
   readBy: string[]; // Array of user IDs who have read the message

@@ -8,8 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
-import { Send, Check, CheckCheck, Loader2 } from 'lucide-react';
-import { formatDistanceToNow, format } from 'date-fns';
+import { Send, Check, CheckCheck, Loader2, Paperclip, Smile } from 'lucide-react';
+import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatList } from '@/components/chat-list';
 import { cn } from '@/lib/utils';
@@ -32,6 +32,7 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
     const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(true);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const scrollViewportRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (user && params.chatId) {
@@ -45,7 +46,6 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
                     setChat(chatData);
                     setMessages(messagesData);
                     
-                    // Mark messages as read
                     if (chatData?.unreadCounts[user.id] > 0) {
                         await markAsRead(params.chatId, user.id);
                     }
@@ -61,11 +61,10 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
     }, [user, params.chatId]);
 
      useEffect(() => {
-        // Scroll to bottom on new message
-        if (scrollAreaRef.current) {
-            scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight });
+        if (scrollViewportRef.current) {
+            scrollViewportRef.current.scrollTop = scrollViewportRef.current.scrollHeight;
         }
-    }, [messages]);
+    }, [messages, loading]);
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -102,7 +101,7 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
                 <ChatList currentUser={user} />
             </div>
             <div className="flex flex-col h-full md:col-span-2 lg:col-span-3">
-                 <Card className="flex-grow flex flex-col border-0 md:border">
+                 <Card className="flex-grow flex flex-col border-0 md:border rounded-lg">
                     <CardHeader className="flex flex-row items-center gap-4 border-b p-4">
                         {otherParticipant && (
                             <Link href={`/dashboard/profile/${otherParticipant.id}`}>
@@ -114,13 +113,16 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
                         )}
                         <div>
                             <h2 className="text-lg font-semibold">{otherParticipant?.sudoName || 'Chat'}</h2>
-                            <p className="text-sm text-muted-foreground">Active now</p>
+                            <p className="text-sm text-muted-foreground flex items-center gap-2">
+                                <span className="h-2 w-2 rounded-full bg-green-500"></span>
+                                Active now
+                            </p>
                         </div>
                     </CardHeader>
                      <CardContent className="flex-grow p-0">
-                        <ScrollArea className="h-[calc(100vh-22rem)]" ref={scrollAreaRef}>
+                        <ScrollArea className="h-[calc(100vh-22rem)]" ref={scrollAreaRef} viewportRef={scrollViewportRef}>
                             <div className="p-4 space-y-4">
-                                {messages.map((msg, index) => {
+                                {messages.map((msg) => {
                                      const isCurrentUser = msg.senderId === user.id;
                                      const senderInfo = chat.participantInfo[msg.senderId];
                                      return (
@@ -140,22 +142,37 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
                                                     {isCurrentUser && <MessageStatus status={msg.status} />}
                                                 </div>
                                             </div>
+                                             {isCurrentUser && (
+                                                <Avatar className="h-8 w-8">
+                                                    <AvatarImage src={senderInfo?.avatar} alt={senderInfo?.name} />
+                                                    <AvatarFallback>{senderInfo?.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                            )}
                                         </div>
                                      )
                                 })}
                             </div>
                         </ScrollArea>
                     </CardContent>
-                    <CardFooter className="p-4 border-t">
+                    <CardFooter className="p-4 border-t bg-background">
                         <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
+                             <Button type="button" variant="ghost" size="icon">
+                                <Smile className="h-5 w-5" />
+                                <span className="sr-only">Add emoji</span>
+                            </Button>
+                             <Button type="button" variant="ghost" size="icon">
+                                <Paperclip className="h-5 w-5" />
+                                <span className="sr-only">Attach file</span>
+                            </Button>
                             <Input
                                 placeholder="Type a message..."
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
                                 className="flex-1"
+                                autoComplete="off"
                             />
                             <Button type="submit" size="icon" disabled={!newMessage.trim()}>
-                                <Send className="h-4 w-4" />
+                                <Send className="h-5 w-5" />
                                 <span className="sr-only">Send message</span>
                             </Button>
                         </form>
