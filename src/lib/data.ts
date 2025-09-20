@@ -253,11 +253,44 @@ export const talents: TalentEntry[] = [
     },
 ];
 
-export const games: Game[] = [
-    { gameId: 'game01', title: 'Science Trivia', type: 'quiz', difficulty: 'easy' },
-    { gameId: 'game02', title: 'History Riddles', type: 'riddle', difficulty: 'medium' },
-    { gameId: 'game03', title: 'Math Memory Match', type: 'memory', difficulty: 'hard' },
-] as unknown as Game[];
+export let games: Game[] = [
+    { 
+        id: 'game01', 
+        gameId: 'game01',
+        title: 'Science Trivia', 
+        type: 'quiz', 
+        difficulty: 'easy', 
+        slug: 'science-trivia', 
+        description: 'Test your knowledge of general science.',
+        startTime: new Date(Date.now() - 10 * 60 * 1000),
+        endTime: new Date(Date.now() + 20 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'}
+    },
+    { 
+        id: 'game02',
+        gameId: 'game02',
+        title: 'History Riddles', 
+        type: 'riddle', 
+        difficulty: 'medium', 
+        slug: 'history-riddles', 
+        description: 'Solve riddles about historical events.',
+        startTime: new Date(Date.now() + 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 90 * 60 * 1000),
+        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'}
+    },
+    { 
+        id: 'game03',
+        gameId: 'game03', 
+        title: 'Math Memory Match', 
+        type: 'memory', 
+        difficulty: 'hard', 
+        slug: 'math-memory-match', 
+        description: 'Match mathematical concepts.',
+        startTime: new Date(Date.now() - 30 * 60 * 1000),
+        endTime: new Date(Date.now() - 1 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'}
+    },
+];
 
 export const rewards: Reward[] = [
     { rewardId: 'reward01', title: '20% Off Coupon for Bookstore', pointsRequired: 500, inventory: 100, type: 'coupon' },

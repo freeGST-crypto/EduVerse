@@ -1,57 +1,304 @@
-import { games } from "@/lib/data";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Gamepad2, Puzzle, BrainCircuit } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+'use client';
 
-const iconMap = {
-    quiz: <Gamepad2 className="h-6 w-6" />,
-    riddle: <Puzzle className="h-6 w-6" />,
-    memory: <BrainCircuit className="h-6 w-6" />,
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Brain,
+  Puzzle,
+  PlusCircle,
+  Award,
+  Clock,
+  Trophy,
+  HelpCircle,
+  LucideIcon,
+} from 'lucide-react';
+import Link from 'next/link';
+import { CreateGameDialog } from '@/components/create-game-dialog';
+import { useToast } from '@/hooks/use-toast';
+import type { Game, User, GameScore } from '@/lib/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { differenceInSeconds } from 'date-fns';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { useAuth } from '@/hooks/use-auth';
+import { createGame, getGames, getGameScores } from '@/lib/services/games';
+import { Skeleton } from '@/components/ui/skeleton';
+
+type UserScore = {
+  user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
+  totalScore: number;
 };
 
-const difficultyPoints = {
-    easy: 10,
-    medium: 20,
-    hard: 30,
+function Countdown({ startTime, endTime }: { startTime: Date; endTime: Date }) {
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (now < startTime) {
+    const seconds = differenceInSeconds(startTime, now);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    if (hours > 0) return <span>Starts in {hours}h</span>;
+    if (minutes > 0) return <span>Starts in {minutes}m</span>;
+    return <span>Starts in {seconds}s</span>;
+  } else if (now < endTime) {
+    const seconds = differenceInSeconds(endTime, now);
+    const minutes = Math.floor(seconds / 60);
+    if (minutes > 0) return <span>Ends in {minutes}m</span>;
+    return <span>Ends in {seconds}s</span>;
+  } else {
+    return <span>Ended</span>;
+  }
 }
 
-const difficultyColors = {
-    easy: "bg-green-500 hover:bg-green-600",
-    medium: "bg-yellow-500 hover:bg-yellow-600",
-    hard: "bg-red-500 hover:bg-red-600",
-}
-
-export default function GamesPage() {
+function LeaderboardSkeleton() {
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Games & Quizzes</h1>
-        <p className="text-muted-foreground">
-          Challenge yourself and earn points!
-        </p>
+    <Card>
+      <CardHeader>
+        <CardTitle>Leaderboard</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Rank</TableHead>
+              <TableHead>Player</TableHead>
+              <TableHead className="text-right">Score</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <TableRow key={i}>
+                <TableCell>
+                  <Skeleton className="h-4 w-4" />
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  <Skeleton className="h-4 w-8 ml-auto" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+function GameCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-4 w-48" />
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-4 w-24" />
+      </CardContent>
+      <CardFooter>
+        <Skeleton className="h-10 w-24" />
+      </CardFooter>
+    </Card>
+  );
+}
+
+function getGameIcon(type: string): LucideIcon {
+  switch (type) {
+    case 'puzzle':
+      return Puzzle;
+    case 'quiz':
+      return HelpCircle;
+    default:
+      return Brain;
+  }
+}
+
+export default function BrainGamesPage() {
+  const { toast } = useToast();
+  const { user: currentUser } = useAuth();
+  const [games, setGames] = useState<Game[]>([]);
+  const [gameScores, setGameScores] = useState<GameScore[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isCreateGameDialogOpen, setCreateGameDialogOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const [fetchedGames, fetchedScores] = await Promise.all([
+          getGames(),
+          getGameScores(),
+        ]);
+        setGames(fetchedGames);
+        setGameScores(fetchedScores);
+      } catch (error) {
+        console.error('Failed to fetch games data:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not load games data.',
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [toast]);
+
+  const handleCreateGame = async (gameData: Omit<Game, 'id'>) => {
+    if(!currentUser) return;
+    try {
+      const newGame = await createGame(gameData, currentUser);
+      setGames((prevGames) => [...prevGames, newGame]);
+      toast({
+        title: 'Game created',
+        description: `New game ${newGame.title} has been created.`,
+      });
+      setCreateGameDialogOpen(false);
+    } catch (error) {
+      console.error('Failed to create game:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not create game.',
+      });
+    }
+  };
+
+  const userScores: UserScore[] = Object.values(
+    gameScores.reduce<Record<string, UserScore>>((acc, score) => {
+      if (!acc[score.user.id]) {
+        acc[score.user.id] = { user: score.user, totalScore: 0 };
+      }
+      acc[score.user.id].totalScore += score.score;
+      return acc;
+    }, {})
+  );
+
+  if (loading || !currentUser) {
+    return (
+        <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[1, 2, 3].map((i) => <GameCardSkeleton key={i} />)}
+            </div>
+            <LeaderboardSkeleton />
+        </div>
+    );
+  }
+
+  return (
+    <Dialog open={isCreateGameDialogOpen} onOpenChange={setCreateGameDialogOpen}>
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+            <div>
+                <h1 className="text-3xl font-bold">Brain Games</h1>
+                <p className="text-muted-foreground">Challenge yourself, compete, and earn points!</p>
+            </div>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle className="w-4 h-4 mr-2" /> Create Game
+              </Button>
+            </DialogTrigger>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {games.map((game) => {
+                const Icon = getGameIcon(game.type);
+                return (
+                  <Card key={game.id}>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Icon className="w-5 h-5" /> {game.title}
+                      </CardTitle>
+                      <CardDescription>{game.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Countdown
+                        startTime={new Date(game.startTime as Date)}
+                        endTime={new Date(game.endTime as Date)}
+                      />
+                    </CardContent>
+                    <CardFooter>
+                      <Button asChild>
+                        <Link href={`/dashboard/games`}>Play</Link>
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                );
+              })}
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Leaderboard</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Rank</TableHead>
+                  <TableHead>Player</TableHead>
+                  <TableHead className="text-right">Score</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {[...userScores]
+                  .sort((a, b) => b.totalScore - a.totalScore)
+                  .map((userScore, index) => (
+                    <TableRow key={userScore.user.id}>
+                      <TableCell className="font-bold">{index + 1}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Avatar className="h-8 w-8">
+                            {userScore.user.avatar ? (
+                              <AvatarImage
+                                src={userScore.user.avatar}
+                                alt={userScore.user.name}
+                              />
+                            ) : (
+                              <AvatarFallback>
+                                {userScore.user.name[0]}
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          <span>{userScore.user.sudoName ?? userScore.user.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right font-bold text-primary">
+                        {userScore.totalScore.toLocaleString()}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        
+        <CreateGameDialog onCreateGame={handleCreateGame} />
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {games.map((game) => (
-          <Card key={game.gameId} className="flex flex-col">
-            <CardHeader className="flex flex-row items-center gap-4">
-                {iconMap[game.type]}
-                <div>
-                    <CardTitle>{game.title}</CardTitle>
-                    <CardDescription className="capitalize">{game.type}</CardDescription>
-                </div>
-            </CardHeader>
-            <CardContent className="flex-grow">
-                <Badge className={difficultyColors[game.difficulty]}>
-                    {game.difficulty.toUpperCase()}
-                </Badge>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full">Play & Earn {difficultyPoints[game.difficulty]} Points</Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
+    </Dialog>
   );
 }

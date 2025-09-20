@@ -249,8 +249,6 @@ export type Game = {
   title: string;
   slug: string;
   description: string;
-  icon: LucideIcon;
-  gameType: GameType;
   isSponsored?: boolean;
   creator: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
   questions?: QuizQuestion[];
@@ -261,8 +259,9 @@ export type Game = {
   endTime?: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'riddle' | 'memory';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle';
   difficulty: 'easy' | 'medium' | 'hard';
+  createdAt?: Date | Timestamp;
 };
 
 export type QuizQuestion = {
@@ -299,7 +298,7 @@ export type TeacherClass = {
 export type GameScore = {
   id: string;
   gameId: string;
-  user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
+  user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'class'>;
   score: number;
   date: string;
 };
