@@ -25,7 +25,7 @@ import { Check, ChevronsUpDown, Gamepad2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from './ui/scroll-area';
 import Image from 'next/image';
@@ -203,32 +203,32 @@ export function CreatePostDialog({
                           }}
                          />
                         <CommandEmpty>No subject found. You can add it.</CommandEmpty>
-                        <CommandGroup>
-                           <ScrollArea className="h-48">
-                          {subjects.map((subject) => (
-                            <CommandItem
-                              value={subject.label}
-                              key={subject.value}
-                              onSelect={(currentValue) => {
-                                const subjectLabel = subjects.find(s => s.label.toLowerCase() === currentValue.toLowerCase())?.label
-                                form.setValue("subject", subjectLabel || currentValue);
-                                setCommandValue(subjectLabel || currentValue)
-                                setComboboxOpen(false);
-                              }}
-                            >
-                              <Check
-                                className={cn(
-                                  "mr-2 h-4 w-4",
-                                  field.value && field.value.toLowerCase() === subject.label.toLowerCase()
-                                    ? "opacity-100"
-                                    : "opacity-0"
-                                )}
-                              />
-                              {subject.label}
-                            </CommandItem>
-                          ))}
-                          </ScrollArea>
-                        </CommandGroup>
+                        <CommandList>
+                          <CommandGroup>
+                            {subjects.map((subject) => (
+                              <CommandItem
+                                value={subject.label}
+                                key={subject.value}
+                                onSelect={(currentValue) => {
+                                  const subjectLabel = subjects.find(s => s.label.toLowerCase() === currentValue.toLowerCase())?.label
+                                  form.setValue("subject", subjectLabel || currentValue);
+                                  setCommandValue(subjectLabel || currentValue)
+                                  setComboboxOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    field.value && field.value.toLowerCase() === subject.label.toLowerCase()
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  )}
+                                />
+                                {subject.label}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
                       </Command>
                     </PopoverContent>
                   </Popover>
@@ -321,5 +321,3 @@ export function CreatePostDialog({
       </DialogContent>
   );
 }
-
-    
