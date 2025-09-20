@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward } from './types';
+import type { User, Post as OldPost, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward } from './types';
 
 export const users: User[] = [
   {
@@ -20,6 +20,8 @@ export const users: User[] = [
       transactionHistory: [],
     },
     isParent: true,
+    following: [],
+    followers: ['child01', 'child02'],
   },
   {
     userId: 'child01',
@@ -45,6 +47,8 @@ export const users: User[] = [
       ],
     },
     isParent: false,
+    following: ['child03'],
+    followers: [],
   },
   {
     userId: 'child02',
@@ -68,6 +72,8 @@ export const users: User[] = [
       ],
     },
     isParent: false,
+    following: ['child01'],
+    followers: [],
   },
   {
     userId: 'child03',
@@ -88,10 +94,12 @@ export const users: User[] = [
         transactionHistory: [],
     },
     isParent: false,
+    following: ['child01', 'child02'],
+    followers: [],
   },
 ];
 
-export const posts: Post[] = [
+export const posts: OldPost[] = [
     {
         postId: 'post001',
         authorId: 'child03',

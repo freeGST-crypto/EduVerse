@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Video, BookOpen } from "lucide-react";
 import { CreatePostDialog } from './create-post-dialog';
-import type { Post } from '@/lib/types';
+import type { Post, User } from '@/lib/types';
 import { Dialog, DialogTrigger } from './ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -39,7 +39,7 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
         <CardContent className="p-4">
           <div className="flex items-center gap-4">
             <Avatar>
-              <AvatarImage src={user.avatarUrl} />
+              <AvatarImage src={(user as User).avatarUrl} />
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div

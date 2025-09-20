@@ -40,8 +40,10 @@ export default function DashboardPage() {
   
   useEffect(() => {
     if (user) {
-        const count = user.following.length > 0
-            ? user.following.reduce((acc, id) => acc + Math.floor(Math.random() * 5), 25)
+        // This is a mock calculation for followers.
+        // In a real app, this would likely come from the user data directly.
+        const count = user.followers?.length > 0
+            ? user.followers.reduce((acc, id) => acc + Math.floor(Math.random() * 5), 25)
             : 125;
         setFollowersCount(count);
     }

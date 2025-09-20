@@ -14,6 +14,7 @@ export interface Wallet {
 export interface User {
   userId: string;
   name: string;
+  sudoName?: string;
   email: string;
   avatarUrl: string;
   age: number;
@@ -26,11 +27,49 @@ export interface User {
   knowledgePoints: number;
   wallet: Wallet;
   isParent: boolean;
+  following: string[]; // Array of userIds
+  followers: string[]; // Array of userIds
 }
 
 // Community Modules
 
-// Posts Feed
+// This is the new Post type based on your provided UI code
+export interface Post {
+  id: string;
+  authorInfo: {
+    name: string;
+    avatar: string;
+  };
+  content: string;
+  subject: string;
+  likes: number;
+  shares: number;
+  commentsCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// This is the new Tutor type from your UI code
+export interface Tutor {
+  userId: string;
+  name: string;
+  avatar: string;
+  sudoName: string;
+  subjects: string[];
+}
+
+
+// Old Post type - will be replaced
+export interface OldPost {
+  postId: string;
+  authorId: string;
+  content: string;
+  timestamp: string;
+  likes: string[]; // Array of userIds
+  isFlagged?: boolean;
+  flagReason?: string;
+}
+
 export interface Comment {
   commentId: string;
   postId: string;
@@ -41,15 +80,6 @@ export interface Comment {
   flagReason?: string;
 }
 
-export interface Post {
-  postId: string;
-  authorId: string;
-  content: string;
-  timestamp: string;
-  likes: string[]; // Array of userIds
-  isFlagged?: boolean;
-  flagReason?: string;
-}
 
 // Stories
 export interface Story {
