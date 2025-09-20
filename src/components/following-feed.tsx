@@ -2,9 +2,12 @@
 "use client";
 
 import PostsFeed from "./posts-feed";
+import type { Post } from '@/lib/types';
 
-export function FollowingFeed() {
-    return <PostsFeed feedType="following" />;
+interface FollowingFeedProps {
+    posts: Post[];
 }
 
-    
+export function FollowingFeed({ posts }: FollowingFeedProps) {
+    return <PostsFeed feedType="following" />;
+}

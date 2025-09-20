@@ -1,5 +1,4 @@
 
-
 // Placeholder for posts service
 import { posts as mockPosts, users, comments as mockComments } from '@/lib/data';
 import type { Post, User, Comment } from '@/lib/types';
@@ -171,11 +170,11 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
         if (!Array.isArray(post.reports)) {
             post.reports = [];
         }
-        if (!post.reports.includes(userId)) {
+        if (!(post.reports as string[]).includes(userId)) {
              (post.reports as string[]).push(userId);
         }
         
-        if (post.reports.length >= 100) {
+        if ((post.reports as string[]).length >= 100) {
             post.isFlagged = true;
             // In a real app, you would add this to a 'moderationQueue' collection.
             console.log(`Post ${postId} has been flagged and moved to moderation queue.`);
@@ -184,5 +183,3 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
     }
     return false;
 }
-
-    

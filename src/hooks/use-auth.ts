@@ -17,5 +17,3 @@ export const useAuth = () => {
 
   return { user: currentUser, authLoading: loading, login: simLogin, logout };
 };
-
-    

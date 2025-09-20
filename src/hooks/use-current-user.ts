@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -45,16 +46,12 @@ export function useCurrentUser() {
         try {
           localStorage.setItem(USER_STORAGE_KEY, userId);
           setCurrentUser(user);
-          // Only navigate if not already on a dashboard page
-          if (!window.location.pathname.startsWith('/dashboard')) {
-            router.push("/dashboard");
-          }
         } catch (error) {
           console.error("Failed to access localStorage", error);
         }
       }
     },
-    [router]
+    []
   );
 
   const logout = useCallback(() => {
