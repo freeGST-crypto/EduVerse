@@ -18,6 +18,7 @@ import {
   MessageSquare,
   CircleUser,
   Book,
+  Clapperboard,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ const navItems = [
   { href: "/dashboard", icon: Home, label: "Home" },
   { href: "/dashboard/posts", icon: MessageSquare, label: "Community Feed" },
   { href: "/dashboard/subjects", icon: Book, label: "Subjects" },
+  { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
   { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
   { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
