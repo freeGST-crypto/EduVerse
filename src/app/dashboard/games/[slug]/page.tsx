@@ -1,20 +1,23 @@
 
+
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import { games } from '@/lib/data';
-import type { Game, LogicPuzzle, SequenceLevel } from '@/lib/types';
+import type { Game, LogicPuzzle, SequenceLevel, WordNinjaLevel } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon, Swords, Heart, Bomb } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { WordNinjaGame } from '@/components/word-ninja-game';
+
 
 type CardState = {
   value: string;
@@ -96,6 +99,11 @@ export default function GamePage() {
         case 'sequence':
             initialState = { currentLevelIndex: 0, selectedAnswer: null, isAnswerCorrect: null };
             break;
+        case 'word-ninja':
+             if (game.wordNinja) {
+                initialState = { score: 0, lives: 3, level: 0, gameOver: false };
+            }
+            break;
     }
     setGameState(initialState);
     setLoading(false);
@@ -137,7 +145,7 @@ export default function GamePage() {
            setGameState((prev: any) => ({
                 ...prev,
                 cards: prev.cards.map((card: CardState & {id: number}) =>
-                    (card.id === firstIndex || card.id === secondIndex) ? { ...card, isFlipped: false } : card
+                    (card.id === firstIndex || card.id === secondIndex) ? { ...card, isFlipped: false } : c
                 ),
                 flippedCards: [],
             }));
@@ -352,6 +360,21 @@ export default function GamePage() {
             toast({ title: `Sequence Builder Finished!`, description: `Great job completing all the sequences!` });
         }
     }
+    
+    // Word Ninja Handlers
+    const handleWordNinjaScore = (newScore: number) => {
+        setGameState((p:any) => ({...p, score: newScore}));
+    };
+    const handleWordNinjaMistake = () => {
+        setGameState((p:any) => ({...p, lives: p.lives - 1}));
+    };
+    const handleWordNinjaGameOver = () => {
+        setGameState((p:any) => ({...p, gameOver: true}));
+        handleSubmit(gameState.score, 'playing Word Ninja');
+    };
+    const resetWordNinja = () => {
+        setGameState({ score: 0, lives: 3, level: 0, gameOver: false });
+    };
 
   if (loading) {
       return (
@@ -647,7 +670,7 @@ export default function GamePage() {
                             <ul className="list-disc list-inside space-y-2 text-sm">
                                 {puzzle.clues.map((clue, i) => <li key={i}>{clue}</li>)}
                             </ul>
-                            <p className='text-xs text-muted-foreground mt-4'>Right-click to mark a cell with an 'X'. Left-click to mark a '✓'.</p>
+                            <p className='text-xs text-muted-foreground mt-4'>Left-click to mark '✓'. Right-click to mark 'X'.</p>
                         </CardContent>
                     </Card>
                      <div className="flex flex-col gap-2">
@@ -723,6 +746,19 @@ export default function GamePage() {
                 )}
              </div>
         )
+    
+    case 'word-ninja':
+        if (!game.wordNinja) return <p>Word Ninja game data not found.</p>;
+        return (
+            <WordNinjaGame 
+                levels={game.wordNinja} 
+                gameState={gameState} 
+                onScore={handleWordNinjaScore}
+                onMistake={handleWordNinjaMistake}
+                onGameOver={handleWordNinjaGameOver}
+                onReset={resetWordNinja}
+            />
+        );
 
       case 'puzzle':
       case 'shape-puzzle':

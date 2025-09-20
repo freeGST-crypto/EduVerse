@@ -285,6 +285,7 @@ export type Game = {
   spellBee?: SpellBeeWord[];
   logicPuzzle?: LogicPuzzle;
   sequenceLevels?: SequenceLevel[];
+  wordNinja?: WordNinjaLevel[];
   startTime: Date;
   endTime: Date;
   entryFee?: number;
@@ -328,6 +329,11 @@ export type SequenceLevel = {
     sequence: (string | number)[];
     choices: (string | number)[];
     correctAnswer: string | number;
+};
+
+export type WordNinjaLevel = {
+    category: string;
+    words: string[];
 };
 
 // ==============================
@@ -510,5 +516,3 @@ export type Chat = {
     [key: string]: boolean;
   };
 };
-
-    

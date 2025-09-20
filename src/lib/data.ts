@@ -1,6 +1,6 @@
 
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -398,6 +398,12 @@ const sequenceLevels: SequenceLevel[] = [
     { type: 'number', sequence: [1, 1, 2, 3, 5], choices: [6, 7, 8, 9], correctAnswer: 8 },
 ];
 
+const wordNinjaLevels: WordNinjaLevel[] = [
+    { category: 'Animals', words: ['LION', 'TIGER', 'ELEPHANT', 'MONKEY', 'ZEBRA'] },
+    { category: 'Science', words: ['ATOM', 'FORCE', 'ENERGY', 'MATTER', 'GENE'] },
+    { category: 'Fruit', words: ['APPLE', 'BANANA', 'CHERRY', 'GRAPE', 'MANGO'] },
+];
+
 export let games: Game[] = [
     { 
         id: 'game01', 
@@ -594,13 +600,14 @@ export let games: Game[] = [
         id: 'game14',
         gameId: 'game14',
         title: 'Word Master Ninja',
-        type: 'puzzle',
+        type: 'word-ninja',
         difficulty: 'medium',
         slug: 'word-master-ninja',
         description: 'A fast-paced word game where students slice falling letters to form words.',
         startTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
         endTime: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
         creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
+        wordNinja: wordNinjaLevels,
     }
 ];
 
@@ -828,6 +835,7 @@ export const stories: Story[] = [
     
 
     
+
 
 
 
