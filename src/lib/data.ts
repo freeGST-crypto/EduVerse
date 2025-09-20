@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -150,7 +150,7 @@ export const posts: Post[] = [
         timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
         type: 'qa',
         content: 'Just finished a practice test for the upcoming Physics exam. Some of the questions on electromagnetism were tough! Anyone want to discuss?',
-        likes: 2,
+        likes: ['child01'],
         commentsCount: 1,
         shares: 0,
         subject: 'Physics',
@@ -166,7 +166,7 @@ export const posts: Post[] = [
         timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
         type: 'qa',
         content: 'I found this amazing documentary about the history of the Indus Valley Civilization. It had some incredible animations. Highly recommend it if you\'re studying ancient history!',
-        likes: 1,
+        likes: ['child03'],
         commentsCount: 0,
         shares: 1,
         subject: 'History',
@@ -246,4 +246,42 @@ export const rewards: Reward[] = [
     { rewardId: 'reward01', title: '20% Off Coupon for Bookstore', pointsRequired: 500, inventory: 100, type: 'coupon' },
     { rewardId: 'reward02', title: 'Certificate of Achievement in Science', pointsRequired: 2500, inventory: 50, type: 'certification' },
     { rewardId: 'reward03', title: 'Advanced Python Programming E-book', pointsRequired: 1500, inventory: 200, type: 'ebook' },
+];
+
+export const gameScores: GameScore[] = [
+    {
+        id: 'gs001',
+        gameId: 'game01',
+        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9' },
+        score: 85,
+        date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+        id: 'gs002',
+        gameId: 'game01',
+        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11' },
+        score: 95,
+        date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+        id: 'gs003',
+        gameId: 'game02',
+        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9' },
+        score: 70,
+        date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+        id: 'gs004',
+        gameId: 'game03',
+        user: { id: 'child02', name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/child02/200/200', sudoName: 'Priya_Learns', class: '6' },
+        score: 120,
+        date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+     {
+        id: 'gs005',
+        gameId: 'game01',
+        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11' },
+        score: 110,
+        date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+    },
 ];
