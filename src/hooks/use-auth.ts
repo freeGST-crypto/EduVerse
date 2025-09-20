@@ -1,8 +1,6 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from 'react';
-import type { User as AppUser } from '@/lib/types';
 import { useCurrentUser } from './use-current-user';
 
 // This is a temporary adapter to match the new UI's `useAuth` hook
