@@ -19,7 +19,6 @@ import {
   Gamepad2,
   Gift,
   Users,
-  FileCode,
   Home,
   MessageSquare,
   CircleUser,
@@ -55,7 +54,6 @@ const navItems = [
     { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
     { href: "/dashboard/rewards", icon: Gift, label: "Rewards" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
-    { href: "/dashboard/rules-generator", icon: FileCode, label: "Rules Generator" },
 ];
 
 const teacherNavItems = [
