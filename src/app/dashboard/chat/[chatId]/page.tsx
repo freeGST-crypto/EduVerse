@@ -15,6 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatList } from '@/components/chat-list';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 function MessageStatus({ status }: { status: ChatMessage['status'] }) {
     if (status === 'read') {
@@ -26,8 +27,9 @@ function MessageStatus({ status }: { status: ChatMessage['status'] }) {
     return <Check className="h-4 w-4" />;
 }
 
-export default function ChatRoomPage({ params }: { params: { chatId: string } }) {
-    const { chatId } = params;
+export default function ChatRoomPage() {
+    const params = useParams();
+    const chatId = params.chatId as string;
     const { user, authLoading } = useAuth();
     const [chat, setChat] = useState<Chat | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
