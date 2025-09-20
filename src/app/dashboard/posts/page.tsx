@@ -1,3 +1,4 @@
+
 import PostsFeed from "@/components/posts-feed";
 
 export default function PostsPage() {
@@ -9,7 +10,9 @@ export default function PostsPage() {
           Connect with others, share your thoughts, and earn points!
         </p>
       </div>
-      <PostsFeed />
+      <div className="max-w-2xl mx-auto">
+        <PostsFeed feedType="trending" />
+      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -12,7 +13,7 @@ import {
   Star,
   Gamepad2,
   Gift,
-FileCode,
+  FileCode,
   Home,
   MessageSquare,
   CircleUser,
@@ -25,6 +26,7 @@ import type { User } from "@/lib/types";
 
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Home" },
+  { href: "/dashboard/posts", icon: MessageSquare, label: "Community Feed" },
   { href: "/dashboard/subjects", icon: Book, label: "Subjects" },
   { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
   { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },

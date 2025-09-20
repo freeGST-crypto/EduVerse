@@ -1,10 +1,8 @@
+
 'use client';
 import { CreatePost } from '@/components/create-post';
-import { ForYouFeed } from '@/components/for-you-feed';
 import { PostCard } from '@/components/post-card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect } from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearch } from '@/hooks/use-search';
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
@@ -13,26 +11,19 @@ import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { GraduationCap, Users as UsersIcon, UserCheck, Loader2 } from 'lucide-react';
-import { FollowingFeed } from '@/components/following-feed';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import { createPost, getPosts, likePost, addComment } from '@/lib/services/posts';
+import { createPost } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
-
-const subjects = [
-  'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
-];
+import PostsFeed from '@/components/posts-feed';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function DashboardPage() {
   const { toast } = useToast();
   const { user, authLoading } = useAuth();
-  const { searchQuery } = useSearch();
-  const [subjectFilter, setSubjectFilter] = useState('All');
-  const [posts, setPosts] = useState<Post[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
-  const [postsLoading, setPostsLoading] = useState(true);
   const router = useRouter();
   const [followersCount, setFollowersCount] = useState<number | null>(null);
   
@@ -54,35 +45,27 @@ export default function DashboardPage() {
   useEffect(() => {
     if (authLoading || user?.role === 'parent') return;
 
-    const fetchInitialData = async () => {
+    const fetchTutors = async () => {
         try {
-            setPostsLoading(true);
-            const [fetchedPosts, fetchedTutors] = await Promise.all([
-                getPosts(),
-                getTutors(),
-            ]);
-            setPosts(fetchedPosts as Post[]);
+            const fetchedTutors = await getTutors();
             setTutors(fetchedTutors as Tutor[]);
         } catch (error) {
-            console.error("Failed to fetch initial data", error);
+            console.error("Failed to fetch tutors", error);
             toast({
                 variant: 'destructive',
                 title: 'Error loading data',
-                description: 'Could not load posts and tutors from the database.'
+                description: 'Could not load tutors from the database.'
             });
-        } finally {
-            setPostsLoading(false);
         }
     }
-    fetchInitialData();
+    fetchTutors();
   }, [authLoading, toast, user]);
 
   const handleCreatePost = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
     if (!user) return;
     
     try {
-      const newPost = await createPost(postData, user as User);
-      setPosts(prevPosts => [newPost, ...prevPosts]);
+      await createPost(postData, user as User);
       toast({
           title: 'Post Created & Coins Earned!',
           description: `You've earned coins for your new post.`
@@ -97,43 +80,6 @@ export default function DashboardPage() {
     }
   }
 
-  const handleLikePost = async (postId: string) => {
-    if (!user) return;
-    await likePost(postId, user.id);
-  };
-
-  const handleAddComment = async (postId: string, text: string) => {
-    if (!user) return;
-    const newComment = await addComment(postId, user.id, text);
-    setPosts(prevPosts => prevPosts.map(p => {
-        if (p.id === postId) {
-            return {
-                ...p,
-                comments: [...(p.comments || []), newComment],
-                commentsCount: (p.commentsCount || 0) + 1,
-            }
-        }
-        return p;
-    }));
-  };
-  
-  const getTrendingScore = (post: Post) => {
-    const likeCount = Array.isArray(post.likes) ? post.likes.length : (post.likes || 0);
-    return likeCount + post.shares + (post.commentsCount || 0);
-  };
-
-  const trendingPosts = [...posts].sort((a, b) => getTrendingScore(b) - getTrendingScore(a));
-
-  const filterPosts = (postsToFilter: typeof posts) => {
-    return postsToFilter.filter(post => {
-      const subjectMatch = subjectFilter === 'All' || post.subject.toLowerCase() === subjectFilter.toLowerCase();
-      const searchMatch = !searchQuery || post.content.toLowerCase().includes(searchQuery.toLowerCase()) || post.authorInfo.name.toLowerCase().includes(searchQuery.toLowerCase());
-      return subjectMatch && searchMatch;
-    });
-  };
-
-  const filteredTrendingPosts = filterPosts(trendingPosts);
-  
   const featuredTutors = tutors.slice(0, 3);
   
   if (authLoading || !user || user.role === 'parent') {
@@ -149,47 +95,27 @@ export default function DashboardPage() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
       <div className="space-y-6 lg:col-span-3">
         <StoryReel />
-        {user && <CreatePost onCreatePost={handleCreatePost} />}
-        <div className="block lg:hidden">
-          <Select value={subjectFilter} onValueChange={setSubjectFilter}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select a subject" />
-            </SelectTrigger>
-            <SelectContent>
-              {subjects.map((subject) => (
-                <SelectItem key={subject} value={subject}>
-                  {subject}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className='max-w-2xl mx-auto w-full'>
+          {user && <CreatePost onCreatePost={handleCreatePost} />}
+          <div className="mt-6">
+            <Tabs defaultValue="for-you" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="for-you">For You</TabsTrigger>
+                <TabsTrigger value="trending">Trending Q&A</TabsTrigger>
+                <TabsTrigger value="following">Following</TabsTrigger>
+              </TabsList>
+              <TabsContent value="for-you" className="mt-6">
+                <PostsFeed feedType="for-you" />
+              </TabsContent>
+              <TabsContent value="trending" className="mt-6">
+                <PostsFeed feedType="trending" />
+              </TabsContent>
+              <TabsContent value="following" className="mt-6">
+                <PostsFeed feedType="following" />
+              </TabsContent>
+            </Tabs>
+          </div>
         </div>
-        <Tabs defaultValue="foryou" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="foryou">For You</TabsTrigger>
-            <TabsTrigger value="trending">Trending Q&A</TabsTrigger>
-            <TabsTrigger value="following">Following</TabsTrigger>
-          </TabsList>
-          <TabsContent value="foryou" className="mt-4 space-y-4">
-             <ForYouFeed />
-          </TabsContent>
-          <TabsContent value="trending" className="mt-4 space-y-4">
-              {(postsLoading || authLoading) ? (
-                [...Array(3)].map((_, i) => <PostCard.Skeleton key={i} />)
-              ) : filteredTrendingPosts.length > 0 ? (
-                filteredTrendingPosts.map((post) => (
-                  <PostCard key={post.id} post={post} onLike={handleLikePost} onComment={handleAddComment} />
-                ))
-              ) : (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
-                      <p className="text-muted-foreground">No trending posts match your filters.</p>
-                  </div>
-              )}
-            </TabsContent>
-          <TabsContent value="following" className="mt-4">
-             <FollowingFeed />
-          </TabsContent>
-        </Tabs>
       </div>
       <aside className="hidden space-y-6 lg:block">
           {authLoading ? (
