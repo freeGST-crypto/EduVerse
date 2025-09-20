@@ -33,6 +33,7 @@ export interface User {
 // Posts Feed
 export interface Comment {
   commentId: string;
+  postId: string;
   authorId: string;
   text: string;
   timestamp: string;
@@ -44,7 +45,6 @@ export interface Post {
   content: string;
   timestamp: string;
   likes: string[]; // Array of userIds
-  // comments are a subcollection
 }
 
 // Stories

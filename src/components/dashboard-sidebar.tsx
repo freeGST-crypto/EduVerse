@@ -6,7 +6,9 @@ import {
   BookCopy,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   PenSquare,
+  Users,
   Wallet,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -16,6 +18,8 @@ import type { User } from "@/lib/types";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/dashboard/posts", icon: MessageSquare, label: "Posts" },
+  { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
   { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
   { href: "/dashboard/rules-generator", icon: PenSquare, label: "Rules Generator" },
 ];
@@ -39,7 +43,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
               key={item.label}
               href={item.href}
               className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent/50 hover:text-foreground ${
-                pathname === item.href
+                pathname.startsWith(item.href) && item.href !== "/dashboard" || pathname === item.href
                   ? "bg-primary/10 font-bold text-primary"
                   : ""
               }`}

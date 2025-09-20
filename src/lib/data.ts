@@ -1,4 +1,4 @@
-import type { User } from './types';
+import type { User, Post, Comment, StudyRoom } from './types';
 
 export const users: User[] = [
   {
@@ -90,3 +90,57 @@ export const users: User[] = [
     isParent: false,
   },
 ];
+
+export const posts: Post[] = [
+    {
+        postId: 'post001',
+        authorId: 'child03',
+        content: 'Just finished a practice test for the upcoming Physics exam. Some of the questions on electromagnetism were tough! Anyone want to discuss?',
+        timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+        likes: ['child01', 'child02'],
+    },
+    {
+        postId: 'post002',
+        authorId: 'child01',
+        content: 'I found this amazing documentary about the history of the Indus Valley Civilization. It had some incredible animations. Highly recommend it if you\'re studying ancient history!',
+        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+        likes: ['child03'],
+    }
+];
+
+export const comments: Comment[] = [
+    {
+        commentId: 'comment001',
+        postId: 'post001',
+        authorId: 'child01',
+        text: 'Yeah, I struggled with the application of Lenz\'s Law. Maybe we can review it in the study room later?',
+        timestamp: new Date(Date.now() - 0.5 * 60 * 60 * 1000).toISOString(),
+    }
+];
+
+export const studyRooms: StudyRoom[] = [
+    {
+        roomId: 'room001',
+        topic: 'Physics - Electromagnetism Q&A',
+        hostId: 'child03',
+        startTime: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+        description: 'Let\'s help each other tackle tough problems for the exam.',
+        participants: ['child03', 'child01']
+    },
+    {
+        roomId: 'room002',
+        topic: 'History - Ancient Civilizations',
+        hostId: 'child01',
+        startTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        description: 'Discussion group for the Indus Valley and Mesopotamian civilizations.',
+        participants: ['child01']
+    },
+    {
+        roomId: 'room003',
+        topic: 'Mathematics - Calculus Practice',
+        hostId: 'child03',
+        startTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        description: 'Working through practice problems for derivatives and integrals.',
+        participants: ['child03']
+    }
+]

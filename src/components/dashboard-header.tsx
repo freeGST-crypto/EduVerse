@@ -14,6 +14,8 @@ import {
   LayoutDashboard,
   Wallet,
   PenSquare,
+  MessageSquare,
+  Users,
   LogOut,
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -21,6 +23,8 @@ import type { User } from "@/lib/types";
 
 const navItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/dashboard/posts", icon: MessageSquare, label: "Posts" },
+    { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
     { href: "/dashboard/rules-generator", icon: PenSquare, label: "Rules Generator" },
 ];
@@ -29,7 +33,7 @@ export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useCurrentUser();
 
-  const currentPage = navItems.find(item => item.href === pathname) || { label: "Dashboard" };
+  const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Dashboard" };
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card/50 px-4 md:px-6">
@@ -53,7 +57,7 @@ export default function DashboardHeader({ user }: { user: User }) {
                 key={item.label}
                 href={item.href}
                 className={`flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground ${
-                  pathname === item.href ? "bg-muted text-foreground" : ""
+                  pathname.startsWith(item.href) ? "bg-muted text-foreground" : ""
                 }`}
               >
                 <item.icon className="h-5 w-5" />
