@@ -11,9 +11,10 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, ShieldAlert, BookText, Gamepad2, Users, Heart, Award } from "lucide-react";
+import { CheckCircle, ShieldAlert, BookText, Gamepad2, Users, Heart, Award, GraduationCap, School } from "lucide-react";
 import { motion } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
+import Link from "next/link";
 
 export default function ProfilePage() {
   const { user: currentUser } = useAuth();
@@ -41,8 +42,18 @@ export default function ProfilePage() {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <CardTitle className="text-3xl">{currentUser.name}</CardTitle>
-              <CardDescription className="text-lg">{currentUser.email}</CardDescription>
+              <CardTitle className="text-3xl font-bold text-primary">{currentUser.sudoName}</CardTitle>
+              <CardDescription className="text-lg">{currentUser.name} ({currentUser.email})</CardDescription>
+              <div className="flex items-center justify-center sm:justify-start gap-4 mt-2 text-muted-foreground text-sm">
+                <div className="flex items-center gap-1">
+                    <School className="h-4 w-4" />
+                    <span>{currentUser.school}</span>
+                </div>
+                 <div className="flex items-center gap-1">
+                    <GraduationCap className="h-4 w-4" />
+                    <span>Class {currentUser.class}</span>
+                </div>
+              </div>
             </div>
           </CardHeader>
         </Card>
@@ -57,14 +68,19 @@ export default function ProfilePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div><strong>School:</strong> {currentUser.school}</div>
-                  <div><strong>Class:</strong> {currentUser.class}</div>
+                  <div><strong>Syllabus/Stream:</strong> {currentUser.syllabus}</div>
                   <div><strong>Area:</strong> {currentUser.area}</div>
                   <div><strong>Role:</strong> <span className="capitalize">{currentUser.role}</span></div>
+                   <div>
+                    <h4 className="font-semibold mb-2">Medium:</h4>
+                    <div className="flex flex-wrap gap-2">
+                        {currentUser.languages.map(lang => <Badge key={lang} variant="secondary">{lang}</Badge>)}
+                    </div>
+                 </div>
                 </div>
                  <div>
                     <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Parental Control</h4>
-                    {currentUser.parental_controls.history_enabled ? (
+                    {currentUser.isParentalVerified ? (
                         <Badge variant="default" className="bg-green-500 hover:bg-green-600">
                         <CheckCircle className="mr-2 h-4 w-4" /> Verified
                         </Badge>
@@ -77,7 +93,7 @@ export default function ProfilePage() {
                  <div>
                     <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Interests</h4>
                     <div className="flex flex-wrap gap-2">
-                        {[...(currentUser.languages || []), ...(currentUser.sports || [])].map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
+                        {currentUser.sports.map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
                     </div>
                  </div>
               </CardContent>
@@ -86,23 +102,25 @@ export default function ProfilePage() {
         </div>
         <div className="lg:col-span-1 space-y-8">
              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">Knowledge Points</CardTitle>
-                        <Award className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-4xl font-bold text-primary">{totalPoints.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">Total points available</p>
-                        <div className="mt-4">
-                            <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                                <span>Earned: {earned.toLocaleString()}</span>
-                                <span>Redeemed: {redeemed.toLocaleString()}</span>
+                <Link href="/dashboard/wallet">
+                    <Card className="hover:bg-muted/50 transition-colors">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">Knowledge Coins</CardTitle>
+                            <Award className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-4xl font-bold text-primary">{totalPoints.toLocaleString()}</div>
+                            <p className="text-xs text-muted-foreground">Total points available</p>
+                            <div className="mt-4">
+                                <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                                    <span>Earned: {earned.toLocaleString()}</span>
+                                    <span>Redeemed: {redeemed.toLocaleString()}</span>
+                                </div>
+                                <Progress value={(totalPoints / (earned || 1)) * 100} />
                             </div>
-                            <Progress value={(totalPoints / (earned || 1)) * 100} />
-                        </div>
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
+                </Link>
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                  <Card>
@@ -110,10 +128,10 @@ export default function ProfilePage() {
                         <CardTitle>Activity Overview</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-2">
-                        <Badge variant="outline"><BookText className="mr-1 h-3 w-3" /> Quizzes</Badge>
-                        <Badge variant="outline"><Gamepad2 className="mr-1 h-3 w-3" /> Games</Badge>
-                        <Badge variant="outline"><Users className="mr-1 h-3 w-3" /> Study Rooms</Badge>
-                        <Badge variant="outline"><Heart className="mr-1 h-3 w-3" /> Engagement</Badge>
+                        <Link href="/dashboard/games"><Badge variant="outline" className="cursor-pointer hover:bg-accent"><BookText className="mr-1 h-3 w-3" /> Quizzes</Badge></Link>
+                        <Link href="/dashboard/games"><Badge variant="outline" className="cursor-pointer hover:bg-accent"><Gamepad2 className="mr-1 h-3 w-3" /> Games</Badge></Link>
+                        <Link href="/dashboard/study-rooms"><Badge variant="outline" className="cursor-pointer hover:bg-accent"><Users className="mr-1 h-3 w-3" /> Study Rooms</Badge></Link>
+                        <Link href="/dashboard/posts"><Badge variant="outline" className="cursor-pointer hover:bg-accent"><Heart className="mr-1 h-3 w-3" /> Engagement</Badge></Link>
                     </CardContent>
                  </Card>
             </motion.div>
