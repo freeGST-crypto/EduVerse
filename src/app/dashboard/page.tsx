@@ -12,7 +12,7 @@ import type { Post, Tutor, User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Users as UsersIcon, UserCheck } from 'lucide-react';
+import { GraduationCap, Users as UsersIcon, UserCheck, Loader2 } from 'lucide-react';
 import { FollowingFeed } from '@/components/following-feed';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -74,7 +74,7 @@ export default function DashboardPage() {
     fetchInitialData();
   }, [authLoading, toast]);
 
-  const handleCreatePost = async (postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo' | 'postId' | 'authorId'>) => {
+  const handleCreatePost = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
     if (!user) return;
     
     try {
