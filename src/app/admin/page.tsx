@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Card,
@@ -84,13 +85,13 @@ export default function AdminPage() {
   const [isPartnerDialogOpen, setIsPartnerDialogOpen] = useState(false);
   const [partnerToEdit, setPartnerToEdit] = useState<Partner | undefined>(undefined);
   const [isSeeding, setIsSeeding] = useState(false);
-  const [canSeed, setCanSeed] = useState(false);
+  const [canSeed, setCanSeed] = useState(true);
 
   useEffect(() => {
     // In a real app, this value would come from the server to check if the ENV var is set.
     // For this demo, we assume if the placeholder is not empty, it's configured.
-    const isSeedingConfigured = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_KEY_JSON_PLACEHOLDER !== '""';
-    setCanSeed(isSeedingConfigured);
+    // const isSeedingConfigured = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_KEY_JSON_PLACEHOLDER !== '""';
+    // setCanSeed(isSeedingConfigured);
   }, []);
 
 

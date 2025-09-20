@@ -31,9 +31,14 @@ import {
   Handshake,
   BrainCircuit,
   Map,
+  Languages,
+  Database,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { coinUsageConfig } from "@/lib/data";
 
 const navItems = [
     { href: "/dashboard", icon: Home, label: "Home" },
@@ -46,8 +51,6 @@ const navItems = [
     { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
-    { href: "/dashboard/brain-lab", icon: BrainCircuit, label: "Brain Lab" },
-    { href: "/dashboard/brain-quest", icon: Map, label: "Brain Quest" },
     { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
     { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
@@ -69,10 +72,26 @@ const parentNavItems = [
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
 ];
 
+const languages = [
+    { value: 'en', label: 'English' },
+    { value: 'hi', label: 'Hindi' },
+    { value: 'bn', label: 'Bengali' },
+    { value: 'te', label: 'Telugu' },
+    { value: 'mr', label: 'Marathi' },
+    { value: 'ta', label: 'Tamil' },
+    { value: 'ur', label: 'Urdu' },
+    { value: 'gu', label: 'Gujarati' },
+    { value: 'kn', label: 'Kannada' },
+    { value: 'or', label: 'Odia' },
+    { value: 'ml', label: 'Malayalam' },
+    { value: 'pa', label: 'Punjabi' },
+];
+
 
 export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout, setUser } = useAuth();
+  const { toast } = useToast();
 
   let allNavItems;
     switch(user.role) {
@@ -90,6 +109,34 @@ export default function DashboardHeader({ user }: { user: User }) {
     }
 
   const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || allNavItems[0] || { label: "Dashboard" };
+  
+  const handleLanguageChange = (lang: string) => {
+    if (lang === 'en' || !setUser) return;
+    
+    const cost = coinUsageConfig.languageTranslation;
+    if (user.coins < cost) {
+        toast({
+            variant: "destructive",
+            title: "Not enough coins",
+            description: `You need ${cost} coins to use premium languages.`,
+        });
+        return;
+    }
+    
+    setUser(prevUser => {
+        if (!prevUser) return null;
+        return {
+            ...prevUser,
+            coins: prevUser.coins - cost,
+        };
+    });
+
+    toast({
+        title: "Language Switched",
+        description: `You have been charged ${cost} coins. (Translation is simulated)`,
+    });
+  }
+
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -131,6 +178,25 @@ export default function DashboardHeader({ user }: { user: User }) {
       </Sheet>
       <div className="w-full flex-1">
         <h1 className="text-xl font-semibold">{currentPage.label}</h1>
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-semibold">
+            <Database className="h-4 w-4 text-primary" />
+            <span>{user.coins}</span>
+        </div>
+        <Select defaultValue="en" onValueChange={handleLanguageChange}>
+          <SelectTrigger className="w-auto gap-2">
+            <Languages className="h-4 w-4" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {languages.map(lang => (
+              <SelectItem key={lang.value} value={lang.value}>
+                {lang.label} {lang.value !== 'en' && `(${coinUsageConfig.languageTranslation} coins)`}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </header>
   );
