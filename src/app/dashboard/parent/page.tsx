@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -35,14 +36,14 @@ export default function ParentDashboardPage() {
              <Card>
                 <CardHeader className="flex-col items-start sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle className="font-headline">Welcome, {user.name}!</CardTitle>
+                        <CardTitle className="font-headline text-3xl">Parent Dashboard</CardTitle>
                         <CardDescription>
                         Here's an overview of your children's activity and spending on EduVerse.
                         </CardDescription>
                     </div>
                     <Link href="/dashboard/parental-controls" className={buttonVariants({ variant: "outline" })}>
                         <Shield className="mr-2 h-4 w-4" />
-                        Manage Parental Controls
+                        Manage All Controls
                     </Link>
                 </CardHeader>
             </Card>

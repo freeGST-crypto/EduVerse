@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -200,6 +201,13 @@ export type Order = {
   payment_method: string;
   created_at: Date;
 };
+
+export type PurchaseRequest = {
+    id: string;
+    childId: string;
+    product: Product;
+    status: 'pending';
+}
 
 // ==============================
 // Parental Control

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,7 +19,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Clock, Eye, BarChart2, Bell, Ban, ShoppingCart, Users as UsersIcon, CheckCircle, XCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import Image from 'next/image';
 import { SecretCodeDialog } from '@/components/secret-code-dialog';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -243,10 +243,9 @@ export default function ParentalControlsPage() {
                     {childsPurchaseRequests.map((request) => (
                         <div key={request.id} className="flex items-center justify-between rounded-lg border p-4">
                            <div className="flex items-center gap-4">
-                                <Avatar className="h-16 w-16 rounded-md">
-                                    <AvatarImage src={request.product.image_url} className="object-cover" />
-                                    <AvatarFallback>{request.product.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
+                                <div className="relative h-16 w-16 rounded-md overflow-hidden">
+                                    <img src={request.product.image_url} className="object-cover h-full w-full" />
+                                </div>
                                 <div>
                                     <p className="font-semibold">{request.product.name}</p>
                                     <p className="text-sm text-primary font-semibold">{request.product.price} Coins <span className="text-xs text-muted-foreground font-normal">(approx. ₹{request.product.price / 10})</span></p>
@@ -396,13 +395,13 @@ export default function ParentalControlsPage() {
 
       <Card>
         <CardHeader>
-            <CardTitle>Activity History</CardTitle>
+            <CardTitle>Activity History for {selectedChild.name}</CardTitle>
             <CardDescription>A log of {selectedChild.name}'s recent activities on the platform.</CardDescription>
         </CardHeader>
         <CardContent>
             {historyEnabled ? (
                 <div className="space-y-4">
-                    {activityLogs.map((log, index) => (
+                    {activityLogs.map((log) => (
                         <div key={log.id} className="flow-root">
                             <div className="flex items-start gap-4">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
