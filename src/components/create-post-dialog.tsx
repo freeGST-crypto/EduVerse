@@ -204,7 +204,7 @@ export function CreatePostDialog({
                         <CommandEmpty>No subject found. You can add it.</CommandEmpty>
                         <CommandGroup>
                            <ScrollArea className="h-48">
-                          {[...subjects].map((subject) => (
+                          {subjects.map((subject) => (
                             <CommandItem
                               value={subject.label}
                               key={subject.value}
