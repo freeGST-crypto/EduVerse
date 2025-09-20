@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -644,7 +644,7 @@ export default function GamePage() {
                 case 'color':
                     return <div key={index} className="h-12 w-12 rounded-md" style={{ backgroundColor: item as string }}></div>;
                 case 'shape':
-                    const Icon = { 'circle': Circle, 'square': X, 'triangle': Triangle }[item as string] || Puzzle;
+                    const Icon = { 'circle': CircleIcon, 'square': Square, 'triangle': TriangleIcon }[item as string] || Puzzle;
                     return <div key={index} className="h-12 w-12 rounded-md border flex items-center justify-center"><Icon className="h-8 w-8" /></div>
                 case 'number':
                 default:
@@ -736,16 +736,6 @@ export default function GamePage() {
     </div>
   );
 }
-
-const Circle = ({ className }: { className?: string }) => (
-    <div className={cn("rounded-full bg-current", className)} />
-);
-const Square = ({ className }: { className?: string }) => (
-    <div className={cn("bg-current", className)} />
-);
-const Triangle = ({ className }: { className?: string }) => (
-    <div className={cn("w-0 h-0 border-l-[24px] border-l-transparent border-b-[40px] border-b-current border-r-[24px] border-r-transparent", className)} style={{height: 0}} />
-);
     
 
     

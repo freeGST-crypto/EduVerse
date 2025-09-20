@@ -283,11 +283,12 @@ export type Game = {
   memoryMatch?: string[];
   spellBee?: SpellBeeWord[];
   logicPuzzle?: LogicPuzzle;
+  sequenceLevels?: SequenceLevel[];
   startTime: Date;
   endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle' | 'sequence';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };
@@ -319,6 +320,13 @@ export type LogicPuzzle = {
     categories: { title: string; items: string[] }[];
     clues: string[];
     solution: Record<string, string>;
+};
+
+export type SequenceLevel = {
+    type: 'number' | 'color' | 'shape';
+    sequence: (string | number)[];
+    choices: (string | number)[];
+    correctAnswer: string | number;
 };
 
 // ==============================

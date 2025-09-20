@@ -1,5 +1,5 @@
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -390,6 +390,13 @@ const logicPuzzleData: LogicPuzzle = {
     }
 };
 
+const sequenceLevels: SequenceLevel[] = [
+    { type: 'number', sequence: [2, 4, 6, 8], choices: [9, 10, 12, 14], correctAnswer: 10 },
+    { type: 'color', sequence: ['#ef4444', '#f97316', '#eab308', '#22c55e'], choices: ['#3b82f6', '#6366f1', '#8b5cf6', '#ec4899'], correctAnswer: '#3b82f6' },
+    { type: 'shape', sequence: ['circle', 'square', 'circle', 'square'], choices: ['triangle', 'square', 'circle', 'star'], correctAnswer: 'circle' },
+    { type: 'number', sequence: [1, 1, 2, 3, 5], choices: [6, 7, 8, 9], correctAnswer: 8 },
+];
+
 export let games: Game[] = [
     { 
         id: 'game01', 
@@ -548,7 +555,7 @@ export let games: Game[] = [
         id: 'game11',
         gameId: 'game11',
         title: 'Shape Shifter',
-        type: 'puzzle',
+        type: 'shape-puzzle',
         difficulty: 'medium',
         slug: 'shape-shifter',
         description: 'Rotate and drag geometric shapes to fit into a silhouette.',
@@ -568,6 +575,19 @@ export let games: Game[] = [
         endTime: new Date(Date.now() + 60 * 60 * 1000),
         creator: {id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200'},
         logicPuzzle: logicPuzzleData
+    },
+    {
+        id: 'game13',
+        gameId: 'game13',
+        title: 'Sequence Builder',
+        type: 'sequence',
+        difficulty: 'medium',
+        slug: 'sequence-builder',
+        description: 'Complete the pattern of numbers, shapes, or colors.',
+        startTime: new Date(Date.now() - 1 * 60 * 1000),
+        endTime: new Date(Date.now() + 60 * 60 * 1000),
+        creator: {id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200'},
+        sequenceLevels: sequenceLevels
     }
 ];
 
@@ -795,4 +815,5 @@ export const stories: Story[] = [
     
 
     
+
 
