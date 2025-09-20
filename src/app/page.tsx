@@ -10,10 +10,10 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // Automatically log in as Rohan Sharma (child01)
-    if (!currentUser || currentUser.id !== 'child01') {
-      login("child01");
-    } else if (currentUser && currentUser.id === 'child01') {
+    // Automatically log in as Anjali Sharma (parent01)
+    if (!currentUser || currentUser.id !== 'parent01') {
+      login("parent01");
+    } else if (currentUser && currentUser.id === 'parent01') {
       router.push('/dashboard');
     }
   }, [login, currentUser, router]);
@@ -23,7 +23,7 @@ export default function Home() {
       <div className="flex flex-col items-center text-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
         <p className="mt-4 text-lg text-muted-foreground">
-          Logging in as Rohan Sharma...
+          Logging in as Anjali Sharma...
         </p>
       </div>
     </main>
