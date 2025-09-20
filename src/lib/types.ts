@@ -47,6 +47,9 @@ export interface Post {
   commentsCount: number;
   createdAt: string;
   updatedAt: string;
+  // fields from old post type
+  postId: string;
+  authorId: string;
 }
 
 // This is the new Tutor type from your UI code

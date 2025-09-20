@@ -1,4 +1,4 @@
-import type { User, Post as OldPost, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward } from './types';
+import type { User, Post as OldPost, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, Post } from './types';
 
 export const users: User[] = [
   {
