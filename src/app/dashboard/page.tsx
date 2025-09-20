@@ -93,6 +93,12 @@ export default function DashboardPage() {
        });
     }
   }
+  
+  useEffect(() => {
+    if (!authLoading && user?.role === 'parent') {
+      router.replace('/dashboard/parent');
+    }
+  }, [user, authLoading, router]);
 
   const trendingPosts = [...posts].sort((a, b) => (b.likes + b.shares) - (a.likes + a.shares));
 
@@ -108,13 +114,12 @@ export default function DashboardPage() {
   
   const featuredTutors = tutors.slice(0, 3);
   
-  if (user?.role === 'parent') {
-    // Render parent dashboard
-    router.replace('/dashboard/parent');
+  if (authLoading || !user || user.role === 'parent') {
+    // Render a loader while authenticating or redirecting parents
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p>Redirecting to parent view...</p>
+        {user?.role === 'parent' && <p className="ml-2">Redirecting to parent view...</p>}
       </div>
     );
   }
