@@ -438,15 +438,15 @@ export type StoryReelWithViewed = StoryReel & {
 export type ChatMessage = {
   id: string;
   senderId: string;
-  participants: string[];
   text?: string;
   mediaUrl?: string;
   timestamp: Timestamp;
   readBy: string[]; // Array of user IDs who have read the message
+  status: 'sent' | 'delivered' | 'read';
 };
 
 export type ChatParticipantInfo = {
-  id:string;
+  id: string;
   name: string;
   sudoName: string;
   avatar: string;
@@ -461,8 +461,10 @@ export type Chat = {
   lastMessage?: string;
   lastSenderId?: string;
   lastTimestamp?: Timestamp;
+  unreadCounts: {
+      [key: string]: number;
+  };
   isTyping?: {
     [key: string]: boolean;
   };
-  messages?: ChatMessage[];
 };

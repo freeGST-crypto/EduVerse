@@ -1,55 +1,33 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
-import { users } from "@/lib/data";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+'use client';
+
+import { ChatList } from '@/components/chat-list';
+import { useAuth } from '@/hooks/use-auth';
+import { Loader2, MessageSquare } from 'lucide-react';
 
 export default function ChatPage() {
-  const otherUser = users.find(u => u.id === 'child01');
+    const { user, authLoading } = useAuth();
 
-  return (
-    <div className="flex h-[calc(100vh-12rem)] flex-col">
-      <Card className="flex-grow flex flex-col">
-        <CardHeader className="flex flex-row items-center gap-4">
-          {otherUser && <Avatar>
-            <AvatarImage src={otherUser.avatar} alt={otherUser.name} data-ai-hint="person portrait" />
-            <AvatarFallback>{otherUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
-          </Avatar>}
-          <div>
-            <CardTitle>{otherUser?.name || 'Chat'}</CardTitle>
-            <CardDescription>Online</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent className="flex-grow space-y-4 overflow-y-auto">
-          {/* Chat messages will go here */}
-          <div className="flex items-end gap-2">
-            {otherUser && <Avatar className="h-8 w-8">
-              <AvatarImage src={otherUser.avatar} alt={otherUser.name} data-ai-hint="person portrait" />
-              <AvatarFallback>{otherUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
-            </Avatar>}
-            <div className="rounded-lg bg-muted p-3">
-              <p className="text-sm">Hey, how's it going?</p>
+    if (authLoading) {
+        return (
+            <div className="flex h-[calc(100vh-12rem)] items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
             </div>
-          </div>
-        </CardContent>
-        <div className="border-t p-4">
-          <div className="relative">
-            <Input
-              placeholder="Type your message..."
-              className="pr-12"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
-            >
-              <Send className="h-4 w-4" />
-              <span className="sr-only">Send</span>
-            </Button>
-          </div>
+        );
+    }
+    if (!user) return null;
+
+    return (
+        <div className="grid h-[calc(100vh-10rem)] grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
+            <div className="border-r">
+                <ChatList currentUser={user} />
+            </div>
+            <div className="hidden h-full flex-col items-center justify-center md:col-span-2 lg:col-span-3 md:flex">
+                 <div className="flex flex-col items-center text-center text-muted-foreground">
+                    <MessageSquare className="h-12 w-12" />
+                    <h2 className="mt-4 text-xl font-semibold">Select a chat to start messaging</h2>
+                    <p>Your conversations will appear here.</p>
+                </div>
+            </div>
         </div>
-      </Card>
-    </div>
-  );
+    );
 }
