@@ -27,10 +27,10 @@ export default function MyClassesPage() {
     const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>(allTeacherClasses);
 
 
-    const handleCreateClass = () => {
+    const handleAction = (action: string, className: string) => {
         toast({
-            title: "Feature Coming Soon",
-            description: "The ability to create new classes is under development."
+            title: `${action} Class`,
+            description: `This action for "${className}" is a placeholder for a real implementation.`
         })
     }
 
@@ -41,7 +41,7 @@ export default function MyClassesPage() {
                     <h1 className="text-3xl font-bold">My Classes</h1>
                     <p className="text-muted-foreground">Manage your live classes and view student enrollment.</p>
                 </div>
-                <Button onClick={handleCreateClass}>
+                <Button onClick={() => handleAction('Create', 'New Class')}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Create New Class
                 </Button>
@@ -80,9 +80,9 @@ export default function MyClassesPage() {
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex gap-2">
-                                            <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4"/>View</Button>
-                                            <Button variant="outline" size="sm"><Edit className="mr-2 h-4 w-4"/>Edit</Button>
-                                            <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4"/>Delete</Button>
+                                            <Button variant="outline" size="sm" onClick={() => handleAction('View', tClass.className)}><Eye className="mr-2 h-4 w-4"/>View</Button>
+                                            <Button variant="outline" size="sm" onClick={() => handleAction('Edit', tClass.className)}><Edit className="mr-2 h-4 w-4"/>Edit</Button>
+                                            <Button variant="destructive" size="sm" onClick={() => handleAction('Delete', tClass.className)}><Trash2 className="mr-2 h-4 w-4"/>Delete</Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>

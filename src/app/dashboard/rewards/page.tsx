@@ -1,7 +1,11 @@
+'use client';
+
 import { rewards } from "@/lib/data";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Ticket, FileText, Book } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 const iconMap = {
     coupon: <Ticket className="h-8 w-8 text-primary" />,
@@ -10,6 +14,39 @@ const iconMap = {
 };
 
 export default function RewardsPage() {
+    const { toast } = useToast();
+    const { user, setUser } = useAuth();
+
+    const handleRedeem = (pointsRequired: number, title: string) => {
+        if (!user || !setUser) {
+            toast({ variant: "destructive", title: "You must be logged in to redeem rewards." });
+            return;
+        }
+
+        if (user.coins < pointsRequired) {
+            toast({ variant: "destructive", title: "Not enough points!", description: `You need ${pointsRequired} points to redeem "${title}".` });
+            return;
+        }
+        
+        setUser(prevUser => {
+            if (!prevUser) return null;
+            const newTransaction = {
+                id: `tx-redeem-${Date.now()}`,
+                type: 'spend' as const,
+                description: `Redeemed: ${title}`,
+                amount: pointsRequired,
+                date: new Date().toISOString(),
+            };
+            return {
+                ...prevUser,
+                coins: prevUser.coins - pointsRequired,
+                transactions: [newTransaction, ...prevUser.transactions],
+            };
+        });
+
+        toast({ title: "Reward Redeemed!", description: `You have successfully redeemed "${title}".` });
+    }
+
   return (
     <div className="space-y-8">
       <div>
@@ -35,7 +72,7 @@ export default function RewardsPage() {
                 <p className="text-xs text-muted-foreground">{reward.inventory} remaining</p>
             </CardContent>
             <CardFooter>
-              <Button className="w-full">Redeem</Button>
+              <Button className="w-full" onClick={() => handleRedeem(reward.pointsRequired, reward.title)}>Redeem</Button>
             </CardFooter>
           </Card>
         ))}

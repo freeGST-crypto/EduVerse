@@ -1,3 +1,4 @@
+'use client';
 import { talents, users } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -6,8 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Heart, MessageCircle, Upload } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 export default function TalentHubPage() {
+  const { toast } = useToast();
+
+  const handleSubmitTalent = () => {
+    toast({
+        title: "Feature Coming Soon!",
+        description: "The ability to submit your talent is currently under development."
+    });
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -17,7 +28,7 @@ export default function TalentHubPage() {
             Showcase your skills and discover what others are creating.
             </p>
         </div>
-        <Button>
+        <Button onClick={handleSubmitTalent}>
             <Upload className="mr-2 h-4 w-4" />
             Submit Your Talent
         </Button>
