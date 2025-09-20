@@ -106,8 +106,8 @@ export type Post = {
   createdAt: Date | Timestamp;
   updatedAt: Date | Timestamp;
   tags?: string[];
-  isFlagged?: boolean;
-  reports?: number | string[];
+  isFlagged: boolean;
+  reports: number;
 };
 
 
@@ -322,7 +322,7 @@ export type SpellBeeWord = {
 export type LogicPuzzle = {
     categories: { title: string; items: string[] }[];
     clues: string[];
-    solution: Record<string, string>;
+    solution: Record<string, string[]>;
 };
 
 export type SequenceLevel = {

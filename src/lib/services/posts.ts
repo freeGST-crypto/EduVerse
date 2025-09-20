@@ -40,6 +40,8 @@ const getFullPostDetails = (post: Post): Post => {
         likes: post.likes || [],
         commentsCount: comments.length,
         shares: post.shares || 0,
+        isFlagged: post.isFlagged || false,
+        reports: post.reports || 0,
     };
 };
 
@@ -165,19 +167,22 @@ export async function addComment(postId: string, userId: string, text: string): 
 }
 
 export async function reportPost(postId: string, userId: string): Promise<boolean> {
-    const post = mockPosts.find(p => p.id === postId);
-    if (post) {
-        if (!Array.isArray(post.reports)) {
-            post.reports = [];
-        }
-        if (!(post.reports as string[]).includes(userId)) {
-             (post.reports as string[]).push(userId);
-        }
-        
-        if ((post.reports as string[]).length >= 100) {
-            post.isFlagged = true;
-            // In a real app, you would add this to a 'moderationQueue' collection.
-            console.log(`Post ${postId} has been flagged and moved to moderation queue.`);
+    const postIndex = mockPosts.findIndex(p => p.id === postId);
+    if (postIndex !== -1) {
+        const post = mockPosts[postIndex];
+        const reports = Array.isArray(post.reports) ? post.reports : [];
+
+        if (!reports.includes(userId)) {
+            const updatedReports = [...reports, userId];
+            mockPosts[postIndex] = {
+                ...post,
+                reports: updatedReports.length,
+            };
+
+            if (updatedReports.length >= 100) {
+                 mockPosts[postIndex].isFlagged = true;
+                console.log(`Post ${postId} has been flagged and moved to moderation queue.`);
+            }
         }
         return true;
     }

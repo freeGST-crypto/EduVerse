@@ -33,17 +33,14 @@ export function ChatList({ currentUser }: ChatListProps) {
     const params = useParams();
     const router = useRouter();
     const { toast } = useToast();
+    const [hasFetchedRecipients, setHasFetchedRecipients] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const [userChats, potentialRecipients] = await Promise.all([
-                    getChats(currentUser.id),
-                    getChatRecipients(),
-                ]);
+                const userChats = await getChats(currentUser.id);
                 setChats(userChats);
-                setRecipients(potentialRecipients.filter(u => u.id !== currentUser.id));
             } catch (error) {
                 console.error("Failed to fetch chat data:", error);
             } finally {
@@ -52,6 +49,18 @@ export function ChatList({ currentUser }: ChatListProps) {
         };
         fetchData();
     }, [currentUser.id]);
+
+    const handleAccordionChange = async (value: string) => {
+        if (value === 'new-chat' && !hasFetchedRecipients) {
+            try {
+                const potentialRecipients = await getChatRecipients();
+                setRecipients(potentialRecipients.filter(u => u.id !== currentUser.id));
+                setHasFetchedRecipients(true);
+            } catch (error) {
+                 console.error("Failed to fetch recipients:", error);
+            }
+        }
+    };
 
     const handleStartChat = async (recipientId: string) => {
         try {
@@ -119,7 +128,7 @@ export function ChatList({ currentUser }: ChatListProps) {
                     })}
 
                     {/* New Chat Section */}
-                    <Accordion type="single" collapsible className="w-full px-4 pt-2">
+                    <Accordion type="single" collapsible onValueChange={handleAccordionChange} className="w-full px-4 pt-2">
                         <AccordionItem value="new-chat">
                             <AccordionTrigger className="text-muted-foreground hover:no-underline">Start new chat</AccordionTrigger>
                             <AccordionContent>

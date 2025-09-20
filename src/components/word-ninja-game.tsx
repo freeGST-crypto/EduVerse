@@ -31,7 +31,6 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
   const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const [letters, setLetters] = useState<Letter[]>([]);
-  const [currentWord, setCurrentWord] = useState('');
   const [typedWord, setTypedWord] = useState('');
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
@@ -40,7 +39,7 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
   const targetWord = currentLevelData.words[wordIndex];
 
   const generateLetters = useCallback(() => {
-    if (!targetWord || !gameAreaRef.current) return;
+    if (!targetWord || !gameAreaRef.current || gameState.gameOver) return;
 
     const gameWidth = gameAreaRef.current.offsetWidth;
     const wordChars = targetWord.split('');
@@ -64,7 +63,7 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
     }));
 
     setLetters(newLetters);
-  }, [targetWord, currentLevelIndex]);
+  }, [targetWord, currentLevelIndex, gameState.gameOver]);
 
   useEffect(() => {
     if (!gameState.gameOver) {
@@ -73,6 +72,10 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
   }, [wordIndex, currentLevelIndex, gameState.gameOver, generateLetters]);
 
   const gameLoop = useCallback(() => {
+    if (gameState.gameOver) {
+        if(animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+        return;
+    };
     setLetters(prevLetters => {
       const newLetters = prevLetters.map(letter => ({
         ...letter,
@@ -97,7 +100,7 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
     });
 
     animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, []);
+  }, [gameState.gameOver]);
 
   useEffect(() => {
     if (!gameState.gameOver) {
@@ -217,4 +220,3 @@ export function WordNinjaGame({ levels, gameState, onScore, onMistake, onGameOve
     </div>
   );
 }
-
