@@ -18,12 +18,13 @@ import { Progress } from "@/components/ui/progress";
 export default function ProfilePage() {
   const { user: currentUser } = useAuth();
 
-  if (!currentUser) return null;
+  if (!currentUser) {
+    return null;
+  }
 
   const totalPoints = currentUser.coins;
   const earned = currentUser.transactions?.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0) || totalPoints;
   const redeemed = earned - totalPoints;
-
 
   return (
     <div className="space-y-8">
@@ -107,7 +108,7 @@ export default function ProfilePage() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Activity Overview</CardTitle>
-                    </Header>
+                    </CardHeader>
                     <CardContent className="flex flex-wrap gap-2">
                         <Badge variant="outline"><BookText className="mr-1 h-3 w-3" /> Quizzes</Badge>
                         <Badge variant="outline"><Gamepad2 className="mr-1 h-3 w-3" /> Games</Badge>

@@ -2,7 +2,6 @@
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Book, Atom, Code, Palmtree, Mic, Utensils, History, Globe, Brain, Dna, FlaskConical, Languages, Gamepad2 } from "lucide-react";
 import Link from "next/link";
-import { getPosts } from "@/lib/services/posts";
 
 const iconMap: { [key: string]: React.ReactNode } = {
   'mathematics': <Book />,
@@ -27,10 +26,12 @@ const iconMap: { [key: string]: React.ReactNode } = {
   'games & challenges': <Gamepad2 />,
 };
 
-export default async function SubjectsPage() {
-  const allPosts = await getPosts({ feedType: 'trending' });
-  const uniqueSubjects = [...new Set(allPosts.map(post => post.subject).filter(Boolean))];
+const allSubjects = [
+  'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking', 'Games & Challenges'
+];
 
+
+export default function SubjectsPage() {
   return (
     <div className="space-y-8">
       <div>
@@ -40,7 +41,7 @@ export default async function SubjectsPage() {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {uniqueSubjects.map((subject) => (
+        {allSubjects.map((subject) => (
           <Link key={subject} href={`/dashboard/subjects/${subject.toLowerCase().replace(/ & /g, '-')}`}>
             <Card className="flex h-full flex-col items-center justify-center p-6 transition-all hover:bg-primary/10 hover:shadow-lg">
               <div className="mb-4 text-primary">{iconMap[subject.toLowerCase()] || <Book />}</div>
