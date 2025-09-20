@@ -272,21 +272,47 @@ export default function GamePage() {
         const { solution, categories } = game.logicPuzzle;
         let isCorrect = true;
 
-        const mainItems = categories[0].items;
-        const otherItems = categories.slice(1).flatMap(c => c.items);
-        
-        for (const mainItem of mainItems) {
-            for (const otherItem of otherItems) {
-                const isPairInSolution = solution[mainItem]?.includes(otherItem) || Object.entries(solution).some(([key, values]) => values.includes(mainItem) && key === otherItem);
-                const gridValue = gameState.grid[`${mainItem}-${otherItem}`];
+        const allItems = categories.flatMap(c => c.items);
+        const allPairs = new Set<string>();
+
+        // Generate all pairs from the solution
+        Object.entries(solution).forEach(([key, values]) => {
+            const items = Array.isArray(values) ? values : [values];
+            items.forEach(value => {
+                const sortedPair = [key, value].sort();
+                allPairs.add(`${sortedPair[0]}-${sortedPair[1]}`);
+            });
+        });
+
+        // Check the grid against the generated pairs
+        for (let i = 0; i < allItems.length; i++) {
+            for (let j = i + 1; j < allItems.length; j++) {
+                const item1 = allItems[i];
+                const item2 = allItems[j];
+                const sortedPair = [item1, item2].sort();
+                const pairKey = `${sortedPair[0]}-${sortedPair[1]}`;
+                const isPairInSolution = allPairs.has(pairKey);
                 
-                if (isPairInSolution && gridValue !== 'yes') {
-                    isCorrect = false;
-                    break;
-                }
-                if (!isPairInSolution && gridValue === 'yes') {
-                    isCorrect = false;
-                    break;
+                // Find which category each item belongs to
+                const cat1 = categories.find(c => c.items.includes(item1))!;
+                const cat2 = categories.find(c => c.items.includes(item2))!;
+                
+                // Only check grid if items are in different categories
+                if (cat1.title !== cat2.title) {
+                    const mainItem = categories[0].items.includes(item1) ? item1 : item2;
+                    const otherItem = categories[0].items.includes(item1) ? item2 : item1;
+                    const gridKey = `${mainItem}-${otherItem}`;
+
+                    const gridValue = gameState.grid[gridKey];
+
+                    if (isPairInSolution && gridValue !== 'yes') {
+                        isCorrect = false;
+                        break;
+                    }
+                    if (!isPairInSolution && gridValue === 'yes') {
+                        isCorrect = false;
+                        break;
+                    }
                 }
             }
             if (!isCorrect) break;
@@ -621,7 +647,7 @@ export default function GamePage() {
                             <ul className="list-disc list-inside space-y-2 text-sm">
                                 {puzzle.clues.map((clue, i) => <li key={i}>{clue}</li>)}
                             </ul>
-                            <p className='text-xs text-muted-foreground mt-4'>Right-click to mark a cell with an 'X'.</p>
+                            <p className='text-xs text-muted-foreground mt-4'>Right-click to mark a cell with an 'X'. Left-click to mark a '✓'.</p>
                         </CardContent>
                     </Card>
                      <div className="flex flex-col gap-2">
@@ -736,6 +762,8 @@ export default function GamePage() {
     </div>
   );
 }
+    
+
     
 
     
