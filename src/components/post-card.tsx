@@ -13,6 +13,8 @@ import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Textarea } from './ui/textarea';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
+import { Skeleton } from './ui/skeleton';
 
 type PostCardProps = {
     post: Post;
@@ -188,3 +190,5 @@ PostCard.Skeleton = function PostCardSkeleton() {
         </Card>
     );
 };
+
+    

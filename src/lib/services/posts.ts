@@ -105,3 +105,5 @@ export async function addComment(postId: string, userId: string, text: string): 
     }
     return newComment;
 }
+
+    

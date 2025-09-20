@@ -79,3 +79,5 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
     </Dialog>
   );
 }
+
+    

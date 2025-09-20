@@ -1,4 +1,3 @@
-
 'use client';
 import { CreatePost } from '@/components/create-post';
 import { ForYouFeed } from '@/components/for-you-feed';
