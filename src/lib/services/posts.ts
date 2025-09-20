@@ -3,6 +3,11 @@
 import { posts as mockPosts, users, comments as mockComments } from '@/lib/data';
 import type { Post, User, Comment } from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
+import { moderateContent } from '@/ai/flows/content-moderation-flow';
+import { recommendPosts } from '@/ai/flows/recommend-posts-flow';
+import { evaluateContent }s from '@/ai/flows/evaluate-content-flow';
+import { awardPoints } from '@/lib/points';
+import { pointsConfig } from '@/lib/data';
 
 type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
 
@@ -55,11 +60,22 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
             filteredPosts = mockPosts.filter(p => following.includes(p.authorId));
             break;
         case 'for-you':
-            // Simple "For You" logic: posts from followed users OR matching user's interests (subjects)
-            filteredPosts = mockPosts.filter(p => 
-                following.includes(p.authorId) || 
-                (interests && p.subject && interests.some(interest => p.subject.toLowerCase().includes(interest.toLowerCase())))
-            );
+             if (userId) {
+                const user = users.find(u => u.id === userId);
+                if(user) {
+                     const allPostsWithDetails = mockPosts.map(getFullPostDetails);
+                    const recommendedPostIds = await recommendPosts({
+                        user: { id: user.id, interests: user.subjects || [], grade: user.grade || 0 },
+                        posts: allPostsWithDetails.map(p => ({ id: p.id, content: p.content, subject: p.subject, authorId: p.authorId })),
+                    });
+                    const postMap = new Map(allPostsWithDetails.map(p => [p.id, p]));
+                    filteredPosts = recommendedPostIds.map(id => postMap.get(id)).filter(Boolean) as Post[];
+                } else {
+                    filteredPosts = [];
+                }
+            } else {
+                filteredPosts = [];
+            }
             break;
         case 'subject':
             if (subject) {
@@ -77,7 +93,7 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
             break;
     }
     
-    const enrichedPosts = filteredPosts.map(getFullPostDetails);
+    const enrichedPosts = feedType === 'for-you' ? filteredPosts : filteredPosts.map(getFullPostDetails);
     
     // Always sort by date as the final step
     return Promise.resolve(enrichedPosts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
@@ -95,6 +111,17 @@ const extractHashtags = (content: string): string[] => {
 export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>, user: User): Promise<Post> {
   const now = new Date();
   const tags = extractHashtags(postData.content);
+
+  const moderationResult = await moderateContent({ text: postData.content });
+
+  // Evaluate content quality for bonus points
+  const qualityResult = await evaluateContent({ text: postData.content });
+  const basePoints = postData.type === 'video' ? pointsConfig.createVideoPost : pointsConfig.askQuestion;
+  const bonusPoints = Math.round(basePoints * qualityResult.qualityScore);
+  if(bonusPoints > 0) {
+      awardPoints(user.id, bonusPoints, `high-quality ${postData.type} bonus`);
+  }
+
 
   const newPost: Post = {
     ...postData,
@@ -116,7 +143,8 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     commentsCount: 0,
     tags: tags,
     reports: 0,
-    isFlagged: false,
+    isFlagged: moderationResult.isFlagged,
+    flagReason: moderationResult.reason
   };
   // In a real app, this would save to Firestore
   mockPosts.unshift(newPost as any);
@@ -144,6 +172,15 @@ export async function addComment(postId: string, userId: string, text: string): 
     const user = users.find(u => u.id === userId);
     if (!user) throw new Error("User not found");
 
+    const moderationResult = await moderateContent({ text });
+
+    // Evaluate content quality for bonus points
+    const qualityResult = await evaluateContent({ text });
+    const bonusPoints = Math.round(pointsConfig.answerQuestion * qualityResult.qualityScore);
+    if (bonusPoints > 0) {
+        awardPoints(userId, bonusPoints, 'high-quality comment bonus');
+    }
+
     const newComment: Comment = {
         id: `comment${Date.now()}`,
         commentId: `comment${Date.now()}`,
@@ -156,7 +193,9 @@ export async function addComment(postId: string, userId: string, text: string): 
             name: user.name,
             sudoName: user.sudoName,
             avatar: user.avatar,
-        }
+        },
+        isFlagged: moderationResult.isFlagged,
+        flagReason: moderationResult.reason
     };
     mockComments.push(newComment);
     const post = mockPosts.find(p => p.id === postId);
@@ -179,9 +218,10 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
                 reports: updatedReports.length,
             };
 
-            if (updatedReports.length >= 100) {
+            if (updatedReports.length >= 1) { // Flag for admin review on first report
                  mockPosts[postIndex].isFlagged = true;
-                console.log(`Post ${postId} has been flagged and moved to moderation queue.`);
+                 mockPosts[postIndex].flagReason = 'User Report';
+                console.log(`Post ${postId} has been flagged for moderation.`);
             }
         }
         return true;

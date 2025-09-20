@@ -9,6 +9,8 @@ import { PostCard } from "./post-card";
 import { getPosts, likePost, addComment, reportPost } from "@/lib/services/posts";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "./ui/skeleton";
+import { awardPoints } from "@/lib/points";
+import { pointsConfig } from "@/lib/data";
 
 type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
 
@@ -18,7 +20,7 @@ interface PostsFeedProps {
 }
 
 export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedProps) {
-    const { user, authLoading } = useAuth();
+    const { user, authLoading, setUser } = useAuth();
     const { toast } = useToast();
     const [posts, setPosts] = useState<Post[]>([]);
     const [loading, setLoading] = useState(true);
@@ -32,7 +34,7 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
                     feedType: feedType,
                     userId: user.id,
                     following: user.following,
-                    interests: [...user.languages, ...user.sports],
+                    interests: [...(user.subjects || []), ...user.sports],
                     subject: subject,
                 });
                 setPosts(fetchedPosts);
@@ -72,35 +74,43 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
     };
 
      const handleAddComment = async (postId: string, text: string) => {
-        if (!user) return;
+        if (!user || !setUser) return;
         const newComment = await addComment(postId, user.id, text);
-        setPosts(prevPosts => prevPosts.map(p => {
-            if (p.id === postId) {
-                return {
-                    ...p,
-                    comments: [...(p.comments || []), newComment],
-                    commentsCount: (p.commentsCount || 0) + 1,
+
+        if (newComment && !newComment.isFlagged) {
+            const basePoints = pointsConfig.answerQuestion;
+            awardPoints(user.id, basePoints, `commenting on post ${postId}`);
+
+            setPosts(prevPosts => prevPosts.map(p => {
+                if (p.id === postId) {
+                    return {
+                        ...p,
+                        comments: [...(p.comments || []), newComment],
+                        commentsCount: (p.commentsCount || 0) + 1,
+                    }
                 }
-            }
-            return p;
-        }));
+                return p;
+            }));
+            toast({ title: 'Comment posted!', description: `You earned ${basePoints} points!` });
+        } else if (newComment?.isFlagged) {
+             toast({
+                variant: 'destructive',
+                title: 'Comment Under Review',
+                description: 'Your comment has been flagged for containing potentially harmful content and is now under review.',
+            });
+        }
     };
 
     const handleReportPost = async (postId: string) => {
         if (!user) return;
         const success = await reportPost(postId, user.id);
         if (success) {
-            setPosts(prevPosts => prevPosts.map(p => {
-                if (p.id === postId) {
-                    const newReportCount = (p.reports || 0) + 1;
-                    return {
-                        ...p,
-                        reports: newReportCount,
-                        isFlagged: newReportCount >= 100,
-                    };
-                }
-                return p;
-            }));
+            // Optimistically update UI
+             const reportedPost = posts.find(p => p.id === postId);
+            if (reportedPost) {
+                reportedPost.isFlagged = true;
+                setPosts([...posts]); // Trigger re-render
+            }
         }
     };
 
@@ -113,7 +123,7 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
       );
     }
     
-    if (posts.length === 0) {
+    if (posts.filter(p => !p.isFlagged).length === 0) {
         return (
             <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
                 <p className="text-muted-foreground">No posts to show here yet.</p>

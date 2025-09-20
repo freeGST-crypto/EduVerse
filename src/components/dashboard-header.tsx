@@ -39,6 +39,7 @@ import type { User } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { coinUsageConfig } from "@/lib/data";
+import { translateText } from "@/ai/flows/language-translation-flow";
 
 const navItems = [
     { href: "/dashboard", icon: Home, label: "Home" },
@@ -110,7 +111,7 @@ export default function DashboardHeader({ user }: { user: User }) {
 
   const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || allNavItems[0] || { label: "Dashboard" };
   
-  const handleLanguageChange = (lang: string) => {
+  const handleLanguageChange = async (lang: string) => {
     if (lang === 'en' || !setUser) return;
     
     const cost = coinUsageConfig.languageTranslation;
@@ -132,9 +133,25 @@ export default function DashboardHeader({ user }: { user: User }) {
     });
 
     toast({
-        title: "Language Switched",
-        description: `You have been charged ${cost} coins. (Translation is simulated)`,
+        title: "Translating Content...",
+        description: `You have been charged ${cost} coins. (This is a simulation)`,
     });
+
+    try {
+        const targetLanguage = languages.find(l => l.value === lang)?.label || 'this language';
+        // In a real app, you would translate key UI elements. We'll just show a toast.
+        const result = await translateText({ text: `Hello! This content is now in ${targetLanguage}.`, targetLanguage });
+        toast({
+            title: 'Language Switched!',
+            description: result.translatedText,
+        });
+    } catch(e) {
+        toast({
+            variant: 'destructive',
+            title: 'Translation Failed',
+            description: 'Could not translate the content.'
+        })
+    }
   }
 
 

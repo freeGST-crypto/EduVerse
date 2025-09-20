@@ -78,6 +78,8 @@ export type Comment = {
   timestamp: string;
   videoUrl?: string;
   createdAt?: Date | Timestamp;
+  isFlagged?: boolean;
+  flagReason?: string;
 };
 
 export type CommentType = Comment; // alias for local usage
@@ -108,6 +110,7 @@ export type Post = {
   tags?: string[];
   isFlagged: boolean;
   reports: number;
+  flagReason?: string;
 };
 
 
