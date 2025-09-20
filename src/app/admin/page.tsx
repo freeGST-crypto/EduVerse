@@ -1017,5 +1017,3 @@ export default function AdminPage() {
     </>
   );
 }
-
-    
