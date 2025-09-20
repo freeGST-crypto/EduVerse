@@ -167,7 +167,7 @@ export default function GamePage() {
     if (newFlippedCards.length === 1) setMoves(m => m + 1);
   };
   
-  const isGameWon = cards.every(c => c.isMatched);
+  const isGameWon = cards.length > 0 && cards.every(c => c.isMatched);
   
   const resetMemoryGame = () => {
      if (game?.memoryMatch) {
@@ -476,12 +476,10 @@ export default function GamePage() {
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       <h1 className="text-3xl font-bold mb-2">{game.title}</h1>
       <p className="text-muted-foreground mb-6">{game.description}</p>
       {renderGameContent()}
     </div>
   );
 }
-
-    
