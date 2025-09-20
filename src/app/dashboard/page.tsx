@@ -1,3 +1,4 @@
+
 'use client';
 import { CreatePost } from '@/components/create-post';
 import { ForYouFeed } from '@/components/for-you-feed';
@@ -17,7 +18,7 @@ import { FollowingFeed } from '@/components/following-feed';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import { createPost, getPosts } from '@/lib/services/posts';
+import { createPost, getPosts, likePost, addComment } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
 
@@ -38,8 +39,6 @@ export default function DashboardPage() {
   
   useEffect(() => {
     if (user) {
-        // This is a mock calculation for followers.
-        // In a real app, this would likely come from the user data directly.
         const count = user.followers?.length > 0
             ? user.followers.reduce((acc, id) => acc + Math.floor(Math.random() * 5), 25)
             : 125;
@@ -48,8 +47,13 @@ export default function DashboardPage() {
   }, [user]);
 
   useEffect(() => {
-    // Do not fetch data until authentication is resolved
-    if (authLoading) return;
+    if (!authLoading && user?.role === 'parent') {
+      router.replace('/dashboard/parent');
+    }
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (authLoading || user?.role === 'parent') return;
 
     const fetchInitialData = async () => {
         try {
@@ -72,7 +76,7 @@ export default function DashboardPage() {
         }
     }
     fetchInitialData();
-  }, [authLoading, toast]);
+  }, [authLoading, toast, user]);
 
   const handleCreatePost = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
     if (!user) return;
@@ -93,14 +97,28 @@ export default function DashboardPage() {
        });
     }
   }
-  
-  useEffect(() => {
-    if (!authLoading && user?.role === 'parent') {
-      router.replace('/dashboard/parent');
-    }
-  }, [user, authLoading, router]);
 
-  const trendingPosts = [...posts].sort((a, b) => (b.likes + b.shares) - (a.likes + a.shares));
+  const handleLikePost = async (postId: string) => {
+    if (!user) return;
+    await likePost(postId, user.id);
+  };
+
+  const handleAddComment = async (postId: string, text: string) => {
+    if (!user) return;
+    const newComment = await addComment(postId, user.id, text);
+    setPosts(prevPosts => prevPosts.map(p => {
+        if (p.id === postId) {
+            return {
+                ...p,
+                comments: [...(p.comments || []), newComment],
+                commentsCount: (p.commentsCount || 0) + 1,
+            }
+        }
+        return p;
+    }));
+  };
+  
+  const trendingPosts = [...posts].sort((a, b) => ((b.likes as string[]).length + b.shares) - ((a.likes as string[]).length + a.shares));
 
   const filterPosts = (postsToFilter: typeof posts) => {
     return postsToFilter.filter(post => {
@@ -115,7 +133,6 @@ export default function DashboardPage() {
   const featuredTutors = tutors.slice(0, 3);
   
   if (authLoading || !user || user.role === 'parent') {
-    // Render a loader while authenticating or redirecting parents
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -157,7 +174,7 @@ export default function DashboardPage() {
                 [...Array(3)].map((_, i) => <PostCard.Skeleton key={i} />)
               ) : filteredTrendingPosts.length > 0 ? (
                 filteredTrendingPosts.map((post) => (
-                  <PostCard key={post.id} post={post} />
+                  <PostCard key={post.id} post={post} onLike={handleLikePost} onComment={handleAddComment} />
                 ))
               ) : (
                   <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
@@ -233,4 +250,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-    

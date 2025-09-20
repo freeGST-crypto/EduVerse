@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -37,8 +38,8 @@ const postFormSchema = z.object({
   subject: z.string().min(1, 'Please select a subject.'),
   subCategory: z.string().optional(),
   type: z.enum(['video', 'qa']),
-  videoUrl: z.string().optional(),
-  imageUrl: z.string().optional(),
+  videoUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: z.string().url().optional().or(z.literal('')),
 });
 
 type PostFormValues = z.infer<typeof postFormSchema>;
@@ -48,6 +49,7 @@ type CreatePostDialogProps = {
   initialContent?: string;
   initialSubject?: string;
   onCreatePost: (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => void;
+  onClose: () => void;
 };
 
 const subjects = [
@@ -82,6 +84,7 @@ export function CreatePostDialog({
   initialContent = '',
   initialSubject = '',
   onCreatePost,
+  onClose
 }: CreatePostDialogProps) {
   const { user } = useAuth();
   const [comboboxOpen, setComboboxOpen] = useState(false);
@@ -122,6 +125,7 @@ export function CreatePostDialog({
         };
     onCreatePost(postData as any);
     form.reset();
+    onClose();
   }
 
   return (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -43,16 +44,16 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div
-              className="flex-1 cursor-pointer rounded-full bg-background px-4 py-2 text-left text-muted-foreground hover:bg-muted"
+              className="flex-1 cursor-pointer rounded-full bg-secondary px-4 py-2 text-left text-muted-foreground hover:bg-muted"
               onClick={() => handleOpenDialog('qa')}
             >
               Ask a question or share a video...
             </div>
           </div>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex justify-around border-t pt-4">
             <Button
               variant="ghost"
-              className="text-primary hover:text-primary"
+              className="flex-1 text-primary hover:text-primary"
               onClick={() => handleOpenDialog('video')}
             >
               <Video className="mr-2 h-5 w-5" />
@@ -60,7 +61,7 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
             </Button>
             <Button
               variant="ghost"
-              className="text-primary hover:text-primary"
+              className="flex-1 text-primary hover:text-primary"
               onClick={() => handleOpenDialog('qa')}
             >
               <BookOpen className="mr-2 h-5 w-5" />
@@ -73,6 +74,7 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
         postType={postType}
         onCreatePost={handleCreatePost}
         initialSubject={initialSubject}
+        onClose={() => setDialogOpen(false)}
       />
     </Dialog>
   );

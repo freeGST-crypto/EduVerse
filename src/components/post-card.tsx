@@ -1,20 +1,167 @@
-// Placeholder for PostCard component.
 
-import { Card, CardContent, CardHeader } from "./ui/card";
-import { Skeleton } from "./ui/skeleton";
+'use client';
 
-export function PostCard({ post }: { post: any }) {
-  return (
-    <Card>
-      <CardHeader>
-        <p>{post.authorInfo.name}</p>
-      </CardHeader>
-      <CardContent>
-        <p>{post.content}</p>
-      </CardContent>
-    </Card>
-  )
+import { useState } from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Heart, MessageCircle, Share, MoreHorizontal, Flag, Send } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import type { Post, Comment as CommentType, User } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { Textarea } from './ui/textarea';
+import Image from 'next/image';
+
+type PostCardProps = {
+    post: Post;
+    onLike: (postId: string) => void;
+    onComment: (postId: string, text: string) => void;
 }
+
+export function PostCard({ post, onLike, onComment }: PostCardProps) {
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const [showComments, setShowComments] = useState(false);
+    const [commentText, setCommentText] = useState('');
+
+    const [isLiked, setIsLiked] = useState(user && post.likes && (post.likes as unknown as string[]).includes(user.id));
+    const [likeCount, setLikeCount] = useState(typeof post.likes === 'number' ? post.likes : (post.likes as unknown as string[]).length);
+
+    const handleLike = () => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'You must be logged in to like a post.'});
+            return;
+        };
+        onLike(post.id);
+        setIsLiked(!isLiked);
+        setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+    };
+
+    const handleCommentSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!user) {
+            toast({ variant: 'destructive', title: 'You must be logged in to comment.'});
+            return;
+        }
+        if (commentText.trim()) {
+            onComment(post.id, commentText);
+            setCommentText('');
+            if (!showComments) setShowComments(true);
+        }
+    };
+
+    const handleShare = () => {
+        navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`);
+        toast({ title: 'Link copied to clipboard!' });
+    };
+
+    const handleReport = () => {
+        toast({ variant: 'destructive', title: 'Post reported', description: 'Our team will review this post.' });
+    };
+    
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center gap-4">
+                <Avatar>
+                    <AvatarImage src={post.authorInfo.avatar} alt={post.authorInfo.name} />
+                    <AvatarFallback>{post.authorInfo.name?.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                    <p className="font-semibold">{post.authorInfo.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(post.timestamp), { addSuffix: true })}
+                    </p>
+                </div>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuItem onSelect={handleReport}>
+                            <Flag className="mr-2 h-4 w-4" />
+                            Report
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <p className="whitespace-pre-wrap">{post.content}</p>
+                {post.imageUrl && (
+                    <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+                        <Image src={post.imageUrl} alt="Post image" fill className="object-cover" />
+                    </div>
+                )}
+                 {post.videoUrl && (
+                    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+                        <video src={post.videoUrl} className="h-full w-full" controls />
+                    </div>
+                )}
+            </CardContent>
+            <CardFooter className="flex flex-col items-start gap-4">
+                <div className="flex w-full items-center justify-between text-sm text-muted-foreground">
+                    <div className="flex gap-4">
+                        <Button variant="ghost" size="sm" onClick={handleLike}>
+                            <Heart className={cn("mr-2 h-4 w-4", isLiked && "fill-red-500 text-red-500")} />
+                            {likeCount}
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setShowComments(!showComments)}>
+                            <MessageCircle className="mr-2 h-4 w-4" />
+                            {post.commentsCount}
+                        </Button>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={handleShare}>
+                        <Share className="mr-2 h-4 w-4" />
+                        Share
+                    </Button>
+                </div>
+
+                {showComments && (
+                    <div className="w-full space-y-4 border-t pt-4">
+                        {post.comments?.map(comment => {
+                             const commentAuthor = comment.authorInfo;
+                             return (
+                                <div key={comment.id} className="flex items-start gap-3 text-sm">
+                                     <Avatar className="h-8 w-8">
+                                        <AvatarImage src={commentAuthor?.avatar} alt={commentAuthor?.name} />
+                                        <AvatarFallback>{commentAuthor?.name?.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 rounded-lg bg-muted/50 px-3 py-2">
+                                        <p className="font-semibold">{commentAuthor?.name}</p>
+                                        <p>{comment.text}</p>
+                                    </div>
+                                </div>
+                             )
+                        })}
+                        {user && (
+                            <form onSubmit={handleCommentSubmit} className="flex w-full items-center gap-2">
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={user.avatar} />
+                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <Textarea
+                                    placeholder="Write a comment..."
+                                    value={commentText}
+                                    onChange={(e) => setCommentText(e.target.value)}
+                                    rows={1}
+                                    className="min-h-0 flex-1 resize-none"
+                                />
+                                <Button type="submit" size="icon" disabled={!commentText.trim()}>
+                                    <Send className="h-4 w-4" />
+                                    <span className="sr-only">Send comment</span>
+                                </Button>
+                            </form>
+                        )}
+                    </div>
+                )}
+            </CardFooter>
+        </Card>
+    )
+}
+
 
 PostCard.Skeleton = function PostCardSkeleton() {
     return (
@@ -29,7 +176,15 @@ PostCard.Skeleton = function PostCardSkeleton() {
             <CardContent className="space-y-4">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="aspect-video w-full" />
             </CardContent>
+            <CardFooter>
+                <div className="flex w-full justify-between">
+                    <Skeleton className="h-8 w-20" />
+                    <Skeleton className="h-8 w-20" />
+                    <Skeleton className="h-8 w-20" />
+                </div>
+            </CardFooter>
         </Card>
     );
 };

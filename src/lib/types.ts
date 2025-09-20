@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -91,7 +92,7 @@ export type Post = {
   content: string;
   videoUrl?: string;
   imageUrl?: string;
-  likes: number;
+  likes: number | string[];
   shares: number;
   commentsCount: number;
   comments?: Comment[];
