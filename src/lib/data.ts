@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -665,5 +665,41 @@ export const coinPackages: CoinPackage[] = [
 export const achievements: Achievement[] = [
   { id: 'ach1', title: 'First Steps', description: 'Joined the platform.', icon: 'Star', tier: 'bronze' },
   { id: 'ach2', title: 'Question Asker', description: 'Asked your first question.', icon: 'HelpCircle', tier: 'bronze' },
+];
+
+export const stories: Story[] = [
+    { 
+        id: 'story1', 
+        storyId: 'story1',
+        url: 'https://picsum.photos/seed/story1/1080/1920', 
+        type: 'image', 
+        duration: 5, 
+        userId: 'child01', 
+        username: 'Rohan_Rocks', 
+        userAvatar: 'https://picsum.photos/seed/child01/200/200', 
+        createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
+    },
+    { 
+        id: 'story2', 
+        storyId: 'story2',
+        url: 'https://picsum.photos/seed/story2/1080/1920', 
+        type: 'image', 
+        duration: 5, 
+        userId: 'child03', 
+        username: 'Arjun_Codes', 
+        userAvatar: 'https://picsum.photos/seed/child03/200/200', 
+        createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000) // 5 hours ago
+    },
+     { 
+        id: 'story3', 
+        storyId: 'story3',
+        url: 'https://picsum.photos/seed/story3/1080/1920', 
+        type: 'image', 
+        duration: 5, 
+        userId: 'child03', 
+        username: 'Arjun_Codes', 
+        userAvatar: 'https://picsum.photos/seed/child03/200/200', 
+        createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
+    },
 ];
     
