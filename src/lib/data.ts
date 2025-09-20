@@ -36,6 +36,7 @@ export let users: User[] = [
     parentEmail: null,
     isParentalVerified: false,
     bio: 'Parent of Rohan and Priya, focused on providing them a safe and enriching digital learning environment.',
+    subjects: [],
   },
   {
     id: 'child01',
@@ -74,6 +75,7 @@ export let users: User[] = [
     gender: 'Male',
     age: 14,
     bio: 'Aspiring cricketer and history buff. Always ready for a quiz challenge!',
+    subjects: ['History', 'Geography'],
   },
   {
     id: 'child02',
@@ -95,7 +97,7 @@ export let users: User[] = [
     coins: 340,
     subscription_status: 'free',
     transactions: [],
-    parental_controls: { max_screen_time: 60, history_enabled: true },
+    parental_controls: { max_screen_time: 60, history_enabled: false },
     achievements: [],
     following: ['child01'],
     followers: [],
@@ -109,6 +111,7 @@ export let users: User[] = [
     gender: 'Female',
     age: 11,
     bio: 'Love learning new things, especially about animals and art.',
+    subjects: ['Art', 'Biology'],
   },
   {
     id: 'child03',
@@ -174,7 +177,7 @@ export let users: User[] = [
     updatedAt: Timestamp.fromDate(new Date()),
     isParent: false,
     parentEmail: null,
-    isParentalVerified: false,
+    isParentalVerified: true,
     grade: 0,
     location: 'Bangalore, India',
     gender: 'Female',
@@ -210,7 +213,7 @@ export let users: User[] = [
     updatedAt: Timestamp.fromDate(new Date()),
     isParent: false,
     parentEmail: null,
-    isParentalVerified: false,
+    isParentalVerified: true,
     grade: 0,
     location: 'Delhi, India',
     gender: 'Male',
@@ -246,7 +249,9 @@ export let users: User[] = [
     updatedAt: Timestamp.fromDate(new Date()),
     isParent: false,
     parentEmail: null,
-    isParentalVerified: false,
+    isParentalVerified: true,
+    bio: 'EduVerse platform administrator.',
+    subjects: [],
   },
 ];
 
@@ -386,8 +391,9 @@ const logicPuzzleData: LogicPuzzle = {
         'Arjun does not own a Fish.'
     ],
     solution: {
-        'Rohan': 'Art', 'Priya': 'History', 'Arjun': 'Physics',
-        'Art': 'Fish', 'History': 'Cat', 'Physics': 'Dog'
+        'Rohan': ['Art', 'Fish'],
+        'Priya': ['History', 'Cat'],
+        'Arjun': ['Physics', 'Dog'],
     }
 };
 
@@ -855,6 +861,7 @@ export const stories: Story[] = [
     
 
     
+
 
 
 

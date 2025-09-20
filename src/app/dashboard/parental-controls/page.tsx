@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -81,8 +80,8 @@ export default function ParentalControlsPage() {
   
   useEffect(() => {
       if (selectedChild) {
-          setScreenTime(selectedChild.parental_controls.max_screen_time ?? 120);
-          setHistoryEnabled(selectedChild.parental_controls.history_enabled ?? true);
+          setScreenTime(selectedChild.parental_controls?.max_screen_time ?? 120);
+          setHistoryEnabled(selectedChild.parental_controls?.history_enabled ?? true);
           // In a real app, subject/feature restrictions would be loaded per child.
           setRestrictedSubjects({'History': false, 'Art': false});
           setRestrictedFeatures({'shop': false, 'social': false});
@@ -96,25 +95,25 @@ export default function ParentalControlsPage() {
   }
 
   const handleSaveChanges = () => {
-    if (!selectedChildId) return;
+    if (!selectedChildId || !selectedChild) return;
 
     setChildren(prev => prev.map(child => {
         if (child.id === selectedChildId) {
             return {
                 ...child,
                 parental_controls: {
-                    ...child.parental_controls,
+                    ...(child.parental_controls || {}),
                     max_screen_time: screenTime,
                     history_enabled: historyEnabled,
                 }
-            }
+            } as User
         }
         return child;
     }));
 
     toast({
       title: 'Settings Saved',
-      description: `Parental control settings for ${selectedChild?.name} have been updated.`,
+      description: `Parental control settings for ${selectedChild.name} have been updated.`,
     });
   };
 
