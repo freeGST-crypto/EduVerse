@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -22,7 +23,7 @@ export default function ProfilePage() {
   const interests = ["Coding", "Art", "Science", "Music"]; // Mock data
 
   const totalPoints = currentUser.coins;
-  const earned = currentUser.transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0);
+  const earned = currentUser.transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0) || totalPoints;
   const redeemed = earned - totalPoints;
 
 
@@ -77,7 +78,7 @@ export default function ProfilePage() {
                  <div>
                     <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Interests</h4>
                     <div className="flex flex-wrap gap-2">
-                        {[...currentUser.languages, ...currentUser.sports].map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
+                        {[...(currentUser.languages || []), ...(currentUser.sports || [])].map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
                     </div>
                  </div>
               </CardContent>
@@ -108,7 +109,7 @@ export default function ProfilePage() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Activity Overview</CardTitle>
-                    </CardHeader>
+                    </Header>
                     <CardContent className="flex flex-wrap gap-2">
                         <Badge variant="outline"><BookText className="mr-1 h-3 w-3" /> Quizzes</Badge>
                         <Badge variant="outline"><Gamepad2 className="mr-1 h-3 w-3" /> Games</Badge>
