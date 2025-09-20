@@ -320,7 +320,7 @@ export default function AdminPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:justify-between md:items-start space-y-2 md:space-y-0">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
+          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
           <p className="text-muted-foreground">
             Manage content, users, and platform settings.
           </p>
@@ -1016,7 +1016,7 @@ export default function AdminPage() {
                         open={isPartnerDialogOpen}
                         onOpenChange={setIsPartnerDialogOpen}
                         onSave={handleSavePartner}
-                        partner={partnerToedit}
+                        partner={partnerToEdit}
                     />
                 </Dialog>
                 <PartnerCourseDialog 

@@ -66,7 +66,7 @@ export default function WalletPage() {
   return (
     <div className="space-y-8">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold font-headline">My Wallet</h1>
+        <h1 className="text-3xl font-bold">My Wallet</h1>
         <p className="text-muted-foreground">Track your points and transaction history.</p>
       </motion.div>
 

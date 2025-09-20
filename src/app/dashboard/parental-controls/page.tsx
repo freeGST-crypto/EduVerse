@@ -193,7 +193,7 @@ export default function ParentalControlsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold font-headline tracking-tight">Parental Controls</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Parental Controls</h1>
         <p className="text-muted-foreground">
           Manage and monitor your children's activity on EduVerse.
         </p>

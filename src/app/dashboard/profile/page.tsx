@@ -31,7 +31,7 @@ export default function ProfilePage() {
     <div className="space-y-8">
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
         <Card>
-          <CardHeader className="flex flex-col items-center text-center gap-4 p-6 sm:flex-row sm:text-left">
+          <CardHeader className="flex flex-col items-center gap-4 p-6 sm:flex-row sm:text-left">
             <Avatar className="h-24 w-24 border-4 border-primary">
               <AvatarImage src={currentUser.avatar} alt={currentUser.name} data-ai-hint="person portrait" />
               <AvatarFallback className="text-3xl">
@@ -41,15 +41,15 @@ export default function ProfilePage() {
                   .join("")}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1">
+            <div className="flex-1 space-y-1">
               <CardTitle className="text-3xl font-bold text-primary">{currentUser.sudoName}</CardTitle>
               <CardDescription className="text-lg">{currentUser.name} ({currentUser.email})</CardDescription>
-              <div className="flex items-center justify-center sm:justify-start gap-4 mt-2 text-muted-foreground text-sm">
-                <div className="flex items-center gap-1">
+              <div className="flex items-center justify-center sm:justify-start gap-4 pt-1 text-muted-foreground text-sm">
+                <div className="flex items-center gap-1.5">
                     <School className="h-4 w-4" />
                     <span>{currentUser.school}</span>
                 </div>
-                 <div className="flex items-center gap-1">
+                 <div className="flex items-center gap-1.5">
                     <GraduationCap className="h-4 w-4" />
                     <span>Class {currentUser.class}</span>
                 </div>
@@ -147,5 +147,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
