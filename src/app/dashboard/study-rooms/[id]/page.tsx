@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { users, studyRooms } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,11 +41,12 @@ type ChatMessage = {
   timestamp: string;
 };
 
-export default function StudyRoomPage({ params }: { params: { id: string } }) {
+export default function StudyRoomPage() {
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
   const router = useRouter();
-  const { id } = params;
+  const params = useParams();
+  const id = typeof params.id === 'string' ? params.id : '';
   
   const [room, setRoom] = useState<StudyRoom | undefined>(undefined);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -113,7 +114,9 @@ export default function StudyRoomPage({ params }: { params: { id: string } }) {
 
   if (!room || !currentUser) {
     if (!currentUser) return <div className="flex h-screen w-full items-center justify-center">Loading...</div>
-    notFound();
+    if (!id || !room) {
+        notFound();
+    }
   }
   
   const handleSendMessage = (e: React.FormEvent) => {
