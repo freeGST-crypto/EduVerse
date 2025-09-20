@@ -3,14 +3,20 @@
 import { useEffect } from "react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
-  const { login } = useCurrentUser();
+  const { login, currentUser } = useCurrentUser();
+  const router = useRouter();
 
   useEffect(() => {
     // Automatically log in as Rohan Sharma (child01)
-    login("child01");
-  }, [login]);
+    if (!currentUser || currentUser.id !== 'child01') {
+      login("child01");
+    } else if (currentUser && currentUser.id === 'child01') {
+      router.push('/dashboard');
+    }
+  }, [login, currentUser, router]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-grid-zinc-700/[0.2]">
