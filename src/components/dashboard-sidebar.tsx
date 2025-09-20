@@ -15,6 +15,7 @@ import {
   FileCode,
   Home,
   MessageSquare,
+  CircleUser,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import type { User } from "@/lib/types";
 
 const navItems = [
   { href: "/dashboard", icon: Home, label: "Home" },
+  { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
   { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
   { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
