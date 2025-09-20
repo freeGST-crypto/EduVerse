@@ -31,7 +31,7 @@ import { ScrollArea } from './ui/scroll-area';
 const gameFormSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
   description: z.string().min(10, 'Description must be at least 10 characters long.'),
-  type: z.enum(['quiz', 'puzzle']),
+  type: z.enum(['quiz', 'puzzle', 'memory', 'riddle', 'brain', 'spelling', 'study', 'forward', 'database', 'trophy', 'clock', 'tv', 'award']),
   startTime: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   endTime: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   questions: z.array(z.object({
@@ -48,8 +48,6 @@ type CreateGameDialogProps = {
 };
 
 export function CreateGameDialog({ onCreateGame }: CreateGameDialogProps) {
-  const [questions, setQuestions] = useState<Partial<QuizQuestion>[]>([{}]);
-  
   const form = useForm<GameFormValues>({
     resolver: zodResolver(gameFormSchema),
     defaultValues: {
@@ -137,6 +135,8 @@ export function CreateGameDialog({ onCreateGame }: CreateGameDialogProps) {
                     <SelectContent>
                         <SelectItem value="quiz">Quiz</SelectItem>
                         <SelectItem value="puzzle">Puzzle</SelectItem>
+                        <SelectItem value="brain">Brain Teaser</SelectItem>
+                        <SelectItem value="spelling">Spelling Bee</SelectItem>
                     </SelectContent>
                     </Select>
                     <FormMessage />
@@ -205,10 +205,10 @@ export function CreateGameDialog({ onCreateGame }: CreateGameDialogProps) {
                                         <FormLabel>Options</FormLabel>
                                         <FormControl>
                                             <div className='space-y-1'>
-                                                <Input placeholder="Option 1" value={field.value[0]} onChange={e => field.onChange([e.target.value, field.value[1], field.value[2], field.value[3]])} />
-                                                <Input placeholder="Option 2" value={field.value[1]} onChange={e => field.onChange([field.value[0], e.target.value, field.value[2], field.value[3]])} />
-                                                <Input placeholder="Option 3 (optional)" value={field.value[2]} onChange={e => field.onChange([field.value[0], field.value[1], e.target.value, field.value[3]])} />
-                                                <Input placeholder="Option 4 (optional)" value={field.value[3]} onChange={e => field.onChange([field.value[0], field.value[1], field.value[2], e.target.value])} />
+                                                <Input placeholder="Option 1" value={field.value?.[0] || ''} onChange={e => field.onChange([e.target.value, field.value?.[1], field.value?.[2], field.value?.[3]])} />
+                                                <Input placeholder="Option 2" value={field.value?.[1] || ''} onChange={e => field.onChange([field.value?.[0], e.target.value, field.value?.[2], field.value?.[3]])} />
+                                                <Input placeholder="Option 3 (optional)" value={field.value?.[2] || ''} onChange={e => field.onChange([field.value?.[0], field.value?.[1], e.target.value, field.value?.[3]])} />
+                                                <Input placeholder="Option 4 (optional)" value={field.value?.[3] || ''} onChange={e => field.onChange([field.value?.[0], field.value?.[1], field.value?.[2], e.target.value])} />
                                             </div>
                                         </FormControl>
                                         <FormMessage />
@@ -228,7 +228,7 @@ export function CreateGameDialog({ onCreateGame }: CreateGameDialogProps) {
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                        {form.watch(`questions.${index}.options`).filter(Boolean).map(opt => (
+                                        {form.watch(`questions.${index}.options`)?.filter(Boolean).map(opt => (
                                             <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                                         ))}
                                     </SelectContent>

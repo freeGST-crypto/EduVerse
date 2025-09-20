@@ -19,6 +19,11 @@ import {
   Trophy,
   HelpCircle,
   LucideIcon,
+  SpellCheck,
+  Tv,
+  Database,
+  Forward,
+  Book,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -131,6 +136,24 @@ function getGameIcon(type: string): LucideIcon {
       return Puzzle;
     case 'quiz':
       return HelpCircle;
+    case 'brain':
+      return Brain;
+    case 'spelling':
+      return SpellCheck;
+    case 'study':
+      return Book;
+    case 'forward':
+      return Forward;
+    case 'database':
+      return Database;
+    case 'trophy':
+      return Trophy;
+    case 'clock':
+      return Clock;
+    case 'tv':
+      return Tv;
+    case 'award':
+      return Award;
     default:
       return Brain;
   }

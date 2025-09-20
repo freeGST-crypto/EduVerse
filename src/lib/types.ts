@@ -119,7 +119,7 @@ export type StudyRoom = {
   description: string;
   hostId: string;
   hostInfo: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'role'>;
-  participants: string[]; // for compatibility
+  participants: string[] | User[]; // for compatibility
   participantIds: string[];
   createdAt: Date;
   startTime?: string | Date;
@@ -255,11 +255,11 @@ export type Game = {
   wordScrambles?: WordScramble[];
   tongueTwisters?: string[];
   riddles?: Riddle[];
-  startTime?: Date;
-  endTime?: Date;
+  startTime: Date;
+  endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };
