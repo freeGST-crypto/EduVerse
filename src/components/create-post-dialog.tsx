@@ -88,6 +88,7 @@ export function CreatePostDialog({
 }: CreatePostDialogProps) {
   const { user } = useAuth();
   const [comboboxOpen, setComboboxOpen] = useState(false);
+  const [commandValue, setCommandValue] = useState('');
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
@@ -191,7 +192,7 @@ export function CreatePostDialog({
                       </FormControl>
                     </PopoverTrigger>
                     <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                      <Command shouldFilter={true}>
+                      <Command shouldFilter={true} value={commandValue} onValueChange={setCommandValue}>
                         <CommandInput 
                           placeholder="Search or add a subject..."
                           onValueChange={(search) => {
@@ -211,6 +212,7 @@ export function CreatePostDialog({
                               onSelect={(currentValue) => {
                                 const subjectLabel = subjects.find(s => s.label.toLowerCase() === currentValue.toLowerCase())?.label
                                 form.setValue("subject", subjectLabel || currentValue);
+                                setCommandValue(subjectLabel || currentValue)
                                 setComboboxOpen(false);
                               }}
                             >
