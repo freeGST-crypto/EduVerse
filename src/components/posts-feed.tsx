@@ -9,12 +9,13 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle, MoreHorizontal, Share, Flag } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments: CommentType[], onLike: (postId: string) => void, onComment: (postId: string, text: string) => void }) => {
+const PostCard = ({ post, comments, onLike, onComment, onShare, onReport }: { post: Post, comments: CommentType[], onLike: (postId: string) => void, onComment: (postId: string, text: string) => void, onShare: (postId: string) => void, onReport: (postId: string) => void }) => {
     const { currentUser } = useCurrentUser();
     const [commentText, setCommentText] = useState('');
     const [showComments, setShowComments] = useState(false);
@@ -36,12 +37,27 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                     <AvatarImage src={author?.avatarUrl} alt={author?.name} data-ai-hint="person portrait" />
                     <AvatarFallback>{author?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                 </Avatar>
-                <div>
+                <div className="flex-1">
                     <p className="font-semibold">{author?.name}</p>
                     <p className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(post.timestamp), { addSuffix: true })}
                     </p>
                 </div>
+                {currentUser && currentUser.userId !== author?.userId && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onSelect={() => onReport(post.postId)}>
+                                <Flag className="mr-2 h-4 w-4" />
+                                Report Post
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </CardHeader>
             <CardContent>
                 <p className="whitespace-pre-wrap">{post.content}</p>
@@ -55,6 +71,10 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                      <Button variant="ghost" size="sm" onClick={() => setShowComments(!showComments)}>
                         <MessageCircle className="mr-2 h-4 w-4" />
                         {comments.length}
+                    </Button>
+                     <Button variant="ghost" size="sm" onClick={() => onShare(post.postId)}>
+                        <Share className="mr-2 h-4 w-4" />
+                        Share
                     </Button>
                 </div>
                 <AnimatePresence>
@@ -168,6 +188,23 @@ export default function PostsFeed() {
             awardPoints(postAuthor, 2, 'comment'); // Award 2 points for receiving a comment
         }
     }
+    
+    const handleShare = (postId: string) => {
+        toast({
+            title: "Post Shared",
+            description: "The post has been shared (simulation).",
+        });
+    }
+
+    const handleReport = (postId: string) => {
+        setPosts(posts.map(p => p.postId === postId ? { ...p, isFlagged: true, flagReason: 'user_report' } : p));
+        toast({
+            variant: "destructive",
+            title: "Post Reported",
+            description: "Thank you for your feedback. Our moderation team will review this post.",
+        });
+    }
+
 
     const sortedPosts = [...posts].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
@@ -205,6 +242,8 @@ export default function PostsFeed() {
                             comments={comments.filter(c => c.postId === post.postId).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())}
                             onLike={handleLike}
                             onComment={handleComment}
+                            onShare={handleShare}
+                            onReport={handleReport}
                         />
                     </motion.div>
                 ))}
