@@ -20,9 +20,10 @@ type PostCardProps = {
     post: Post;
     onLike: (postId: string) => void;
     onComment: (postId: string, text: string) => void;
+    onReport: (postId: string) => void;
 }
 
-export function PostCard({ post, onLike, onComment }: PostCardProps) {
+export function PostCard({ post, onLike, onComment, onReport }: PostCardProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [showComments, setShowComments] = useState(false);
@@ -60,7 +61,8 @@ export function PostCard({ post, onLike, onComment }: PostCardProps) {
     };
 
     const handleReport = () => {
-        toast({ variant: 'destructive', title: 'Post reported', description: 'Our team will review this post.' });
+        onReport(post.id);
+        toast({ title: 'Post reported', description: 'Thank you for your feedback. Our team will review this post.' });
     };
     
     return (
@@ -100,6 +102,13 @@ export function PostCard({ post, onLike, onComment }: PostCardProps) {
                  {post.videoUrl && (
                     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                         <video src={post.videoUrl} className="h-full w-full" controls />
+                    </div>
+                )}
+                 {post.tags && post.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                        {post.tags.map(tag => (
+                            <span key={tag} className="text-sm font-semibold text-primary">#{tag}</span>
+                        ))}
                     </div>
                 )}
             </CardContent>
@@ -190,5 +199,3 @@ PostCard.Skeleton = function PostCardSkeleton() {
         </Card>
     );
 };
-
-    

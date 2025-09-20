@@ -80,8 +80,19 @@ export async function getPosts(options: GetPostsOptions): Promise<Post[]> {
     return Promise.resolve(enrichedPosts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
 
+const extractHashtags = (content: string): string[] => {
+    const regex = /#(\w+)/g;
+    const matches = content.match(regex);
+    if (matches) {
+        return matches.map(match => match.substring(1));
+    }
+    return [];
+}
+
 export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>, user: User): Promise<Post> {
   const now = new Date();
+  const tags = extractHashtags(postData.content);
+
   const newPost: Post = {
     ...postData,
     id: `post${now.getTime()}`,
@@ -100,6 +111,9 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     comments: [],
     shares: 0,
     commentsCount: 0,
+    tags: tags,
+    reports: 0,
+    isFlagged: false,
   };
   // In a real app, this would save to Firestore
   mockPosts.unshift(newPost as any);
@@ -147,4 +161,24 @@ export async function addComment(postId: string, userId: string, text: string): 
         post.commentsCount = (post.commentsCount || 0) + 1;
     }
     return newComment;
+}
+
+export async function reportPost(postId: string, userId: string): Promise<boolean> {
+    const post = mockPosts.find(p => p.id === postId);
+    if (post) {
+        if (!Array.isArray(post.reports)) {
+            post.reports = [];
+        }
+        if (!post.reports.includes(userId)) {
+             (post.reports as string[]).push(userId);
+        }
+        
+        if (post.reports.length >= 100) {
+            post.isFlagged = true;
+            // In a real app, you would add this to a 'moderationQueue' collection.
+            console.log(`Post ${postId} has been flagged and moved to moderation queue.`);
+        }
+        return true;
+    }
+    return false;
 }

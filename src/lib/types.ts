@@ -102,6 +102,9 @@ export type Post = {
   isSponsored?: boolean;
   createdAt: Date | Timestamp;
   updatedAt: Date | Timestamp;
+  tags?: string[];
+  isFlagged?: boolean;
+  reports?: number | string[];
 };
 
 // ==============================

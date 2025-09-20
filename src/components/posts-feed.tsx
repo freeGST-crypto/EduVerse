@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Post } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { PostCard } from "./post-card";
-import { getPosts, likePost, addComment } from "@/lib/services/posts";
+import { getPosts, likePost, addComment, reportPost } from "@/lib/services/posts";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "./ui/skeleton";
 
@@ -48,8 +48,10 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
             }
         };
 
-        fetchPosts();
-    }, [user, feedType, subject, toast]);
+        if (!authLoading) {
+            fetchPosts();
+        }
+    }, [user, authLoading, feedType, subject, toast]);
 
     const handleLikePost = async (postId: string) => {
         if (!user) return;
@@ -58,10 +60,11 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
         setPosts(prevPosts => prevPosts.map(p => {
             if (p.id === postId) {
                 const isLiked = Array.isArray(p.likes) && p.likes.includes(user.id);
-                const currentLikes = Array.isArray(p.likes) ? p.likes.length : p.likes || 0;
                 return { 
                     ...p, 
-                    likes: isLiked ? p.likes.filter((id: string) => id !== user.id) : [...(Array.isArray(p.likes) ? p.likes : []), user.id]
+                    likes: isLiked 
+                        ? (p.likes as string[]).filter((id: string) => id !== user.id) 
+                        : [...(Array.isArray(p.likes) ? p.likes : []), user.id]
                 };
             }
             return p;
@@ -81,6 +84,24 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
             }
             return p;
         }));
+    };
+
+    const handleReportPost = async (postId: string) => {
+        if (!user) return;
+        const success = await reportPost(postId, user.id);
+        if (success) {
+            setPosts(prevPosts => prevPosts.map(p => {
+                if (p.id === postId) {
+                    const newReportCount = (p.reports || 0) + 1;
+                    return {
+                        ...p,
+                        reports: newReportCount,
+                        isFlagged: newReportCount >= 100,
+                    };
+                }
+                return p;
+            }));
+        }
     };
 
     if (loading || authLoading) {
@@ -104,12 +125,13 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
     return (
         <div className="space-y-6">
             <AnimatePresence>
-                {posts.map(post => (
+                {posts.filter(p => !p.isFlagged).map(post => (
                     <motion.div key={post.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                        <PostCard 
                             post={post}
                             onLike={handleLikePost}
                             onComment={handleAddComment}
+                            onReport={handleReportPost}
                         />
                     </motion.div>
                 ))}
