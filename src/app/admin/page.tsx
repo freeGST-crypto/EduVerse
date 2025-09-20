@@ -87,8 +87,10 @@ export default function AdminPage() {
   const [canSeed, setCanSeed] = useState(false);
 
   useEffect(() => {
-    // This is a mock way to check for the env var on the client. In a real app, this would be handled more securely.
-    setCanSeed(process.env.NEXT_PUBLIC_CAN_SEED_DATABASE === 'true');
+    // In a real app, this value would come from the server to check if the ENV var is set.
+    // For this demo, we assume if the placeholder is not empty, it's configured.
+    const isSeedingConfigured = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_KEY_JSON_PLACEHOLDER !== '""';
+    setCanSeed(isSeedingConfigured);
   }, []);
 
 
@@ -335,7 +337,7 @@ export default function AdminPage() {
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Seeding Disabled</AlertTitle>
               <AlertDescription>
-                To enable database seeding, set the `FIREBASE_SERVICE_ACCOUNT_KEY_JSON` in your `.env` file.
+                To enable database seeding, set the `FIREBASE_SERVICE_ACCOUNT_KEY_JSON` in your `.env` file and restart the server.
               </AlertDescription>
             </Alert>
         )}
