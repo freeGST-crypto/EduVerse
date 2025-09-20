@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -273,7 +273,7 @@ export const studyRooms: StudyRoom[] = [
         hostInfo: { id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200', role: 'student'},
         startTime: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // Started 30 mins ago
         description: 'Let\'s help each other tackle tough problems for the exam. Currently live!',
-        participants: ['child03', 'child01'],
+        participants: [],
         participantIds: ['child03', 'child01'],
         createdAt: new Date(),
     },
@@ -286,7 +286,7 @@ export const studyRooms: StudyRoom[] = [
         hostInfo: { id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200', role: 'student'},
         startTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // Starts tomorrow
         description: 'Discussion group for the Indus Valley and Mesopotamian civilizations.',
-        participants: ['child01'],
+        participants: [],
         participantIds: ['child01'],
         createdAt: new Date(),
     },
@@ -299,7 +299,7 @@ export const studyRooms: StudyRoom[] = [
         hostInfo: { id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200', role: 'teacher'},
         startTime: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // Starts in 2 hours
         description: 'A deep dive into trigonometric identities and problem-solving.',
-        participants: ['teacher01'],
+        participants: [],
         participantIds: ['teacher01'],
         createdAt: new Date(),
     },
@@ -580,5 +580,32 @@ export const products: Product[] = [
         created_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
         updated_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
     },
+];
+
+export const partners: Partner[] = [
+  {
+    name: 'Khan Academy',
+    slug: 'khan-academy',
+    logo: '/logos/khan-academy.png',
+    description: 'A non-profit educational organization created in 2008 by Sal Khan, with the goal of creating a set of online tools that help educate students.',
+    coursesOffered: 1000,
+    studentsEnrolled: 100000,
+    featuredCourses: [
+      { id: 'ka-01', title: 'Algebra Basics', description: 'A comprehensive introduction to algebra.', imageUrl: 'https://picsum.photos/seed/ka01/400/225', price: 0, duration: 'Self-paced', mode: 'Online' },
+      { id: 'ka-02', title: 'AP Chemistry', description: 'Prepare for the AP Chemistry exam.', imageUrl: 'https://picsum.photos/seed/ka02/400/225', price: 0, duration: 'Self-paced', mode: 'Online' },
+    ],
+  },
+  {
+    name: 'Coursera',
+    slug: 'coursera',
+    logo: '/logos/coursera.png',
+    description: 'A world-wide online learning platform founded in 2012 that offers massive open online courses (MOOCs), specializations, and degrees.',
+    coursesOffered: 5000,
+    studentsEnrolled: 500000,
+    featuredCourses: [
+      { id: 'co-01', title: 'Python for Everybody', description: 'Learn the basics of programming with Python.', imageUrl: 'https://picsum.photos/seed/co01/400/225', price: 4900, duration: '3 months', mode: 'Online' },
+      { id: 'co-02', title: 'Google Data Analytics', description: 'Kickstart your career in data analytics.', imageUrl: 'https://picsum.photos/seed/co02/400/225', price: 3900, duration: '6 months', mode: 'Online' },
+    ],
+  },
 ];
     

@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -119,7 +118,7 @@ export type StudyRoom = {
   description: string;
   hostId: string;
   hostInfo: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'role'>;
-  participants: string[] | User[]; // for compatibility
+  participants: (User | Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'role'>)[];
   participantIds: string[];
   createdAt: Date;
   startTime?: string | Date;
@@ -435,7 +434,7 @@ export type ChatMessage = {
 };
 
 export type ChatParticipantInfo = {
-  id: string;
+  id:string;
   name: string;
   sudoName: string;
   avatar: string;
