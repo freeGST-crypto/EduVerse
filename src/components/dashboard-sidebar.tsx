@@ -13,6 +13,8 @@ import {
   Gamepad2,
   Gift,
   FileCode,
+  Home,
+  MessageSquare,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -20,11 +22,12 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import type { User } from "@/lib/types";
 
 const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/dashboard", icon: Home, label: "Home" },
   { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
   { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
-  { href: "/dashboard/games", icon: Gamepad2, label: "Games & Quizzes" },
+  { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
+  { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
   { href: "/dashboard/rewards", icon: Gift, label: "Rewards Store" },
   { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
   { href: "/dashboard/rules-generator", icon: FileCode, label: "Rules Generator" },

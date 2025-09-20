@@ -19,17 +19,20 @@ import {
   Gamepad2,
   Gift,
   Users,
-  FileCode
+  FileCode,
+  Home,
+  MessageSquare,
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import type { User } from "@/lib/types";
 
 const navItems = [
-    { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/dashboard", icon: Home, label: "Home" },
     { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
     { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
-    { href: "/dashboard/games", icon: Gamepad2, label: "Games" },
+    { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
+    { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
     { href: "/dashboard/rewards", icon: Gift, label: "Rewards" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
     { href: "/dashboard/rules-generator", icon: FileCode, label: "Rules Generator" },
@@ -39,7 +42,7 @@ export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useCurrentUser();
 
-  const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Dashboard" };
+  const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
