@@ -25,6 +25,7 @@ import {
   CircleUser,
   Book,
   Clapperboard,
+  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
@@ -39,6 +40,7 @@ const navItems = [
     { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
+    { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
     { href: "/dashboard/rewards", icon: Gift, label: "Rewards" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },

@@ -19,6 +19,7 @@ import {
   CircleUser,
   Book,
   Clapperboard,
+  GraduationCap,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ const navItems = [
   { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
   { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
   { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
+  { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
   { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
   { href: "/dashboard/rewards", icon: Gift, label: "Rewards Store" },
   { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },

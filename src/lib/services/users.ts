@@ -23,7 +23,7 @@ export async function getTutors(): Promise<Tutor[]> {
       subjects: u.subjects || ['Mathematics', 'Physics', 'Chemistry'],
       rating: 4.5,
       reviews: 10,
-      price_per_hour: 500,
+      price_per_hour: u.role === 'teacher' ? 500 : 150,
       name: u.name,
       sudoName: u.sudoName,
       avatar: u.avatar,
@@ -31,4 +31,29 @@ export async function getTutors(): Promise<Tutor[]> {
       class: u.class,
   }));
   return Promise.resolve(tutors as unknown as Tutor[]);
+}
+
+export async function createTutor(data: Omit<Tutor, 'id' |'userId' | 'name' | 'sudoName' | 'avatar' | 'role' | 'class' | 'rating' | 'reviews'>, user: User): Promise<Tutor> {
+    const newTutor: Tutor = {
+        id: user.id,
+        userId: user.id,
+        name: user.name,
+        sudoName: user.sudoName,
+        avatar: user.avatar,
+        role: user.role,
+        class: user.class,
+        rating: 0,
+        reviews: 0,
+        ...data,
+    };
+    
+    const userIndex = mockUsers.findIndex(u => u.id === user.id);
+    if (userIndex !== -1) {
+        mockUsers[userIndex].willing_to_tutor = true;
+        mockUsers[userIndex].subjects = data.subjects;
+    }
+    
+    // In a real app we'd likely store tutors in a separate collection
+    // For this mock, we just return the newly created tutor object.
+    return Promise.resolve(newTutor);
 }

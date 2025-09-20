@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Dispatch, SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { User } from "@/lib/types";
 import { users } from "@/lib/data";
@@ -12,7 +12,14 @@ const USER_STORAGE_KEY = "eduverse-current-user-id";
 // For this simulation, we're modifying a mutable array.
 let localUsers = [...users];
 
-export function useCurrentUser() {
+export function useCurrentUser(): { 
+    currentUser: User | null; 
+    login: (userId: string) => void; 
+    logout: () => void; 
+    loading: boolean; 
+    updateUser: (userId: string, updatedUserData: Partial<User>) => User;
+    setUser: Dispatch<SetStateAction<User | null>>
+} {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -64,5 +71,5 @@ export function useCurrentUser() {
     }
   }, [router]);
 
-  return { currentUser, login, logout, loading, updateUser };
+  return { currentUser, login, logout, loading, updateUser, setUser: setCurrentUser };
 }
