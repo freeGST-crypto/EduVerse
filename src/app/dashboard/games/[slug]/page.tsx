@@ -4,12 +4,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import { games } from '@/lib/data';
-import type { Game, LogicPuzzle } from '@/lib/types';
+import type { Game, LogicPuzzle, SequenceLevel } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -92,6 +92,9 @@ export default function GamePage() {
             if (game.logicPuzzle) {
                 initialState = { grid: initializeGrid(game.logicPuzzle) };
             }
+            break;
+        case 'sequence':
+            initialState = { currentLevelIndex: 0, selectedAnswer: null, isAnswerCorrect: null };
             break;
     }
     setGameState(initialState);
@@ -274,9 +277,9 @@ export default function GamePage() {
         
         for (const mainItem of mainItems) {
             for (const otherItem of otherItems) {
-                const isPairInSolution = solution[mainItem] === otherItem || solution[otherItem] === mainItem;
+                const isPairInSolution = solution[mainItem]?.includes(otherItem) || Object.entries(solution).some(([key, values]) => values.includes(mainItem) && key === otherItem);
                 const gridValue = gameState.grid[`${mainItem}-${otherItem}`];
-
+                
                 if (isPairInSolution && gridValue !== 'yes') {
                     isCorrect = false;
                     break;
@@ -300,6 +303,27 @@ export default function GamePage() {
     const resetLogicGrid = () => {
         if (game?.logicPuzzle) {
              setGameState((p:any) => ({...p, grid: initializeGrid(game.logicPuzzle)}));
+        }
+    }
+  
+    // Sequence Game Handlers
+    const handleSelectSequenceAnswer = (option: string | number) => {
+        if(gameState.isAnswerCorrect !== null) return;
+        const level = game?.sequenceLevels?.[gameState.currentLevelIndex];
+        if (!level) return;
+
+        const isCorrect = option === level.correctAnswer;
+        setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect}));
+        if (isCorrect) {
+            handleSubmit(20, "completing a sequence level");
+        }
+    }
+
+    const handleNextSequenceLevel = () => {
+        if(game?.sequenceLevels && gameState.currentLevelIndex < game.sequenceLevels.length - 1) {
+            setGameState((p:any) => ({...p, currentLevelIndex: p.currentLevelIndex + 1, selectedAnswer: null, isAnswerCorrect: null}));
+        } else {
+            toast({ title: `Sequence Builder Finished!`, description: `Great job completing all the sequences!` });
         }
     }
 
@@ -398,20 +422,20 @@ export default function GamePage() {
                             <Button size="lg" onClick={() => handleSubmit(50, "completing the Memory Game")}>Claim 50 Points</Button>
                         </Card>
                     ) : (
-                        <div className="grid grid-cols-4 gap-4">
+                        <div className="grid grid-cols-4 gap-4" style={{ perspective: '1000px' }}>
                             {gameState.cards.map((card: CardState & {id: number}) => (
                                 <div key={card.id} 
-                                    className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform transform-style-3d"
-                                    style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
+                                    className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform duration-500"
+                                    style={{ transformStyle: 'preserve-3d', transform: card.isFlipped || card.isMatched ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
                                     onClick={() => handleCardFlip(card.id)}
                                 >
-                                    <div className="absolute w-full h-full backface-hidden flex items-center justify-center bg-secondary rounded-lg">
-                                        <HelpCircle className="text-muted-foreground" />
+                                    <div className="absolute w-full h-full flex items-center justify-center bg-secondary rounded-lg" style={{ backfaceVisibility: 'hidden' }}>
+                                        <HelpCircle className="h-1/2 w-1/2 text-muted-foreground" />
                                     </div>
-                                    <div className={cn("absolute w-full h-full backface-hidden [transform:rotateY(180deg)] flex items-center justify-center rounded-lg",
+                                    <div className={cn("absolute w-full h-full flex items-center justify-center rounded-lg",
                                         card.isMatched ? 'bg-green-500/20 ring-2 ring-green-500' : 'bg-primary/20'
-                                    )}>
-                                        <div className="text-2xl font-bold">
+                                    )} style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)'}}>
+                                        <div className="text-2xl lg:text-4xl font-bold">
                                             {card.value}
                                         </div>
                                     </div>
@@ -607,11 +631,79 @@ export default function GamePage() {
                 </div>
             </div>
         )
+    
+    case 'sequence':
+        if (gameState.currentLevelIndex === undefined) return null;
+        const level: SequenceLevel = game.sequenceLevels?.[gameState.currentLevelIndex];
+        const sequenceProgress = ((gameState.currentLevelIndex) / (game.sequenceLevels?.length || 1)) * 100;
+        if (!level) return <p>Sequence level not found.</p>;
+        const isSequenceOver = gameState.currentLevelIndex >= (game.sequenceLevels?.length || 0) -1 && gameState.selectedAnswer !== null;
+
+        const renderSequenceItem = (item: string | number, index: number) => {
+            switch(level.type) {
+                case 'color':
+                    return <div key={index} className="h-12 w-12 rounded-md" style={{ backgroundColor: item as string }}></div>;
+                case 'shape':
+                    const Icon = { 'circle': Circle, 'square': X, 'triangle': Triangle }[item as string] || Puzzle;
+                    return <div key={index} className="h-12 w-12 rounded-md border flex items-center justify-center"><Icon className="h-8 w-8" /></div>
+                case 'number':
+                default:
+                    return <div key={index} className="h-12 w-12 rounded-md border flex items-center justify-center text-xl font-bold">{item}</div>
+            }
+        };
+
+        return (
+             <div className="space-y-6 max-w-2xl mx-auto">
+                <Progress value={sequenceProgress} />
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Level {gameState.currentLevelIndex + 1}: Complete the Sequence</CardTitle>
+                        <CardDescription>What comes next in this pattern?</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex justify-center items-center gap-4 py-8 bg-muted rounded-lg">
+                        {level.sequence.map(renderSequenceItem)}
+                        <div className="h-12 w-12 rounded-md border border-dashed flex items-center justify-center text-2xl font-bold text-muted-foreground">?</div>
+                    </CardContent>
+                </Card>
+                 <div className="space-y-2">
+                    <p className="text-sm font-medium text-center">Choose the correct next item:</p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {level.choices.map((option, i) => (
+                            <Button 
+                                key={i}
+                                variant="outline"
+                                className={cn("h-auto p-4 flex-col gap-2",
+                                    gameState.selectedAnswer === option && gameState.isAnswerCorrect === true && "bg-green-100 border-green-500",
+                                    gameState.selectedAnswer === option && gameState.isAnswerCorrect === false && "bg-red-100 border-red-500",
+                                )}
+                                onClick={() => handleSelectSequenceAnswer(option)}
+                                disabled={gameState.selectedAnswer !== null}
+                            >
+                                {renderSequenceItem(option, i)}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+                {gameState.selectedAnswer !== null && (
+                    <div className="text-center">
+                        <Alert variant={gameState.isAnswerCorrect ? 'default' : 'destructive'}>
+                            <AlertTitle>{gameState.isAnswerCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
+                            {!gameState.isAnswerCorrect && <AlertDescription>The correct answer was different.</AlertDescription>}
+                        </Alert>
+                        <Button onClick={handleNextSequenceLevel} size="lg" className="mt-4">
+                           {isSequenceOver ? "Finish Game" : "Next Level"}
+                        </Button>
+                    </div>
+                )}
+             </div>
+        )
+
       case 'puzzle':
+      case 'shape-puzzle':
         return (
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Puzzle /> Puzzle Game</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Puzzle /> {game.title}</CardTitle>
               <CardDescription>{game.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center h-64 text-center">
@@ -644,5 +736,16 @@ export default function GamePage() {
     </div>
   );
 }
+
+const Circle = ({ className }: { className?: string }) => (
+    <div className={cn("rounded-full bg-current", className)} />
+);
+const Square = ({ className }: { className?: string }) => (
+    <div className={cn("bg-current", className)} />
+);
+const Triangle = ({ className }: { className?: string }) => (
+    <div className={cn("w-0 h-0 border-l-[24px] border-l-transparent border-b-[40px] border-b-current border-r-[24px] border-r-transparent", className)} style={{height: 0}} />
+);
+    
 
     
