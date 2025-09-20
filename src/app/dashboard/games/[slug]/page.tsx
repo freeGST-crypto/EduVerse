@@ -135,7 +135,7 @@ export default function GamePage() {
   
   const handleStopRecording = () => {
     setIsRecording(false);
-    setRecordedVideo("https://placehold.co/600x400.mp4?text=Your+Recording");
+    setRecordedVideo("https://picsum.photos/seed/recording/600/400");
     toast({ title: "Recording stopped!", description: "Your video has been saved." });
   };
 
@@ -159,7 +159,7 @@ export default function GamePage() {
 
   // Memory Game Card Flip Handler
   const handleCardFlip = (index: number) => {
-    if (flippedCards.length === 2 || cards[index].isFlipped) return;
+    if (flippedCards.length === 2 || cards[index].isFlipped || cards[index].isMatched) return;
 
     const newFlippedCards = [...flippedCards, index];
     setCards(prev => prev.map((card, i) => i === index ? { ...card, isFlipped: true } : card));
@@ -332,13 +332,13 @@ export default function GamePage() {
                             {cards.map((card, index) => (
                                 <div key={index} 
                                     className={cn("aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform", 
-                                        card.isFlipped ? 'bg-primary/20' : 'bg-secondary',
+                                        !card.isFlipped && !card.isMatched && 'bg-secondary',
+                                        card.isFlipped && !card.isMatched && 'bg-primary/20',
                                         card.isMatched && 'bg-green-500/20 ring-2 ring-green-500'
                                     )}
                                     onClick={() => handleCardFlip(index)}
-                                    style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)', transformStyle: 'preserve-3d' }}
                                 >
-                                    <div className="text-2xl font-bold" style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+                                    <div className="text-2xl font-bold">
                                         {card.isFlipped || card.isMatched ? card.value : <HelpCircle className="text-muted-foreground" />}
                                     </div>
                                 </div>
@@ -361,13 +361,15 @@ export default function GamePage() {
                         <p className="text-2xl font-bold text-center p-8 bg-muted rounded-lg">"{riddle?.riddle}"</p>
                     </CardContent>
                 </Card>
-                <Card className={cn(showRiddleAnswer ? 'block' : 'hidden')}>
-                    <CardHeader>
-                        <CardTitle className="text-center text-green-500">Answer: {riddle?.answer}</CardTitle>
-                    </CardHeader>
-                </Card>
+                {showRiddleAnswer && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-center text-green-500">Answer: {riddle?.answer}</CardTitle>
+                        </CardHeader>
+                    </Card>
+                )}
                 <div className="flex gap-4 justify-center">
-                    <Button onClick={() => setShowRiddleAnswer(true)} variant="outline" size="lg">
+                    <Button onClick={() => setShowRiddleAnswer(s => !s)} variant="outline" size="lg">
                         {showRiddleAnswer ? <EyeOff className="mr-2 h-5 w-5" /> : <Eye className="mr-2 h-5 w-5" />}
                         {showRiddleAnswer ? "Hide Answer" : "Show Answer"}
                     </Button>
@@ -431,9 +433,9 @@ export default function GamePage() {
                                 key={option}
                                 variant="outline"
                                 size="lg"
-                                className={cn("h-auto py-4 whitespace-normal",
-                                    selectedAnswer === option && isAnswerCorrect === true && "bg-green-200 border-green-500 text-green-800",
-                                    selectedAnswer === option && isAnswerCorrect === false && "bg-red-200 border-red-500 text-red-800",
+                                className={cn("h-auto py-4 whitespace-normal justify-start text-left",
+                                    selectedAnswer === option && isAnswerCorrect === true && "bg-green-100 border-green-500 text-green-800 hover:bg-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-700",
+                                    selectedAnswer === option && isAnswerCorrect === false && "bg-red-100 border-red-500 text-red-800 hover:bg-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-700",
                                 )}
                                 onClick={() => handleSelectAnswer(option)}
                                 disabled={selectedAnswer !== null}
@@ -445,9 +447,9 @@ export default function GamePage() {
                 </Card>
                 {isAnswerCorrect !== null && (
                     <div className="text-center">
-                        <Alert variant={isCorrect ? 'default' : 'destructive'}>
-                            <AlertTitle>{isCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
-                            {!isCorrect && <AlertDescription>The correct answer was: <strong>{question.correctAnswer}</strong></AlertDescription>}
+                        <Alert variant={isAnswerCorrect ? 'default' : 'destructive'}>
+                            <AlertTitle>{isAnswerCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
+                            {!isAnswerCorrect && <AlertDescription>The correct answer was: <strong>{question.correctAnswer}</strong></AlertDescription>}
                         </Alert>
                         <Button onClick={handleNextQuestion} size="lg" className="mt-4">
                            {isQuizOver ? "Finish Quiz" : "Next Question"}
