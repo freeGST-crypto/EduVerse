@@ -20,8 +20,6 @@ export default function ProfilePage() {
 
   if (!currentUser) return null;
 
-  const interests = ["Coding", "Art", "Science", "Music"]; // Mock data
-
   const totalPoints = currentUser.coins;
   const earned = currentUser.transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0) || totalPoints;
   const redeemed = earned - totalPoints;
