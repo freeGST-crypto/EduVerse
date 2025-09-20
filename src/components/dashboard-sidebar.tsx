@@ -1,0 +1,71 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  BookCopy,
+  LayoutDashboard,
+  LogOut,
+  PenSquare,
+  Wallet,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import type { User } from "@/lib/types";
+
+const navItems = [
+  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+  { href: "/dashboard/rules-generator", icon: PenSquare, label: "Rules Generator" },
+];
+
+export default function DashboardSidebar({ user }: { user: User }) {
+  const pathname = usePathname();
+  const { logout } = useCurrentUser();
+
+  return (
+    <aside className="hidden w-64 flex-col border-r bg-card/50 lg:flex">
+      <div className="flex h-16 items-center border-b px-6">
+        <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary">
+          <BookCopy className="h-6 w-6" />
+          <span>EduVerse Architect</span>
+        </Link>
+      </div>
+      <div className="flex flex-1 flex-col justify-between">
+        <nav className="flex-1 space-y-1 p-4">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent/50 hover:text-foreground ${
+                pathname === item.href
+                  ? "bg-primary/10 font-bold text-primary"
+                  : ""
+              }`}
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-auto border-t p-4">
+            <div className="flex items-center gap-4">
+                <Avatar className="h-10 w-10 border">
+                    <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
+                    <AvatarFallback>{user.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 truncate">
+                    <p className="font-semibold truncate">{user.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={logout} className="shrink-0">
+                    <LogOut className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                    <span className="sr-only">Logout</span>
+                </Button>
+            </div>
+        </div>
+      </div>
+    </aside>
+  );
+}

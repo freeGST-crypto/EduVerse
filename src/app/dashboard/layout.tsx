@@ -1,0 +1,48 @@
+"use client";
+
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import DashboardSidebar from "@/components/dashboard-sidebar";
+import { Loader2 } from "lucide-react";
+import DashboardHeader from "@/components/dashboard-header";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { currentUser, loading } = useCurrentUser();
+  const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient && !loading && !currentUser) {
+      router.push("/");
+    }
+  }, [currentUser, loading, router, isClient]);
+
+  if (loading || !currentUser || !isClient) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen w-full">
+      <DashboardSidebar user={currentUser} />
+      <div className="flex flex-1 flex-col">
+        <DashboardHeader user={currentUser} />
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
