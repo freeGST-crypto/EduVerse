@@ -1,0 +1,15 @@
+<svg width="800" height="400" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="wavy" x="-50%" y="-50%" width="200%" height="200%" filterUnits="objectBoundingBox">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="3" result="warp" />
+      <feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="20" in="SourceGraphic" in2="warp" />
+    </filter>
+     <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:hsl(210, 30%, 95%);stop-opacity:1" />
+      <stop offset="100%" style="stop-color:hsl(210, 40%, 85%);stop-opacity:1" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#grad1)" />
+  <path d="M100,150 C200,100 300,200 400,150 S600,100 700,150" stroke="hsl(210, 40%, 75%)" stroke-width="2" fill="none" stroke-dasharray="5,5" />
+  <path d="M250,250 C350,300 450,200 550,250" stroke="hsl(210, 40%, 75%)" stroke-width="2" fill="none" stroke-dasharray="5,5" />
+</svg>

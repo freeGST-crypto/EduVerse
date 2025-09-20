@@ -31,6 +31,7 @@ import {
   Shield,
   Handshake,
   BrainCircuit,
+  Map,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
@@ -46,6 +47,7 @@ const navItems = [
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
     { href: "/dashboard/brain-lab", icon: BrainCircuit, label: "Brain Lab" },
+    { href: "/dashboard/brain-quest", icon: Map, label: "Brain Quest" },
     { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
     { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
