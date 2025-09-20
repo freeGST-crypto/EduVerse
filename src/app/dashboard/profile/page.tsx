@@ -71,6 +71,7 @@ export default function ProfilePage() {
                   <div><strong>Syllabus/Stream:</strong> {currentUser.syllabus}</div>
                   <div><strong>Area:</strong> {currentUser.area}</div>
                   <div><strong>Role:</strong> <span className="capitalize">{currentUser.role}</span></div>
+                  <div><strong>Willing to Tutor:</strong> {currentUser.willing_to_tutor ? 'Yes' : 'No'}</div>
                    <div>
                     <h4 className="font-semibold mb-2">Medium:</h4>
                     <div className="flex flex-wrap gap-2">
