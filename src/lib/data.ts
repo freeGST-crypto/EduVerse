@@ -358,6 +358,17 @@ export const talents: TalentEntry[] = [
         description: 'A small web app I built to visualize how different sorting algorithms work. Built with Flask and p5.js.',
         timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
         likes: ['child01', 'parent01'],
+        comments: [
+            {
+                id: 't-comment001',
+                commentId: 't-comment001',
+                postId: 'talent01',
+                authorId: 'child01',
+                authorInfo: { id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200' },
+                text: 'This is so cool! Really helps understand the difference between bubble sort and quick sort.',
+                timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+            }
+        ],
     },
 ];
 

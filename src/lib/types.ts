@@ -109,6 +109,23 @@ export type Post = {
   reports?: number | string[];
 };
 
+
+// ==============================
+// Talent Hub
+// ==============================
+export type TalentEntry = {
+  entryId: string;
+  userId: string;
+  mediaUrl: string;
+  category: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  likes: string[];
+  comments?: CommentType[];
+};
+
+
 // ==============================
 // Study Rooms
 // ==============================
