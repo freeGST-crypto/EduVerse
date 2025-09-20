@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
@@ -26,6 +27,7 @@ function MessageStatus({ status }: { status: ChatMessage['status'] }) {
 }
 
 export default function ChatRoomPage({ params }: { params: { chatId: string } }) {
+    const { chatId } = params;
     const { user, authLoading } = useAuth();
     const [chat, setChat] = useState<Chat | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -35,19 +37,19 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
     const scrollViewportRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (user && params.chatId) {
+        if (user && chatId) {
             const fetchChatData = async () => {
                 setLoading(true);
                 try {
                     const [chatData, messagesData] = await Promise.all([
-                        getChat(params.chatId),
-                        getMessages(params.chatId),
+                        getChat(chatId),
+                        getMessages(chatId),
                     ]);
                     setChat(chatData);
                     setMessages(messagesData);
                     
                     if (chatData?.unreadCounts[user.id] > 0) {
-                        await markAsRead(params.chatId, user.id);
+                        await markAsRead(chatId, user.id);
                     }
 
                 } catch (error) {
@@ -58,7 +60,7 @@ export default function ChatRoomPage({ params }: { params: { chatId: string } })
             };
             fetchChatData();
         }
-    }, [user, params.chatId]);
+    }, [user, chatId]);
 
      useEffect(() => {
         if (scrollViewportRef.current) {
