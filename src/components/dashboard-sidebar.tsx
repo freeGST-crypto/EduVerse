@@ -125,20 +125,23 @@ export default function DashboardSidebar({ user }: { user: User }) {
       </div>
       <div className="flex flex-1 flex-col justify-between">
         <nav className="flex-1 space-y-1 p-4">
-          {allNavItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
-                (pathname.startsWith(item.href) && item.href !== "/dashboard") || (pathname === item.href) || (item.href === "/dashboard/games" && (pathname.startsWith("/dashboard/brain-lab") || pathname.startsWith("/dashboard/brain-quest")))
-                  ? "bg-primary/10 font-bold text-primary"
-                  : ""
-              }`}
-            >
-              <item.icon className="h-4 w-4" />
-              {item.label}
-            </Link>
-          ))}
+          {allNavItems.map((item) => {
+            const isActive = (pathname.startsWith(item.href) && item.href !== "/dashboard") || 
+                             pathname === item.href || 
+                             (item.href === "/dashboard/games" && (pathname.startsWith("/dashboard/brain-lab") || pathname.startsWith("/dashboard/brain-quest")));
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
+                  isActive ? "bg-primary/10 font-bold text-primary" : ""
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            )
+          })}
         </nav>
         <div className="mt-auto border-t p-4">
             <div className="flex items-center gap-4">
@@ -160,3 +163,5 @@ export default function DashboardSidebar({ user }: { user: User }) {
     </aside>
   );
 }
+
+    

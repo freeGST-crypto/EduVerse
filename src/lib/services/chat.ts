@@ -1,3 +1,4 @@
+
 // This service is a placeholder and currently uses mock data.
 // In a real Firebase app, this would be replaced with Firestore queries.
 
@@ -88,7 +89,7 @@ export async function sendMessage(chatId: string, senderId: string, text: string
             if (userId === senderId) {
                 chat.unreadCounts[userId] = 0;
             } else {
-                chat.unreadCounts[userId]++;
+                chat.unreadCounts[userId] = (chat.unreadCounts[userId] || 0) + 1;
             }
         });
     }
@@ -145,3 +146,5 @@ export async function createChat(participants: string[], user: User): Promise<Ch
     mockChats.unshift(newChat);
     return Promise.resolve(newChat);
 }
+
+    

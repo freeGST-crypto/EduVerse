@@ -40,14 +40,13 @@ export default function BrainLabPage() {
       } else {
         // It's a new day, reset the challenges
         currentStatus = { date: today, completed: { logic: false, math: false, memory: false } };
-        localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(currentStatus));
       }
     } else {
-      // No stored status, create a new one
+      // No stored status, create a new one for today
       currentStatus = { date: today, completed: { logic: false, math: false, memory: false } };
-      localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(currentStatus));
     }
     
+    localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(currentStatus));
     setStatus(currentStatus);
   }, []);
 
@@ -119,3 +118,5 @@ export default function BrainLabPage() {
     </div>
   );
 }
+
+    

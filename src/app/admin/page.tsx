@@ -85,14 +85,6 @@ export default function AdminPage() {
   const [isPartnerDialogOpen, setIsPartnerDialogOpen] = useState(false);
   const [partnerToEdit, setPartnerToEdit] = useState<Partner | undefined>(undefined);
   const [isSeeding, setIsSeeding] = useState(false);
-  const [canSeed, setCanSeed] = useState(true);
-
-  useEffect(() => {
-    // In a real app, this value would come from the server to check if the ENV var is set.
-    // For this demo, we assume if the placeholder is not empty, it's configured.
-    // const isSeedingConfigured = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_KEY_JSON_PLACEHOLDER !== '""';
-    // setCanSeed(isSeedingConfigured);
-  }, []);
 
 
   const studentUsers = MOCK_DATA.users.filter(user => user.role === 'student');
@@ -109,12 +101,12 @@ export default function AdminPage() {
         title: "Database Seeding Successful",
         description: "Your Firestore database has been populated with sample data.",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Database seeding failed:", error);
       toast({
         variant: "destructive",
         title: "Database Seeding Failed",
-        description: "Could not populate database. Check the console for errors.",
+        description: error.message || "Could not populate database. Check the console for errors.",
       });
     } finally {
       setIsSeeding(false);
@@ -328,26 +320,16 @@ export default function AdminPage() {
             Manage content, users, and platform settings.
           </p>
         </div>
-        {canSeed ? (
-          <Button onClick={handleSeedDatabase} disabled={isSeeding}>
-            <Database className="mr-2 h-4 w-4" />
-            {isSeeding ? 'Seeding Database...' : 'Seed Database'}
-          </Button>
-        ) : (
-           <Alert variant="destructive" className="max-w-sm">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Seeding Disabled</AlertTitle>
-              <AlertDescription>
-                To enable database seeding, set the `FIREBASE_SERVICE_ACCOUNT_KEY_JSON` in your `.env` file and restart the server.
-              </AlertDescription>
-            </Alert>
-        )}
+        <Button onClick={handleSeedDatabase} disabled={isSeeding}>
+          <Database className="mr-2 h-4 w-4" />
+          {isSeeding ? 'Seeding Database...' : 'Seed Database'}
+        </Button>
       </div>
       <Tabs defaultValue="content">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-7">
           <TabsTrigger value="content">Flagged Content</TabsTrigger>
           <TabsTrigger value="users">User Management</TabsTrigger>
-          <TabsTrigger value="activity">Content & Activity</TabsTrigger>
+          <TabsTrigger value="activity">Content &amp; Activity</TabsTrigger>
           <TabsTrigger value="monetization">Monetization</TabsTrigger>
           <TabsTrigger value="points">Points System</TabsTrigger>
           <TabsTrigger value="coin-usage">Coin Usage</TabsTrigger>
@@ -475,7 +457,7 @@ export default function AdminPage() {
         <TabsContent value="activity" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>User-Created Games & Quizzes</CardTitle>
+              <CardTitle>User-Created Games &amp; Quizzes</CardTitle>
               <CardDescription>Monitor all games and quizzes created by users.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -635,7 +617,7 @@ export default function AdminPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
-                        <CardTitle>Paid Live Classes & Subscriptions</CardTitle>
+                        <CardTitle>Paid Live Classes &amp; Subscriptions</CardTitle>
                         <CardDescription>Manage and track revenue from subscriptions and classes.</CardDescription>
                     </div>
                     <Button onClick={handleDownloadSubscribers}>
@@ -801,7 +783,7 @@ export default function AdminPage() {
                                 <MessageSquare className="h-6 w-6 text-muted-foreground" />
                                 <div>
                                     <Label htmlFor="askQuestion" className="font-semibold">Ask a Question</Label>
-                                    <p className="text-xs text-muted-foreground">Coins awarded for posting a new Q&A in the feed.</p>
+                                    <p className="text-xs text-muted-foreground">Coins awarded for posting a new Q&amp;A in the feed.</p>
                                 </div>
                             </div>
                             <Input id="askQuestion" name="askQuestion" type="number" value={pointsConfig.askQuestion} onChange={handlePointsConfigChange} className="w-24" />
@@ -1035,3 +1017,5 @@ export default function AdminPage() {
     </>
   );
 }
+
+    

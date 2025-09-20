@@ -114,11 +114,11 @@ export function FocusTapsGame({ levels, onGameOver }: FocusTapsGameProps) {
   }, [isPaused, isFinished, spawnObject, currentLevel.spawnRate]);
 
   useEffect(() => {
-    if (timeLeft <= 0 || lives <= 0) {
+    if ((timeLeft <= 0 || lives <= 0) && !isFinished) {
       setIsFinished(true);
       onGameOver(score);
     }
-  }, [timeLeft, lives, onGameOver, score]);
+  }, [timeLeft, lives, onGameOver, score, isFinished]);
 
   const handleObjectClick = (object: GameObject) => {
     if (isPaused || isFinished) return;
@@ -171,10 +171,10 @@ export function FocusTapsGame({ levels, onGameOver }: FocusTapsGameProps) {
              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 z-10">
                 <Alert className="max-w-sm text-center">
                   <AlertTitle className="text-3xl">
-                    {currentLevelIndex < levels.length - 1 ? `Level Complete!` : `Game Over!`}
+                    {lives > 0 ? `Level Complete!` : `Game Over!`}
                     </AlertTitle>
                   <AlertDescription className="text-lg">Your final score is {score}.</AlertDescription>
-                   {currentLevelIndex < levels.length - 1 ? (
+                   {currentLevelIndex < levels.length - 1 && lives > 0 ? (
                        <Button onClick={() => resetGameState(currentLevelIndex + 1)} className="mt-4">Next Level</Button>
                    ) : (
                        <Button onClick={handleRestart} className="mt-4">
@@ -202,3 +202,5 @@ export function FocusTapsGame({ levels, onGameOver }: FocusTapsGameProps) {
     </Card>
   );
 }
+
+    
