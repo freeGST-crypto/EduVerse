@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -74,7 +74,7 @@ export default function GamePage() {
             if (game.memoryMatch) {
                 const memoryCards = [...game.memoryMatch, ...game.memoryMatch]
                     .sort(() => Math.random() - 0.5)
-                    .map(value => ({ value, isFlipped: false, isMatched: false }));
+                    .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
                 initialState = { cards: memoryCards, flippedCards: [], moves: 0 };
             }
             break;
@@ -124,8 +124,8 @@ export default function GamePage() {
       if (gameState.cards[firstIndex].value === gameState.cards[secondIndex].value) {
         setGameState((prev: any) => ({
             ...prev,
-            cards: prev.cards.map((card: CardState, index: number) => 
-                (index === firstIndex || index === secondIndex) ? { ...card, isMatched: true } : card
+            cards: prev.cards.map((card: CardState & {id: number}) => 
+                (card.id === firstIndex || card.id === secondIndex) ? { ...card, isMatched: true } : card
             ),
             flippedCards: [],
         }));
@@ -133,8 +133,8 @@ export default function GamePage() {
         setTimeout(() => {
            setGameState((prev: any) => ({
                 ...prev,
-                cards: prev.cards.map((card: CardState, index: number) =>
-                    (index === firstIndex || index === secondIndex) ? { ...card, isFlipped: false } : card
+                cards: prev.cards.map((card: CardState & {id: number}) =>
+                    (card.id === firstIndex || card.id === secondIndex) ? { ...card, isFlipped: false } : card
                 ),
                 flippedCards: [],
             }));
@@ -172,13 +172,15 @@ export default function GamePage() {
   }
 
   // Memory Game Card Flip Handler
-  const handleCardFlip = (index: number) => {
-    if (gameState.flippedCards.length < 2 && !gameState.cards[index].isFlipped) {
+  const handleCardFlip = (cardId: number) => {
+    const card = gameState.cards.find((c: any) => c.id === cardId);
+    if (!card.isFlipped && !card.isMatched && gameState.flippedCards.length < 2) {
       setGameState((prev: any) => {
-          const newFlippedCards = [...prev.flippedCards, index];
+          const newCards = prev.cards.map((c: any) => c.id === cardId ? { ...c, isFlipped: true } : c);
+          const newFlippedCards = [...prev.flippedCards, cardId];
           return {
               ...prev,
-              cards: prev.cards.map((card: CardState, i: number) => i === index ? { ...card, isFlipped: true } : card),
+              cards: newCards,
               flippedCards: newFlippedCards,
               moves: prev.moves + (newFlippedCards.length === 2 ? 1 : 0),
           }
@@ -192,7 +194,7 @@ export default function GamePage() {
      if (game?.memoryMatch) {
         const memoryCards = [...game.memoryMatch, ...game.memoryMatch]
             .sort(() => Math.random() - 0.5)
-            .map(value => ({ value, isFlipped: false, isMatched: false }));
+            .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
         setGameState({ cards: memoryCards, flippedCards: [], moves: 0 });
     }
   }
@@ -252,7 +254,7 @@ export default function GamePage() {
       }
   }
 
-  // Logic Puzzle Handlers
+    // Logic Puzzle Handlers
     const handleGridClick = (rowItem: string, colItem: string, value: 'yes' | 'no') => {
         const key = `${rowItem}-${colItem}`;
         setGameState((p: any) => {
@@ -264,20 +266,32 @@ export default function GamePage() {
 
     const handleCheckLogicSolution = () => {
         if (!game?.logicPuzzle) return;
-        const { solution } = game.logicPuzzle;
+        const { solution, categories } = game.logicPuzzle;
         let isCorrect = true;
+
+        const mainItems = categories[0].items;
+        const otherItems = categories.slice(1).flatMap(c => c.items);
         
-        for (const key in solution) {
-            const value = solution[key];
-            if (gameState.grid[`${key}-${value}`] !== 'yes' && gameState.grid[`${value}-${key}`] !== 'yes') {
-                 isCorrect = false;
-                 break;
+        for (const mainItem of mainItems) {
+            for (const otherItem of otherItems) {
+                const isPairInSolution = solution[mainItem] === otherItem || solution[otherItem] === mainItem;
+                const gridValue = gameState.grid[`${mainItem}-${otherItem}`];
+
+                if (isPairInSolution && gridValue !== 'yes') {
+                    isCorrect = false;
+                    break;
+                }
+                if (!isPairInSolution && gridValue === 'yes') {
+                    isCorrect = false;
+                    break;
+                }
             }
+            if (!isCorrect) break;
         }
 
         if (isCorrect) {
-             toast({ title: 'Congratulations!', description: 'You solved the puzzle correctly!', className: 'bg-green-100 dark:bg-green-900' });
-             handleSubmit(100, "solving the logic puzzle");
+            toast({ title: 'Congratulations!', description: 'You solved the puzzle correctly!', className: 'bg-green-100 dark:bg-green-900' });
+            handleSubmit(100, "solving the logic puzzle");
         } else {
             toast({ variant: 'destructive', title: 'Not Quite!', description: 'Your solution is incorrect. Double-check the clues and your grid.' });
         }
@@ -385,12 +399,11 @@ export default function GamePage() {
                         </Card>
                     ) : (
                         <div className="grid grid-cols-4 gap-4">
-                            {gameState.cards.map((card: CardState, index: number) => (
-                                <div key={index} 
-                                    className={cn("aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform transform-style-3d", 
-                                        card.isFlipped ? '[transform:rotateY(180deg)]' : ''
-                                    )}
-                                    onClick={() => handleCardFlip(index)}
+                            {gameState.cards.map((card: CardState & {id: number}) => (
+                                <div key={card.id} 
+                                    className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform transform-style-3d"
+                                    style={{ transform: card.isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
+                                    onClick={() => handleCardFlip(card.id)}
                                 >
                                     <div className="absolute w-full h-full backface-hidden flex items-center justify-center bg-secondary rounded-lg">
                                         <HelpCircle className="text-muted-foreground" />
@@ -594,7 +607,19 @@ export default function GamePage() {
                 </div>
             </div>
         )
-
+      case 'puzzle':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Puzzle /> Puzzle Game</CardTitle>
+              <CardDescription>{game.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center h-64 text-center">
+              <p className="text-lg font-semibold">Coming Soon!</p>
+              <p className="text-muted-foreground">This game type is under construction.</p>
+            </CardContent>
+          </Card>
+        );
 
       default:
         return (
@@ -619,5 +644,5 @@ export default function GamePage() {
     </div>
   );
 }
-    
 
+    
