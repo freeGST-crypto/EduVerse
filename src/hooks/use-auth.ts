@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from 'react';
@@ -16,3 +17,5 @@ export const useAuth = () => {
 
   return { user: currentUser, authLoading: loading, login: simLogin, logout };
 };
+
+    

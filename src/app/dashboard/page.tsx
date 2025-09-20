@@ -2,23 +2,25 @@
 'use client';
 import { CreatePost } from '@/components/create-post';
 import { PostCard } from '@/components/post-card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearch } from '@/hooks/use-search';
 import { Card, CardContent } from '@/components/ui/card';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Post, Tutor, User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Users as UsersIcon, UserCheck, Loader2 } from 'lucide-react';
+import { GraduationCap, Users as UsersIcon, UserCheck, Bot, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import { createPost } from '@/lib/services/posts';
+import { createPost, getPosts, likePost, addComment, reportPost } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
 import PostsFeed from '@/components/posts-feed';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function DashboardPage() {
   const { toast } = useToast();
@@ -180,3 +182,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

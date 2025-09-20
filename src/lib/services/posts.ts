@@ -1,4 +1,5 @@
 
+
 // Placeholder for posts service
 import { posts as mockPosts, users, comments as mockComments } from '@/lib/data';
 import type { Post, User, Comment } from '@/lib/types';
@@ -7,7 +8,7 @@ import { Timestamp } from 'firebase/firestore';
 type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
 
 interface GetPostsOptions {
-    feedType: FeedType;
+    feedType?: FeedType;
     userId?: string;
     following?: string[];
     interests?: string[];
@@ -39,11 +40,12 @@ const getFullPostDetails = (post: Post): Post => {
         comments: comments,
         likes: post.likes || [],
         commentsCount: comments.length,
+        shares: post.shares || 0,
     };
 };
 
-export async function getPosts(options: GetPostsOptions): Promise<Post[]> {
-    const { feedType, userId, following = [], interests = [], subject } = options;
+export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
+    const { feedType = 'trending', userId, following = [], interests = [], subject } = options;
 
     let filteredPosts: Post[] = [];
 
@@ -55,20 +57,20 @@ export async function getPosts(options: GetPostsOptions): Promise<Post[]> {
             // Simple "For You" logic: posts from followed users OR matching user's interests (subjects)
             filteredPosts = mockPosts.filter(p => 
                 following.includes(p.authorId) || 
-                interests.some(interest => p.subject.toLowerCase().includes(interest.toLowerCase()))
+                (interests && p.subject && interests.some(interest => p.subject.toLowerCase().includes(interest.toLowerCase())))
             );
             break;
         case 'subject':
             if (subject) {
-                 filteredPosts = mockPosts.filter(p => p.subject.toLowerCase() === subject.toLowerCase());
+                 filteredPosts = mockPosts.filter(p => p.subject && p.subject.toLowerCase() === subject.toLowerCase());
             }
             break;
         case 'trending':
         default:
              // Simple "trending" logic: sort by likes + comments
             filteredPosts = [...mockPosts].sort((a, b) => {
-                const scoreA = (Array.isArray(a.likes) ? a.likes.length : (a.likes || 0)) + (a.commentsCount || 0);
-                const scoreB = (Array.isArray(b.likes) ? b.likes.length : (b.likes || 0)) + (b.commentsCount || 0);
+                const scoreA = (Array.isArray(a.likes) ? a.likes.length : 0) + (a.commentsCount || 0);
+                const scoreB = (Array.isArray(b.likes) ? b.likes.length : 0) + (b.commentsCount || 0);
                 return scoreB - scoreA;
             });
             break;
@@ -117,7 +119,7 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
   };
   // In a real app, this would save to Firestore
   mockPosts.unshift(newPost as any);
-  return Promise.resolve(newPost);
+  return Promise.resolve(getFullPostDetails(newPost));
 }
 
 export async function likePost(postId: string, userId: string): Promise<boolean> {
@@ -182,3 +184,5 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
     }
     return false;
 }
+
+    

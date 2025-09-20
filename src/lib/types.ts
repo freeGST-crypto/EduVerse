@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -60,6 +61,7 @@ export type User = {
   location?: string;
   gender?: string;
   age?: number;
+  subjects?: string[];
 };
 
 // ==============================
@@ -92,7 +94,7 @@ export type Post = {
   content: string;
   videoUrl?: string;
   imageUrl?: string;
-  likes: number | string[];
+  likes: string[];
   shares: number;
   commentsCount: number;
   comments?: Comment[];
@@ -447,3 +449,5 @@ export type Chat = {
   };
   messages?: ChatMessage[];
 };
+
+    

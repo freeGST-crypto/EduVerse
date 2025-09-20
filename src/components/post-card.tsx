@@ -18,9 +18,9 @@ import { Skeleton } from './ui/skeleton';
 
 type PostCardProps = {
     post: Post;
-    onLike: (postId: string) => void;
-    onComment: (postId: string, text: string) => void;
-    onReport: (postId: string) => void;
+    onLike?: (postId: string) => void;
+    onComment?: (postId: string, text: string) => void;
+    onReport?: (postId: string) => void;
 }
 
 export function PostCard({ post, onLike, onComment, onReport }: PostCardProps) {
@@ -30,14 +30,14 @@ export function PostCard({ post, onLike, onComment, onReport }: PostCardProps) {
     const [commentText, setCommentText] = useState('');
 
     const [isLiked, setIsLiked] = useState(user && post.likes && Array.isArray(post.likes) ? post.likes.includes(user.id) : false);
-    const [likeCount, setLikeCount] = useState(Array.isArray(post.likes) ? post.likes.length : post.likes || 0);
+    const [likeCount, setLikeCount] = useState(Array.isArray(post.likes) ? post.likes.length : 0);
 
     const handleLike = () => {
         if (!user) {
             toast({ variant: 'destructive', title: 'You must be logged in to like a post.'});
             return;
         };
-        onLike(post.id);
+        if(onLike) onLike(post.id);
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
     };
@@ -48,7 +48,7 @@ export function PostCard({ post, onLike, onComment, onReport }: PostCardProps) {
             toast({ variant: 'destructive', title: 'You must be logged in to comment.'});
             return;
         }
-        if (commentText.trim()) {
+        if (commentText.trim() && onComment) {
             onComment(post.id, commentText);
             setCommentText('');
             if (!showComments) setShowComments(true);
@@ -61,7 +61,7 @@ export function PostCard({ post, onLike, onComment, onReport }: PostCardProps) {
     };
 
     const handleReport = () => {
-        onReport(post.id);
+        if(onReport) onReport(post.id);
         toast({ title: 'Post reported', description: 'Thank you for your feedback. Our team will review this post.' });
     };
     
@@ -199,3 +199,5 @@ PostCard.Skeleton = function PostCardSkeleton() {
         </Card>
     );
 };
+
+    
