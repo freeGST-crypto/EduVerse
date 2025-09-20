@@ -18,18 +18,18 @@ export default function UserSelection({ users }: UserSelectionProps) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       {users.map((user, index) => (
         <motion.div
-          key={user.userId}
+          key={user.id}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: index * 0.05 }}
         >
           <Card
-            onClick={() => login(user.userId)}
+            onClick={() => login(user.id)}
             className="cursor-pointer transition-all bg-secondary/50 hover:shadow-lg hover:ring-2 hover:ring-primary/50"
           >
             <CardContent className="flex flex-col items-center p-6 text-center">
               <Avatar className="mb-4 h-20 w-20 border-2 border-primary/20">
-                <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
+                <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
                 <AvatarFallback>
                   {user.name
                     .split(" ")
@@ -39,15 +39,9 @@ export default function UserSelection({ users }: UserSelectionProps) {
               </Avatar>
               <h3 className="text-lg font-bold">{user.name}</h3>
               <p className="text-sm text-muted-foreground">{user.email}</p>
-              {user.isParent ? (
-                <Badge variant="secondary" className="mt-4 bg-purple-500/20 text-purple-300">
-                  Parent
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="mt-4">
-                  Student
-                </Badge>
-              )}
+              <Badge variant="secondary" className="mt-4 capitalize">
+                  {user.role}
+              </Badge>
             </CardContent>
           </Card>
         </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import DashboardSidebar from "@/components/dashboard-sidebar";
@@ -12,7 +12,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { currentUser, loading } = useCurrentUser();
+  const { user: currentUser, authLoading: loading } = useAuth();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
 

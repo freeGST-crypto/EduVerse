@@ -8,7 +8,7 @@ import { users } from "@/lib/data";
 let localUsers = [...users];
 
 export function awardPoints(userId: string, points: number, source: string): User {
-  const userIndex = localUsers.findIndex(u => u.userId === userId);
+  const userIndex = localUsers.findIndex(u => u.id === userId);
 
   if (userIndex === -1) {
     throw new Error("User not found");
@@ -17,20 +17,17 @@ export function awardPoints(userId: string, points: number, source: string): Use
   const user = localUsers[userIndex];
 
   const newTransaction: Transaction = {
+    id: `tx_${Date.now()}`,
     type: 'earn',
-    source,
-    points,
-    timestamp: new Date().toISOString()
+    description: source,
+    amount: points,
+    date: new Date().toISOString()
   };
 
   const updatedUser: User = {
     ...user,
-    knowledgePoints: user.knowledgePoints + points,
-    wallet: {
-      ...user.wallet,
-      earned: user.wallet.earned + points,
-      transactionHistory: [newTransaction, ...user.wallet.transactionHistory]
-    }
+    coins: user.coins + points,
+    transactions: [newTransaction, ...user.transactions]
   };
 
   localUsers[userIndex] = updatedUser;
@@ -41,5 +38,5 @@ export function awardPoints(userId: string, points: number, source: string): Use
 }
 
 export function getUser(userId: string): User | undefined {
-    return localUsers.find(u => u.userId === userId);
+    return localUsers.find(u => u.id === userId);
 }

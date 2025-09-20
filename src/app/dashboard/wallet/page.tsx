@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import type { User, Transaction } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,28 +19,25 @@ const earningActions = [
 ];
 
 export default function WalletPage() {
-  const { currentUser } = useCurrentUser();
-  const [userState, setUserState] = useState<User | null>(currentUser);
+  const { user } = useAuth();
+  const [userState, setUserState] = useState<User | null>(user);
   const { toast } = useToast();
 
   const handleEarnPoints = (source: string, points: number) => {
     if (!userState) return;
 
     const newTransaction: Transaction = {
+        id: `tx_${Date.now()}`,
         type: 'earn',
-        source,
-        points,
-        timestamp: new Date().toISOString()
+        description: source,
+        amount: points,
+        date: new Date().toISOString()
     };
-
+    
     const updatedUser = {
         ...userState,
-        knowledgePoints: userState.knowledgePoints + points,
-        wallet: {
-            ...userState.wallet,
-            earned: userState.wallet.earned + points,
-            transactionHistory: [newTransaction, ...userState.wallet.transactionHistory]
-        }
+        coins: userState.coins + points,
+        transactions: [newTransaction, ...userState.transactions]
     };
     setUserState(updatedUser);
 
@@ -52,7 +49,10 @@ export default function WalletPage() {
 
   if (!userState) return null;
 
-  const sortedTransactions = [...userState.wallet.transactionHistory].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
+  const earned = userState.transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0);
+  const spent = userState.transactions.filter(t => t.type === 'spend').reduce((acc, t) => acc + t.amount, 0);
+
+  const sortedTransactions = [...userState.transactions].sort((a, b) => parseISO(b.date).getTime() - parseISO(a.date).getTime());
 
   return (
     <div className="space-y-8">
@@ -68,16 +68,16 @@ export default function WalletPage() {
             <CardDescription>All points you've ever earned.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold text-green-500">{userState.wallet.earned.toLocaleString()}</div>
+            <div className="text-4xl font-bold text-green-500">{earned.toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Total Redeemed</CardTitle>
+            <CardTitle>Total Spent</CardTitle>
             <CardDescription>All points you've spent.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold text-red-500">{userState.wallet.redeemed.toLocaleString()}</div>
+            <div className="text-4xl font-bold text-red-500">{spent.toLocaleString()}</div>
           </CardContent>
         </Card>
         <Card className="bg-primary text-primary-foreground">
@@ -86,12 +86,12 @@ export default function WalletPage() {
             <CardDescription className="text-primary-foreground/80">Your available knowledge points.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">{userState.knowledgePoints.toLocaleString()}</div>
+            <div className="text-4xl font-bold">{userState.coins.toLocaleString()}</div>
           </CardContent>
         </Card>
       </div>
 
-      {!userState.isParent && (
+      {userState.role !== 'parent' && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card>
                 <CardHeader>
@@ -140,12 +140,12 @@ export default function WalletPage() {
                           {tx.type}
                         </Badge>
                       </TableCell>
-                      <TableCell className="capitalize">{tx.source.replace('_', ' ')}</TableCell>
+                      <TableCell className="capitalize">{tx.description.replace('_', ' ')}</TableCell>
                       <TableCell className={`font-semibold ${tx.type === "earn" ? "text-green-600" : "text-red-600"}`}>
                         {tx.type === "earn" ? "+" : "-"}
-                        {tx.points.toLocaleString()}
+                        {tx.amount.toLocaleString()}
                       </TableCell>
-                      <TableCell>{format(parseISO(tx.timestamp), "PPp")}</TableCell>
+                      <TableCell>{format(parseISO(tx.date), "PPp")}</TableCell>
                     </TableRow>
                   ))
                 ) : (

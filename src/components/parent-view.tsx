@@ -29,10 +29,10 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
   const handleVerification = (childId: string) => {
     setChildren(
       children.map((child) =>
-        child.userId === childId ? { ...child, isParentalVerified: true } : child
+        child.id === childId ? { ...child, parental_controls: { ...child.parental_controls, history_enabled: true } } : child
       )
     );
-    const child = children.find(c => c.userId === childId);
+    const child = children.find(c => c.id === childId);
     toast({
       title: "Verification Successful",
       description: `${child?.name || 'Child'}'s account has been verified.`,
@@ -55,7 +55,7 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
         <AnimatePresence>
           {children.map((child, index) => (
             <motion.div
-              key={child.userId}
+              key={child.id}
               layout
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -65,14 +65,14 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
               <Card className="flex flex-col h-full">
                 <CardHeader className="flex flex-row items-center gap-4">
                   <Avatar className="h-16 w-16 border">
-                    <AvatarImage src={child.avatarUrl} alt={child.name} data-ai-hint="child portrait" />
+                    <AvatarImage src={child.avatar} alt={child.name} data-ai-hint="child portrait" />
                     <AvatarFallback>{child.name.split(" ").map(n=>n[0]).join('')}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
                     <CardTitle>{child.name}</CardTitle>
-                    <CardDescription>{child.school}, Grade {child.grade}</CardDescription>
+                    <CardDescription>{child.school}, Class {child.class}</CardDescription>
                   </div>
-                  {child.isParentalVerified ? (
+                  {child.parental_controls.history_enabled ? (
                     <Badge variant="default" className="bg-green-500 hover:bg-green-600">
                       <CheckCircle className="mr-2 h-4 w-4" /> Verified
                     </Badge>
@@ -85,7 +85,7 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
                 <CardContent className="flex-grow space-y-4">
                   <div className="flex items-center justify-between rounded-lg border p-3">
                     <span className="font-semibold">Knowledge Points</span>
-                    <span className="font-bold text-primary">{child.knowledgePoints.toLocaleString()}</span>
+                    <span className="font-bold text-primary">{child.coins.toLocaleString()}</span>
                   </div>
                   <div>
                     <h4 className="font-semibold mb-2 text-muted-foreground">Recent Activity</h4>
@@ -98,9 +98,9 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  {!child.isParentalVerified && (
+                  {!child.parental_controls.history_enabled && (
                     <Button
-                      onClick={() => handleVerification(child.userId)}
+                      onClick={() => handleVerification(child.id)}
                       className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
                     >
                       <CheckCircle className="mr-2 h-4 w-4" /> Verify Now

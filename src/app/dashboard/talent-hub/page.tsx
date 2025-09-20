@@ -24,12 +24,12 @@ export default function TalentHubPage() {
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {talents.map((talent) => {
-            const author = users.find(u => u.userId === talent.userId);
+            const author = users.find(u => u.id === talent.userId);
             return (
                 <Card key={talent.entryId}>
                     <CardHeader className="flex flex-row items-center gap-4">
                         <Avatar>
-                            <AvatarImage src={author?.avatarUrl} alt={author?.name} data-ai-hint="person portrait" />
+                            <AvatarImage src={author?.avatar} alt={author?.name} data-ai-hint="person portrait" />
                             <AvatarFallback>{author?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                         </Avatar>
                         <div>

@@ -6,14 +6,14 @@ import { users } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function ChatPage() {
-  const otherUser = users.find(u => u.userId === 'child01');
+  const otherUser = users.find(u => u.id === 'child01');
 
   return (
     <div className="flex h-[calc(100vh-12rem)] flex-col">
       <Card className="flex-grow flex flex-col">
         <CardHeader className="flex flex-row items-center gap-4">
           {otherUser && <Avatar>
-            <AvatarImage src={otherUser.avatarUrl} alt={otherUser.name} data-ai-hint="person portrait" />
+            <AvatarImage src={otherUser.avatar} alt={otherUser.name} data-ai-hint="person portrait" />
             <AvatarFallback>{otherUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
           </Avatar>}
           <div>
@@ -25,7 +25,7 @@ export default function ChatPage() {
           {/* Chat messages will go here */}
           <div className="flex items-end gap-2">
             {otherUser && <Avatar className="h-8 w-8">
-              <AvatarImage src={otherUser.avatarUrl} alt={otherUser.name} data-ai-hint="person portrait" />
+              <AvatarImage src={otherUser.avatar} alt={otherUser.name} data-ai-hint="person portrait" />
               <AvatarFallback>{otherUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
             </Avatar>}
             <div className="rounded-lg bg-muted p-3">

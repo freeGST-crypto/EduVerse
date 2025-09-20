@@ -7,16 +7,14 @@ import { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearch } from '@/hooks/use-search';
 import { Card, CardContent } from '@/components/ui/card';
-import Image from 'next/image';
 import Link from 'next/link';
-import type { Post, User, Tutor } from '@/lib/types';
+import type { Post, Tutor, User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Users as UsersIcon, UserCheck, Bot } from 'lucide-react';
+import { GraduationCap, Users as UsersIcon, UserCheck } from 'lucide-react';
 import { FollowingFeed } from '@/components/following-feed';
 import { useAuth } from '@/hooks/use-auth';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
 import { createPost, getPosts } from '@/lib/services/posts';
@@ -76,7 +74,7 @@ export default function DashboardPage() {
     fetchInitialData();
   }, [authLoading, toast]);
 
-  const handleCreatePost = async (postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
+  const handleCreatePost = async (postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo' | 'postId' | 'authorId'>) => {
     if (!user) return;
     
     try {
@@ -110,6 +108,17 @@ export default function DashboardPage() {
   
   const featuredTutors = tutors.slice(0, 3);
   
+  if (user?.role === 'parent') {
+    // Render parent dashboard
+    router.replace('/dashboard/parent');
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p>Redirecting to parent view...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
       <div className="space-y-6 lg:col-span-3">
@@ -165,7 +174,7 @@ export default function DashboardPage() {
                   <Link href="/dashboard/profile" className='block hover:bg-muted p-2 rounded-lg'>
                       <div className='flex items-center gap-3'>
                           <Avatar className='h-12 w-12'>
-                              <AvatarImage src={(user as User).avatarUrl} />
+                              <AvatarImage src={user.avatar} />
                               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                           <div>

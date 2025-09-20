@@ -1,41 +1,36 @@
 // Placeholder for posts service
 import { posts as mockPosts } from '@/lib/data';
 import type { Post, User } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
 
 export async function getPosts(): Promise<Post[]> {
   // In a real app, this would fetch from Firestore
-  return Promise.resolve(mockPosts.map(p => ({
-    ...p,
-    id: p.postId,
-    authorInfo: {
-        name: 'Author Name',
-        avatar: 'https://picsum.photos/seed/placeholder/200'
-    },
-    subject: 'General Knowledge',
-    shares: 0,
-    commentsCount: 0,
-  })) as unknown as Post[]);
+  return Promise.resolve(mockPosts);
 }
 
-export async function createPost(postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>, user: User): Promise<Post> {
+export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>, user: User): Promise<Post> {
+  const now = new Date();
   const newPost: Post = {
     ...postData,
-    id: `post${Date.now()}`,
-    postId: `post${Date.now()}`,
-    authorId: user.userId,
-    timestamp: new Date().toISOString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    likes: [],
+    id: `post${now.getTime()}`,
+    postId: `post${now.getTime()}`,
+    authorId: user.id,
+    authorInfo: {
+        id: user.id,
+        name: user.name,
+        sudoName: user.sudoName,
+        avatar: user.avatar,
+    },
+    timestamp: now.toISOString(),
+    createdAt: Timestamp.fromDate(now),
+    updatedAt: Timestamp.fromDate(now),
+    likes: 0,
     comments: [],
     shares: 0,
     commentsCount: 0,
-    authorInfo: {
-        name: user.name,
-        avatar: user.avatarUrl,
-    }
   };
   // In a real app, this would save to Firestore
   console.log("New post created (simulation):", newPost);
+  mockPosts.unshift(newPost);
   return Promise.resolve(newPost);
 }

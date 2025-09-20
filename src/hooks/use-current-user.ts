@@ -17,7 +17,7 @@ export function useCurrentUser() {
   const router = useRouter();
 
   const updateUser = (userId: string, updatedUserData: Partial<User>) => {
-    const userIndex = localUsers.findIndex(u => u.userId === userId);
+    const userIndex = localUsers.findIndex(u => u.id === userId);
     if (userIndex > -1) {
         localUsers[userIndex] = { ...localUsers[userIndex], ...updatedUserData };
     }
@@ -28,7 +28,7 @@ export function useCurrentUser() {
     try {
       const storedUserId = localStorage.getItem(USER_STORAGE_KEY);
       if (storedUserId) {
-        const user = localUsers.find((u) => u.userId === storedUserId);
+        const user = localUsers.find((u) => u.id === storedUserId);
         setCurrentUser(user || null);
       }
     } catch (error) {
@@ -40,7 +40,7 @@ export function useCurrentUser() {
 
   const login = useCallback(
     (userId: string) => {
-      const user = localUsers.find((u) => u.userId === userId);
+      const user = localUsers.find((u) => u.id === userId);
       if (user) {
         try {
           localStorage.setItem(USER_STORAGE_KEY, userId);

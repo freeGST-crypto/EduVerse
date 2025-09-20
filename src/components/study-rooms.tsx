@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import { users, studyRooms as initialStudyRooms } from "@/lib/data";
-import type { StudyRoom } from "@/lib/types";
+import type { StudyRoom, User } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,9 +13,11 @@ import { Users, Clock, PlusCircle } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export default function StudyRooms() {
-    const { currentUser, login } = useCurrentUser();
+    const { user: currentUser } = useAuth();
+    const { login } = useCurrentUser();
     const [studyRooms, setStudyRooms] = useState<StudyRoom[]>(initialStudyRooms);
     const { toast } = useToast();
 
@@ -23,17 +25,17 @@ export default function StudyRooms() {
         if (!currentUser) return;
         
         setStudyRooms(prevRooms => prevRooms.map(room => {
-            if (room.roomId === roomId && !room.participants.includes(currentUser.userId)) {
+            if (room.id === roomId && !room.participantIds.includes(currentUser.id)) {
                 
-                const updatedUser = awardPoints(currentUser.userId, 5, 'study_room');
-                login(updatedUser.userId);
+                const updatedUser = awardPoints(currentUser.id, 5, 'study_room');
+                if (login) login(updatedUser.id);
 
                 toast({
                     title: "Joined Study Room!",
                     description: `You've earned 5 points for joining "${room.topic}".`,
                 });
 
-                return { ...room, participants: [...room.participants, currentUser.userId] };
+                return { ...room, participantIds: [...room.participantIds, currentUser.id] };
             }
             return room;
         }));
@@ -43,12 +45,12 @@ export default function StudyRooms() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
              <AnimatePresence>
                 {studyRooms.map((room, index) => {
-                    const host = users.find(u => u.userId === room.hostId);
-                    const isParticipant = currentUser && room.participants.includes(currentUser.userId);
+                    const host = users.find(u => u.id === room.hostId);
+                    const isParticipant = currentUser && room.participantIds.includes(currentUser.id);
 
                     return (
                         <motion.div
-                            key={room.roomId}
+                            key={room.id}
                             layout
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -59,18 +61,18 @@ export default function StudyRooms() {
                                 <CardHeader>
                                     <div className="flex justify-between items-start">
                                         <CardTitle>{room.topic}</CardTitle>
-                                        <Badge variant="secondary">{room.participants.length} / 20</Badge>
+                                        <Badge variant="secondary">{room.participantIds.length} / 20</Badge>
                                     </div>
                                     <CardDescription>{room.description}</CardDescription>
                                 </CardHeader>
                                 <CardContent className="flex-grow space-y-4">
                                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                         <Clock className="h-4 w-4" />
-                                        <span>{format(new Date(room.startTime), "PPp")}</span>
+                                        <span>{format(new Date(room.startTime || ''), "PPp")}</span>
                                     </div>
                                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                         <Avatar className="h-6 w-6">
-                                            <AvatarImage src={host?.avatarUrl} alt={host?.name} data-ai-hint="person portrait" />
+                                            <AvatarImage src={host?.avatar} alt={host?.name} data-ai-hint="person portrait" />
                                             <AvatarFallback>{host?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                                         </Avatar>
                                         <span>Hosted by {host?.name}</span>
@@ -78,10 +80,10 @@ export default function StudyRooms() {
                                     <div>
                                         <h4 className="font-semibold text-xs mb-2">Participants</h4>
                                         <div className="flex flex-wrap gap-1">
-                                            {room.participants.map(pId => {
-                                                const participant = users.find(u => u.userId === pId);
+                                            {room.participantIds.map(pId => {
+                                                const participant = users.find(u => u.id === pId);
                                                 return <Avatar key={pId} className="h-8 w-8 border-2">
-                                                     <AvatarImage src={participant?.avatarUrl} alt={participant?.name} data-ai-hint="person portrait"/>
+                                                     <AvatarImage src={participant?.avatar} alt={participant?.name} data-ai-hint="person portrait"/>
                                                      <AvatarFallback>{participant?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                                                 </Avatar>
                                             })}
@@ -91,8 +93,8 @@ export default function StudyRooms() {
                                 <CardFooter>
                                     <Button 
                                         className="w-full" 
-                                        onClick={() => handleJoinRoom(room.roomId)} 
-                                        disabled={isParticipant || currentUser?.isParent}
+                                        onClick={() => handleJoinRoom(room.id)} 
+                                        disabled={isParticipant || currentUser?.role === 'parent'}
                                     >
                                         <PlusCircle className="mr-2 h-4 w-4" />
                                         {isParticipant ? "Joined" : "Join & Earn 5 Points"}

@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   Menu,
   BookCopy,
-  LayoutDashboard,
   Wallet,
   LogOut,
   Trophy,
@@ -24,7 +23,7 @@ import {
   MessageSquare,
   CircleUser,
 } from "lucide-react";
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 
 const navItems = [
@@ -42,7 +41,7 @@ const navItems = [
 
 export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
-  const { logout } = useCurrentUser();
+  const { logout } = useAuth();
 
   const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
 
@@ -77,7 +76,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             ))}
           </nav>
           <div className="mt-auto border-t p-4">
-            <Button onClick={logout} className="w-full justify-start gap-4" variant="ghost">
+            <Button onClick={() => logout && logout()} className="w-full justify-start gap-4" variant="ghost">
                 <LogOut className="h-5 w-5" />
                 Logout
             </Button>

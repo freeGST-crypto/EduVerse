@@ -29,7 +29,7 @@ export default function LeaderboardPage() {
                 </TableHeader>
                 <TableBody>
                     {leaderboard.map((entry) => {
-                        const user = users.find(u => u.userId === entry.userId);
+                        const user = users.find(u => u.id === entry.userId);
                         if (!user) return null;
 
                         return (
@@ -43,12 +43,12 @@ export default function LeaderboardPage() {
                                 <TableCell>
                                     <div className="flex items-center gap-4">
                                         <Avatar>
-                                            <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
+                                            <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
                                             <AvatarFallback>{user.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                                         </Avatar>
                                         <div>
                                             <p className="font-semibold">{user.name}</p>
-                                            <p className="text-sm text-muted-foreground">{user.location}</p>
+                                            <p className="text-sm text-muted-foreground">{user.area}</p>
                                         </div>
                                     </div>
                                 </TableCell>

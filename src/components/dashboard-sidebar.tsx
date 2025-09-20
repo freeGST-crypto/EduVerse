@@ -12,14 +12,14 @@ import {
   Star,
   Gamepad2,
   Gift,
-  FileCode,
+FileCode,
   Home,
   MessageSquare,
   CircleUser,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 
 const navItems = [
@@ -37,7 +37,7 @@ const navItems = [
 
 export default function DashboardSidebar({ user }: { user: User }) {
   const pathname = usePathname();
-  const { logout } = useCurrentUser();
+  const { logout } = useAuth();
 
   return (
     <aside className="hidden w-64 flex-col border-r bg-background lg:flex">
@@ -67,14 +67,14 @@ export default function DashboardSidebar({ user }: { user: User }) {
         <div className="mt-auto border-t p-4">
             <div className="flex items-center gap-4">
                 <Avatar className="h-10 w-10 border">
-                    <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
+                    <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
                     <AvatarFallback>{user.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 truncate">
                     <p className="font-semibold truncate">{user.name}</p>
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={logout} className="shrink-0">
+                <Button variant="ghost" size="icon" onClick={() => logout && logout()} className="shrink-0">
                     <LogOut className="h-5 w-5 text-muted-foreground hover:text-foreground" />
                     <span className="sr-only">Logout</span>
                 </Button>

@@ -7,11 +7,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Video, BookOpen } from "lucide-react";
 import { CreatePostDialog } from './create-post-dialog';
 import type { Post, User } from '@/lib/types';
-import { Dialog, DialogTrigger } from './ui/dialog';
+import { Dialog } from './ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 
 type CreatePostProps = {
-    onCreatePost: (postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => void;
+    onCreatePost: (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => void;
 }
 
 export function CreatePost({ onCreatePost }: CreatePostProps) {
@@ -26,7 +26,7 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
     setDialogOpen(true);
   };
 
-  const handleCreatePost = (postData: Omit<Post, 'id' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
+  const handleCreatePost = (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
       onCreatePost(postData);
       setDialogOpen(false);
   }
@@ -39,7 +39,7 @@ export function CreatePost({ onCreatePost }: CreatePostProps) {
         <CardContent className="p-4">
           <div className="flex items-center gap-4">
             <Avatar>
-              <AvatarImage src={(user as User).avatarUrl} />
+              <AvatarImage src={user.avatar} />
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div

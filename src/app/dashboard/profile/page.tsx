@@ -1,6 +1,6 @@
 "use client";
 
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAuth } from "@/hooks/use-auth";
 import {
   Card,
   CardContent,
@@ -15,11 +15,16 @@ import { motion } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
 
 export default function ProfilePage() {
-  const { currentUser } = useCurrentUser();
+  const { user: currentUser } = useAuth();
 
   if (!currentUser) return null;
 
   const interests = ["Coding", "Art", "Science", "Music"]; // Mock data
+
+  const totalPoints = currentUser.coins;
+  const earned = currentUser.transactions.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0);
+  const redeemed = earned - totalPoints;
+
 
   return (
     <div className="space-y-8">
@@ -27,7 +32,7 @@ export default function ProfilePage() {
         <Card>
           <CardHeader className="flex flex-col items-center text-center gap-4 p-6 sm:flex-row sm:text-left">
             <Avatar className="h-24 w-24 border-4 border-primary">
-              <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person portrait" />
+              <AvatarImage src={currentUser.avatar} alt={currentUser.name} data-ai-hint="person portrait" />
               <AvatarFallback className="text-3xl">
                 {currentUser.name
                   .split(" ")
@@ -53,16 +58,15 @@ export default function ProfilePage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><strong>School:</strong> {currentUser.school}</div>
-                  <div><strong>Grade:</strong> {currentUser.grade}</div>
-                  <div><strong>Location:</strong> {currentUser.location}</div>
-                  <div><strong>Age:</strong> {currentUser.age}</div>
-                  <div><strong>Gender:</strong> {currentUser.gender}</div>
+                  <div><strong>Class:</strong> {currentUser.class}</div>
+                  <div><strong>Area:</strong> {currentUser.area}</div>
+                  <div><strong>Role:</strong> <span className="capitalize">{currentUser.role}</span></div>
                 </div>
                  <div>
                     <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Parental Control</h4>
-                    {currentUser.isParentalVerified ? (
+                    {currentUser.parental_controls.history_enabled ? (
                         <Badge variant="default" className="bg-green-500 hover:bg-green-600">
-                        <CheckCircle className="mr-2 h-4 w-4" /> Verified by Parent
+                        <CheckCircle className="mr-2 h-4 w-4" /> Verified
                         </Badge>
                     ) : (
                         <Badge variant="destructive">
@@ -73,7 +77,7 @@ export default function ProfilePage() {
                  <div>
                     <h4 className="font-semibold mb-2 text-sm text-muted-foreground">Interests</h4>
                     <div className="flex flex-wrap gap-2">
-                        {interests.map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
+                        {[...currentUser.languages, ...currentUser.sports].map(interest => <Badge key={interest} variant="secondary">{interest}</Badge>)}
                     </div>
                  </div>
               </CardContent>
@@ -88,14 +92,14 @@ export default function ProfilePage() {
                         <Award className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-4xl font-bold text-primary">{currentUser.knowledgePoints.toLocaleString()}</div>
+                        <div className="text-4xl font-bold text-primary">{totalPoints.toLocaleString()}</div>
                         <p className="text-xs text-muted-foreground">Total points available</p>
                         <div className="mt-4">
                             <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                                <span>Earned: {currentUser.wallet.earned.toLocaleString()}</span>
-                                <span>Redeemed: {currentUser.wallet.redeemed.toLocaleString()}</span>
+                                <span>Earned: {earned.toLocaleString()}</span>
+                                <span>Redeemed: {redeemed.toLocaleString()}</span>
                             </div>
-                            <Progress value={(currentUser.knowledgePoints / (currentUser.wallet.earned || 1)) * 100} />
+                            <Progress value={(totalPoints / (earned || 1)) * 100} />
                         </div>
                     </CardContent>
                 </Card>
