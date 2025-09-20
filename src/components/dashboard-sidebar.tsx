@@ -21,6 +21,7 @@ import {
   Clapperboard,
   GraduationCap,
   School,
+  ShoppingCart,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ const navItems = [
   { href: "/dashboard/games", icon: Gamepad2, label: "Brain Games & Quizzes" },
   { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
   { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
+  { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
   { href: "/dashboard/rewards", icon: Gift, label: "Rewards Store" },
   { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
   { href: "/dashboard/rules-generator", icon: FileCode, label: "Rules Generator" },

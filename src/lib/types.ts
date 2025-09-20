@@ -294,6 +294,7 @@ export type SpellBeeWord = {
 // ==============================
 export type TeacherClass = {
   id: string;
+  teacherId: string;
   teacher: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
   className: string;
   subject: string;
@@ -454,5 +455,3 @@ export type Chat = {
   };
   messages?: ChatMessage[];
 };
-
-    

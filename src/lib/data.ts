@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -174,6 +174,41 @@ export let users: User[] = [
     gender: 'Female',
     age: 34,
     subjects: ['Mathematics', 'Science'],
+  },
+    {
+    id: 'teacher02',
+    userId: 'teacher02',
+    name: 'Vikram Singh',
+    sudoName: 'VikramS',
+    email: 'vikram.s@example.com',
+    role: 'teacher',
+    avatar: 'https://picsum.photos/seed/teacher02/200/200',
+    avatarUrl: 'https://picsum.photos/seed/teacher02/200/200',
+    class: 'N/A',
+    school: 'Modern School',
+    syllabus: 'ICSE',
+    area: 'Delhi',
+    state: 'Delhi',
+    languages: ['English', 'Hindi'],
+    sports: [],
+    willing_to_tutor: true,
+    coins: 0,
+    subscription_status: 'free',
+    transactions: [],
+    parental_controls: { max_screen_time: 0, history_enabled: false },
+    achievements: [],
+    following: ['child03'],
+    followers: [],
+    createdAt: Timestamp.fromDate(new Date(now.setDate(now.getDate() - 300))),
+    updatedAt: Timestamp.fromDate(new Date()),
+    isParent: false,
+    parentEmail: null,
+    isParentalVerified: false,
+    grade: 0,
+    location: 'Delhi, India',
+    gender: 'Male',
+    age: 42,
+    subjects: ['History', 'Civics'],
   },
 ];
 
@@ -463,6 +498,7 @@ export const gameScores: GameScore[] = [
 export const teacherClasses: TeacherClass[] = [
     {
         id: 'class01',
+        teacherId: 'teacher01',
         teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
         className: 'Advanced Mathematics (Grade 10)',
         subject: 'Mathematics',
@@ -472,6 +508,7 @@ export const teacherClasses: TeacherClass[] = [
     },
     {
         id: 'class02',
+        teacherId: 'teacher01',
         teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
         className: 'Introduction to Physics',
         subject: 'Physics',
@@ -481,12 +518,67 @@ export const teacherClasses: TeacherClass[] = [
     },
     {
         id: 'class03',
-        teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
+        teacherId: 'teacher02',
+        teacher: { id: 'teacher02', name: 'Vikram Singh', avatar: 'https://picsum.photos/seed/teacher02/200/200', sudoName: 'VikramS' },
         className: 'Chemistry Lab Fundamentals',
         subject: 'Chemistry',
         enrolled: 18,
         status: 'Completed',
         price: 600,
     }
+];
+
+export const products: Product[] = [
+    {
+        id: 'prod-001',
+        name: 'Complete Set of Class 10th Science Notes',
+        category: 'Notes',
+        description: 'Comprehensive, handwritten notes covering all chapters of CBSE Class 10 Science. Includes diagrams and important questions.',
+        price: 250,
+        stock: 10,
+        image_url: 'https://picsum.photos/seed/prod001/400/400',
+        seller: {
+            id: 'child03',
+            name: 'Arjun Verma',
+            sudoName: 'Arjun_Codes',
+            avatar: 'https://picsum.photos/seed/child03/200/200'
+        },
+        created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        updated_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+    },
+    {
+        id: 'prod-002',
+        name: 'Geometry Box with Compass and Protractors',
+        category: 'Stationery',
+        description: 'A complete geometry box set, perfect for mathematics students. Lightly used, in excellent condition.',
+        price: 80,
+        stock: 1,
+        image_url: 'https://picsum.photos/seed/prod002/400/400',
+        seller: {
+            id: 'child01',
+            name: 'Rohan Sharma',
+            sudoName: 'Rohan_Rocks',
+            avatar: 'https://picsum.photos/seed/child01/200/200'
+        },
+        created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        updated_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+    },
+        {
+        id: 'prod-003',
+        name: 'R.D. Sharma - Mathematics for Class 9',
+        category: 'Books',
+        description: 'The definitive guide for Class 9 Mathematics. Used copy, but pages are clean and unmarked.',
+        price: 150,
+        stock: 1,
+        image_url: 'https://picsum.photos/seed/prod003/400/400',
+        seller: {
+            id: 'child03',
+            name: 'Arjun Verma',
+            sudoName: 'Arjun_Codes',
+            avatar: 'https://picsum.photos/seed/child03/200/200'
+        },
+        created_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        updated_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+    },
 ];
     
