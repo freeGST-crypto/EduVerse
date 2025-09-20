@@ -286,60 +286,44 @@ export default function GamePage() {
         if (!game?.logicPuzzle) return;
         const { solution, categories } = game.logicPuzzle;
         let isCorrect = true;
-
-        const allItems = categories.flatMap(c => c.items);
-        const allPairs = new Set<string>();
-
-        // Generate all pairs from the solution
-        Object.entries(solution).forEach(([key, values]) => {
-            const items = Array.isArray(values) ? values : [values];
-            items.forEach(value => {
-                const sortedPair = [key, value].sort();
-                allPairs.add(`${sortedPair[0]}-${sortedPair[1]}`);
-            });
-        });
-
-        // Check the grid against the generated pairs
-        for (let i = 0; i < allItems.length; i++) {
-            for (let j = i + 1; j < allItems.length; j++) {
-                const item1 = allItems[i];
-                const item2 = allItems[j];
-                const sortedPair = [item1, item2].sort();
-                const pairKey = `${sortedPair[0]}-${sortedPair[1]}`;
-                const isPairInSolution = allPairs.has(pairKey);
-                
-                // Find which category each item belongs to
-                const cat1 = categories.find(c => c.items.includes(item1))!;
-                const cat2 = categories.find(c => c.items.includes(item2))!;
-                
-                // Only check grid if items are in different categories and neither are from the main category (row headers)
-                if (cat1.title !== cat2.title) {
-                    const mainCategoryItems = categories[0].items;
-                    const isItem1Main = mainCategoryItems.includes(item1);
-                    const isItem2Main = mainCategoryItems.includes(item2);
-
-                    // We only check pairs where one is from the main category and one is not.
-                    if (isItem1Main !== isItem2Main) {
-                        const mainItem = isItem1Main ? item1 : item2;
-                        const otherItem = isItem1Main ? item2 : item1;
-                        const gridKey = `${mainItem}-${otherItem}`;
-
-                        const gridValue = gameState.grid[gridKey];
-                        
-                        if (isPairInSolution && gridValue !== 'yes') {
-                            isCorrect = false;
-                            break;
-                        }
-                        if (!isPairInSolution && gridValue === 'yes') {
-                            isCorrect = false;
-                            break;
-                        }
+    
+        const mainItems = categories[0].items;
+        const otherItems = categories.slice(1).flatMap(cat => cat.items);
+    
+        // Check all pairs
+        for (const mainItem of mainItems) {
+            for (const otherItem of otherItems) {
+                // Determine if this pair should be a 'yes' according to the solution
+                let isSolutionPair = false;
+                for (const solutionKey in solution) {
+                    const solutionValues = Array.isArray(solution[solutionKey]) ? solution[solutionKey] : [solution[solutionKey]];
+                    if (
+                        (solutionKey === mainItem && solutionValues.includes(otherItem)) ||
+                        (solutionKey === otherItem && solutionValues.includes(mainItem)) ||
+                        (solutionValues.includes(mainItem) && solutionKey === otherItem)
+                    ) {
+                        isSolutionPair = true;
+                        break;
                     }
+                }
+    
+                const gridValue = gameState.grid[`${mainItem}-${otherItem}`];
+                
+                // If solution says it's a pair, grid must say 'yes'
+                if (isSolutionPair && gridValue !== 'yes') {
+                    isCorrect = false;
+                    break;
+                }
+    
+                // If solution says it's NOT a pair, grid must NOT say 'yes' (it can be 'no' or 'unset')
+                if (!isSolutionPair && gridValue === 'yes') {
+                    isCorrect = false;
+                    break;
                 }
             }
             if (!isCorrect) break;
         }
-
+    
         if (isCorrect) {
             toast({ title: 'Congratulations!', description: 'You solved the puzzle correctly!', className: 'bg-green-100 dark:bg-green-900' });
             handleSubmit(100, "solving the logic puzzle");
@@ -670,8 +654,8 @@ export default function GamePage() {
                                                     <div className="w-8 h-8 flex items-center justify-center cursor-pointer hover:bg-muted" 
                                                          onClick={() => handleGridClick(rowItem, colItem, 'yes')}
                                                          onContextMenu={(e) => { e.preventDefault(); handleGridClick(rowItem, colItem, 'no')}}>
-                                                        {gameState.grid[`${mainItem}-${otherItem}`] === 'yes' && <Check className="text-green-500"/>}
-                                                        {gameState.grid[`${mainItem}-${otherItem}`] === 'no' && <X className="text-red-500"/>}
+                                                        {gameState.grid[`${rowItem}-${colItem}`] === 'yes' && <Check className="text-green-500"/>}
+                                                        {gameState.grid[`${rowItem}-${colItem}`] === 'no' && <X className="text-red-500"/>}
                                                     </div>
                                                 </td>
                                             ))}
@@ -831,4 +815,3 @@ export default function GamePage() {
     
 
     
-
