@@ -14,6 +14,7 @@ import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import Link from "next/link";
 
 export default function StudyRooms() {
     const { user: currentUser } = useAuth();
@@ -80,24 +81,27 @@ export default function StudyRooms() {
                                     <div>
                                         <h4 className="font-semibold text-xs mb-2">Participants</h4>
                                         <div className="flex flex-wrap gap-1">
-                                            {room.participantIds.map(pId => {
+                                            {room.participantIds.slice(0, 5).map(pId => {
                                                 const participant = users.find(u => u.id === pId);
-                                                return <Avatar key={pId} className="h-8 w-8 border-2">
+                                                return participant ? <Avatar key={pId} className="h-8 w-8 border-2">
                                                      <AvatarImage src={participant?.avatar} alt={participant?.name} data-ai-hint="person portrait"/>
                                                      <AvatarFallback>{participant?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
-                                                </Avatar>
+                                                </Avatar> : null
                                             })}
+                                            {room.participantIds.length > 5 && (
+                                                <Avatar className="h-8 w-8 border-2 bg-muted">
+                                                    <AvatarFallback>+{room.participantIds.length - 5}</AvatarFallback>
+                                                </Avatar>
+                                            )}
                                         </div>
                                     </div>
                                 </CardContent>
                                 <CardFooter>
-                                    <Button 
-                                        className="w-full" 
-                                        onClick={() => handleJoinRoom(room.id)} 
-                                        disabled={isParticipant || currentUser?.role === 'parent'}
-                                    >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        {isParticipant ? "Joined" : "Join & Earn 5 Points"}
+                                    <Button asChild className="w-full">
+                                        <Link href={`/dashboard/study-rooms/${room.id}`}>
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            {isParticipant ? "Enter Room" : "Join & Earn 5 Points"}
+                                        </Link>
                                     </Button>
                                 </CardFooter>
                             </Card>

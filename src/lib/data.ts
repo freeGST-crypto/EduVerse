@@ -3,7 +3,7 @@ import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
 
-export const users: User[] = [
+export let users: User[] = [
   {
     id: 'parent01',
     userId: 'parent01',
@@ -141,7 +141,7 @@ export const users: User[] = [
   },
 ];
 
-export const posts: Post[] = [
+export let posts: Post[] = [
     {
         id: 'post001',
         postId: 'post001',
@@ -175,6 +175,10 @@ export const posts: Post[] = [
         updatedAt: Timestamp.fromDate(new Date(Date.now() - 5 * 60 * 60 * 1000)),
     }
 ];
+
+export function addPost(post: Post) {
+    posts.unshift(post);
+}
 
 export const comments: Comment[] = [
     {
