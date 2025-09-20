@@ -1,4 +1,5 @@
 
+
 import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel } from './types';
 import { Timestamp } from 'firebase/firestore';
 
@@ -543,7 +544,7 @@ export let games: Game[] = [
         id: 'game10',
         gameId: 'game10',
         title: 'Code the Bot',
-        type: 'logic-puzzle',
+        type: 'puzzle',
         difficulty: 'hard',
         slug: 'code-the-bot',
         description: 'Guide a robot through a maze using logic blocks.',
@@ -588,6 +589,18 @@ export let games: Game[] = [
         endTime: new Date(Date.now() + 60 * 60 * 1000),
         creator: {id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200'},
         sequenceLevels: sequenceLevels
+    },
+    {
+        id: 'game14',
+        gameId: 'game14',
+        title: 'Word Master Ninja',
+        type: 'puzzle',
+        difficulty: 'medium',
+        slug: 'word-master-ninja',
+        description: 'A fast-paced word game where students slice falling letters to form words.',
+        startTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+        creator: {id: 'child01', name: 'Rohan Sharma', sudoName: 'Rohan_Rocks', avatar: 'https://picsum.photos/seed/child01/200/200'},
     }
 ];
 
@@ -815,5 +828,6 @@ export const stories: Story[] = [
     
 
     
+
 
 

@@ -33,6 +33,7 @@ import {
   Bot,
   Shapes,
   Calculator,
+  Swords,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -184,6 +185,10 @@ function getGameIcon(type: Game['type']): LucideIcon {
         return Bot;
     case 'shape-puzzle':
         return Shapes;
+    case 'sequence':
+        return Forward;
+    case 'word-ninja':
+        return Swords;
     default:
       return Brain;
   }
