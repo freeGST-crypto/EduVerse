@@ -408,15 +408,15 @@ export let games: Game[] = [
     { 
         id: 'game03',
         gameId: 'game03', 
-        title: 'Card Flip Memory', 
+        title: 'Memory Match Adventure', 
         type: 'memory', 
         difficulty: 'hard', 
-        slug: 'card-flip-memory', 
+        slug: 'memory-match-adventure', 
         description: 'Match pairs of scientific symbols.',
         startTime: new Date(Date.now() - 30 * 60 * 1000),
         endTime: new Date(Date.now() + 60 * 60 * 1000),
         creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
-        memoryMatch: ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O'] // Pairs are duplicated in the component
+        memoryMatch: ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O']
     },
     { 
         id: 'game04',
@@ -497,6 +497,47 @@ export let games: Game[] = [
             { question: 'Which is the longest river in the world?', options: ['Amazon', 'Nile', 'Yangtze', 'Mississippi'], correctAnswer: 'Nile' },
         ]
     },
+    {
+        id: 'game09',
+        gameId: 'game09',
+        title: 'Math Sprint Challenge',
+        type: 'math-quiz',
+        difficulty: 'medium',
+        slug: 'math-sprint-challenge',
+        description: 'Answer rapid-fire arithmetic questions under a countdown timer.',
+        startTime: new Date(Date.now() - 5 * 60 * 1000),
+        endTime: new Date(Date.now() + 10 * 60 * 1000),
+        creator: {id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200'},
+        questions: [
+            { question: '12 * 11 = ?', options: ['121', '132', '144', '112'], correctAnswer: '132' },
+            { question: 'sqrt(169) = ?', options: ['12', '13', '14', '15'], correctAnswer: '13' },
+            { question: '5 + 7 * 2 = ?', options: ['24', '19', '28', '17'], correctAnswer: '19' },
+        ]
+    },
+    {
+        id: 'game10',
+        gameId: 'game10',
+        title: 'Code the Bot',
+        type: 'logic-puzzle',
+        difficulty: 'hard',
+        slug: 'code-the-bot',
+        description: 'Guide a robot through a maze using logic blocks.',
+        startTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+    },
+    {
+        id: 'game11',
+        gameId: 'game11',
+        title: 'Shape Shifter',
+        type: 'puzzle',
+        difficulty: 'medium',
+        slug: 'shape-shifter',
+        description: 'Rotate and drag geometric shapes to fit into a silhouette.',
+        startTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+        endTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        creator: {id: 'teacher02', name: 'Vikram Singh', sudoName: 'VikramS', avatar: 'https://picsum.photos/seed/teacher02/200/200'},
+    }
 ];
 
 export const rewards: Reward[] = [

@@ -90,6 +90,7 @@ export default function GamePage() {
              setLastSpellingResult(null);
             break;
         case 'quiz':
+        case 'math-quiz':
             setCurrentQuestionIndex(0);
             setSelectedAnswer(null);
             setIsAnswerCorrect(null);
@@ -443,6 +444,7 @@ export default function GamePage() {
         )
 
       case 'quiz':
+      case 'math-quiz':
         const question = game.questions?.[currentQuestionIndex];
         const progress = ((currentQuestionIndex) / (game.questions?.length || 1)) * 100;
         if (!question) return <p>Quiz question not found.</p>;

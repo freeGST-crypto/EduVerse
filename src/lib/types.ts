@@ -286,7 +286,7 @@ export type Game = {
   endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };

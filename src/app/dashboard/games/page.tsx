@@ -30,6 +30,9 @@ import {
   Clapperboard,
   Mic,
   FlaskConical,
+  Bot,
+  Shapes,
+  Calculator,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -145,12 +148,14 @@ function GameCardSkeleton() {
   );
 }
 
-function getGameIcon(type: string): LucideIcon {
+function getGameIcon(type: Game['type']): LucideIcon {
   switch (type) {
     case 'puzzle':
       return Puzzle;
     case 'quiz':
       return HelpCircle;
+    case 'math-quiz':
+        return Calculator;
     case 'brain':
       return Brain;
     case 'spelling':
@@ -175,6 +180,10 @@ function getGameIcon(type: string): LucideIcon {
         return Brain;
     case 'riddle':
         return HelpCircle;
+    case 'logic-puzzle':
+        return Bot;
+    case 'shape-puzzle':
+        return Shapes;
     default:
       return Brain;
   }
