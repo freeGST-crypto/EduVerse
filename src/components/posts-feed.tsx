@@ -17,6 +17,7 @@ import { awardPoints } from "@/lib/points";
 const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments: CommentType[], onLike: (postId: string) => void, onComment: (postId: string, text: string) => void }) => {
     const { currentUser } = useCurrentUser();
     const [commentText, setCommentText] = useState('');
+    const [showComments, setShowComments] = useState(false);
     const author = users.find(u => u.userId === post.authorId);
     const hasLiked = currentUser && post.likes.includes(currentUser.userId);
 
@@ -24,6 +25,7 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
         if (commentText.trim()) {
             onComment(post.postId, commentText);
             setCommentText('');
+            setShowComments(true);
         }
     };
 
@@ -45,19 +47,19 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                 <p className="whitespace-pre-wrap">{post.content}</p>
             </CardContent>
             <CardFooter className="flex flex-col items-start gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 w-full">
                     <Button variant="ghost" size="sm" onClick={() => onLike(post.postId)}>
                         <Heart className={`mr-2 h-4 w-4 ${hasLiked ? "fill-red-500 text-red-500" : ""}`} />
-                        {post.likes.length} Likes
+                        {post.likes.length}
                     </Button>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <MessageCircle className="h-4 w-4" />
-                        {comments.length} Comments
-                    </div>
+                     <Button variant="ghost" size="sm" onClick={() => setShowComments(!showComments)}>
+                        <MessageCircle className="mr-2 h-4 w-4" />
+                        {comments.length}
+                    </Button>
                 </div>
                 <AnimatePresence>
-                {comments.length > 0 && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="w-full space-y-2">
+                {showComments && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="w-full space-y-2 pt-4 border-t">
                         {comments.map(comment => {
                              const commentAuthor = users.find(u => u.userId === comment.authorId);
                              return (
@@ -66,9 +68,9 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                                         <AvatarImage src={commentAuthor?.avatarUrl} alt={commentAuthor?.name} data-ai-hint="person portrait" />
                                         <AvatarFallback>{commentAuthor?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
                                     </Avatar>
-                                    <div>
-                                        <span className="font-semibold">{commentAuthor?.name}</span>
-                                        <p className="text-muted-foreground">{comment.text}</p>
+                                    <div className="bg-muted px-3 py-2 rounded-lg">
+                                        <span className="font-semibold text-xs">{commentAuthor?.name}</span>
+                                        <p className="text-sm">{comment.text}</p>
                                     </div>
                                 </div>
                              )
@@ -77,7 +79,7 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                 )}
                 </AnimatePresence>
                 {currentUser && (
-                     <div className="w-full flex items-center gap-2">
+                     <div className="w-full flex items-center gap-2 pt-4 border-t">
                         <Avatar className="h-8 w-8">
                             <AvatarImage src={currentUser.avatarUrl} />
                             <AvatarFallback>{currentUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
@@ -87,7 +89,7 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             rows={1}
-                            className="min-h-0 bg-background/50"
+                            className="min-h-0 bg-background/50 flex-1"
                         />
                         <Button onClick={handleCommentSubmit} disabled={!commentText.trim()}>Post</Button>
                     </div>
@@ -139,9 +141,9 @@ export default function PostsFeed() {
                     // Like
                     const postAuthor = users.find(u => u.userId === post.authorId);
                     if (postAuthor && postAuthor.userId !== currentUser.userId) {
-                       const updatedAuthor = awardPoints(postAuthor.userId, 1, 'like');
+                       awardPoints(postAuthor.userId, 1, 'like');
                        // In a real app, this state would update automatically via subscription.
-                       // Here, we don't update the author's state in the UI to avoid complexity.
+                       // For this simulation we don't update the UI for other users.
                     }
                     return { ...post, likes: [...post.likes, currentUser.userId] };
                 }
@@ -160,6 +162,11 @@ export default function PostsFeed() {
             timestamp: new Date().toISOString(),
         }
         setComments([newComment, ...comments]);
+
+        const postAuthor = posts.find(p => p.postId === postId)?.authorId;
+        if (postAuthor && postAuthor !== currentUser.userId) {
+            awardPoints(postAuthor, 2, 'comment'); // Award 2 points for receiving a comment
+        }
     }
 
     const sortedPosts = [...posts].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
@@ -169,10 +176,7 @@ export default function PostsFeed() {
             {currentUser && !currentUser.isParent && (
                 <Card className="bg-secondary/50 border-border">
                     <CardHeader>
-                        <h2 className="text-lg font-semibold">Create a new post</h2>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-center gap-4">
                              <Avatar>
                                 <AvatarImage src={currentUser.avatarUrl} />
                                 <AvatarFallback>{currentUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
@@ -181,10 +185,10 @@ export default function PostsFeed() {
                                 placeholder={`What's on your mind, ${currentUser.name.split(' ')[0]}?`}
                                 value={newPostContent}
                                 onChange={(e) => setNewPostContent(e.target.value)}
-                                className="bg-background/50"
+                                className="bg-background/50 flex-1"
                             />
                         </div>
-                    </CardContent>
+                    </CardHeader>
                     <CardFooter>
                         <Button onClick={handleCreatePost} disabled={!newPostContent.trim()} className="ml-auto">
                             Post & Earn 10 Points
