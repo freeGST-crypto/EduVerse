@@ -10,7 +10,7 @@ export default function PostsPage() {
           Connect with others, share your thoughts, and earn points!
         </p>
       </div>
-      <div className="max-w-2xl mx-auto">
+      <div>
         <PostsFeed feedType="trending" />
       </div>
     </div>
