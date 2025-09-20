@@ -26,6 +26,7 @@ import {
   Book,
   Clapperboard,
   GraduationCap,
+  School,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
@@ -47,11 +48,16 @@ const navItems = [
     { href: "/dashboard/rules-generator", icon: FileCode, label: "Rules Generator" },
 ];
 
+const teacherNavItems = [
+    { href: "/dashboard/my-classes", icon: School, label: "My Classes" },
+]
+
 export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
 
-  const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
+  const allNavItems = user.role === 'teacher' ? [...navItems, ...teacherNavItems] : navItems;
+  const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || { label: "Home" };
 
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -70,7 +76,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             </Link>
           </div>
           <nav className="grid gap-2 p-4 text-lg font-medium">
-            {navItems.map((item) => (
+            {allNavItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}

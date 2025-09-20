@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -138,6 +138,42 @@ export let users: User[] = [
     location: 'Delhi, India',
     gender: 'Male',
     age: 16,
+    subjects: ['Computer Science', 'Physics'],
+  },
+  {
+    id: 'teacher01',
+    userId: 'teacher01',
+    name: 'Meera Kapoor',
+    sudoName: 'MeeraK',
+    email: 'meera.k@example.com',
+    role: 'teacher',
+    avatar: 'https://picsum.photos/seed/teacher01/200/200',
+    avatarUrl: 'https://picsum.photos/seed/teacher01/200/200',
+    class: 'N/A',
+    school: 'Kendriya Vidyalaya',
+    syllabus: 'CBSE',
+    area: 'Bangalore',
+    state: 'Karnataka',
+    languages: ['English', 'Hindi', 'Kannada'],
+    sports: [],
+    willing_to_tutor: true,
+    coins: 10000,
+    subscription_status: 'premium',
+    transactions: [],
+    parental_controls: { max_screen_time: 0, history_enabled: false },
+    achievements: [],
+    following: [],
+    followers: ['child01', 'child03'],
+    createdAt: Timestamp.fromDate(new Date(now.setDate(now.getDate() - 200))),
+    updatedAt: Timestamp.fromDate(new Date()),
+    isParent: false,
+    parentEmail: null,
+    isParentalVerified: false,
+    grade: 0,
+    location: 'Bangalore, India',
+    gender: 'Female',
+    age: 34,
+    subjects: ['Mathematics', 'Science'],
   },
 ];
 
@@ -224,12 +260,12 @@ export const studyRooms: StudyRoom[] = [
         roomId: 'room003',
         name: 'Math - Trigonometry Workshop',
         topic: 'Mathematics',
-        hostId: 'child03',
-        hostInfo: { id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200', role: 'student'},
+        hostId: 'teacher01',
+        hostInfo: { id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200', role: 'teacher'},
         startTime: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // Starts in 2 hours
         description: 'A deep dive into trigonometric identities and problem-solving.',
-        participants: ['child03'],
-        participantIds: ['child03'],
+        participants: ['teacher01'],
+        participantIds: ['teacher01'],
         createdAt: new Date(),
     },
 ];
@@ -424,4 +460,33 @@ export const gameScores: GameScore[] = [
     },
 ];
 
+export const teacherClasses: TeacherClass[] = [
+    {
+        id: 'class01',
+        teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
+        className: 'Advanced Mathematics (Grade 10)',
+        subject: 'Mathematics',
+        enrolled: 15,
+        status: 'Ongoing',
+        price: 500,
+    },
+    {
+        id: 'class02',
+        teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
+        className: 'Introduction to Physics',
+        subject: 'Physics',
+        enrolled: 25,
+        status: 'Upcoming',
+        price: 400,
+    },
+    {
+        id: 'class03',
+        teacher: { id: 'teacher01', name: 'Meera Kapoor', avatar: 'https://picsum.photos/seed/teacher01/200/200', sudoName: 'MeeraK' },
+        className: 'Chemistry Lab Fundamentals',
+        subject: 'Chemistry',
+        enrolled: 18,
+        status: 'Completed',
+        price: 600,
+    }
+];
     
