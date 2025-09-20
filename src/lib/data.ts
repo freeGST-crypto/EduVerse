@@ -34,7 +34,7 @@ export let users: User[] = [
     updatedAt: Timestamp.fromDate(new Date()),
     isParent: true,
     parentEmail: null,
-    isParentalVerified: false,
+    isParentalVerified: true,
     bio: 'Parent of Rohan and Priya, focused on providing them a safe and enriching digital learning environment.',
     subjects: [],
   },
@@ -97,7 +97,7 @@ export let users: User[] = [
     coins: 340,
     subscription_status: 'free',
     transactions: [],
-    parental_controls: { max_screen_time: 60, history_enabled: false },
+    parental_controls: { max_screen_time: 60, history_enabled: true },
     achievements: [],
     following: ['child01'],
     followers: [],
@@ -133,7 +133,7 @@ export let users: User[] = [
     coins: 5000,
     subscription_status: 'premium',
     transactions: [],
-    parental_controls: { max_screen_time: 150, history_enabled: false },
+    parental_controls: { max_screen_time: 150, history_enabled: true },
     achievements: ['gold_coding_champ', 'silver_problem_solver'],
     following: ['child01', 'child02'],
     followers: ['child01'],
@@ -169,7 +169,7 @@ export let users: User[] = [
     coins: 10000,
     subscription_status: 'premium',
     transactions: [],
-    parental_controls: { max_screen_time: 0, history_enabled: false },
+    parental_controls: { max_screen_time: 0, history_enabled: true },
     achievements: [],
     following: [],
     followers: ['child01', 'child03'],
@@ -205,7 +205,7 @@ export let users: User[] = [
     coins: 0,
     subscription_status: 'free',
     transactions: [],
-    parental_controls: { max_screen_time: 0, history_enabled: false },
+    parental_controls: { max_screen_time: 0, history_enabled: true },
     achievements: [],
     following: ['child03'],
     followers: [],
@@ -241,7 +241,7 @@ export let users: User[] = [
     coins: 0,
     subscription_status: 'premium',
     transactions: [],
-    parental_controls: { max_screen_time: 0, history_enabled: false },
+    parental_controls: { max_screen_time: 0, history_enabled: true },
     achievements: [],
     following: [],
     followers: [],
@@ -772,7 +772,7 @@ export const partners: Partner[] = [
   {
     name: 'Khan Academy',
     slug: 'khan-academy',
-    logo: '/logos/khan-academy.png',
+    logo: 'https://placehold.co/120x60/000000/FFFFFF/png?text=Khan+Academy',
     description: 'A non-profit educational organization created in 2008 by Sal Khan, with the goal of creating a set of online tools that help educate students.',
     coursesOffered: 1000,
     studentsEnrolled: 100000,
@@ -784,7 +784,7 @@ export const partners: Partner[] = [
   {
     name: 'Coursera',
     slug: 'coursera',
-    logo: '/logos/coursera.png',
+    logo: 'https://placehold.co/120x60/2A73CC/FFFFFF/png?text=Coursera',
     description: 'A world-wide online learning platform founded in 2012 that offers massive open online courses (MOOCs), specializations, and degrees.',
     coursesOffered: 5000,
     studentsEnrolled: 500000,
@@ -861,6 +861,7 @@ export const stories: Story[] = [
     
 
     
+
 
 
 
