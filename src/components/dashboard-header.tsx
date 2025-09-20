@@ -44,7 +44,7 @@ export default function DashboardHeader({ user }: { user: User }) {
   const currentPage = navItems.find(item => pathname.startsWith(item.href)) || { label: "Dashboard" };
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-card/50 px-4 md:px-6">
+    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="outline" size="icon" className="shrink-0 lg:hidden">
@@ -52,7 +52,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             <span className="sr-only">Toggle navigation menu</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="flex flex-col p-0">
+        <SheetContent side="left" className="flex flex-col p-0 bg-background">
           <div className="flex h-16 items-center border-b px-6">
             <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary">
               <BookCopy className="h-6 w-6" />

@@ -28,7 +28,7 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
     };
 
     return (
-        <Card>
+        <Card className="bg-secondary/50 border-border">
             <CardHeader className="flex flex-row items-center gap-4">
                 <Avatar>
                     <AvatarImage src={author?.avatarUrl} alt={author?.name} data-ai-hint="person portrait" />
@@ -61,7 +61,7 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                         {comments.map(comment => {
                              const commentAuthor = users.find(u => u.userId === comment.authorId);
                              return (
-                                <div key={comment.commentId} className="flex items-start gap-2 text-sm rounded-lg bg-secondary p-2">
+                                <div key={comment.commentId} className="flex items-start gap-2 text-sm rounded-lg bg-background/50 p-2">
                                      <Avatar className="h-6 w-6">
                                         <AvatarImage src={commentAuthor?.avatarUrl} alt={commentAuthor?.name} data-ai-hint="person portrait" />
                                         <AvatarFallback>{commentAuthor?.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
@@ -78,12 +78,16 @@ const PostCard = ({ post, comments, onLike, onComment }: { post: Post, comments:
                 </AnimatePresence>
                 {currentUser && (
                      <div className="w-full flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={currentUser.avatarUrl} />
+                            <AvatarFallback>{currentUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
+                        </Avatar>
                         <Textarea 
                             placeholder="Write a comment..." 
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             rows={1}
-                            className="min-h-0"
+                            className="min-h-0 bg-background/50"
                         />
                         <Button onClick={handleCommentSubmit} disabled={!commentText.trim()}>Post</Button>
                     </div>
@@ -163,19 +167,26 @@ export default function PostsFeed() {
     return (
         <div className="max-w-2xl mx-auto space-y-6">
             {currentUser && !currentUser.isParent && (
-                <Card>
+                <Card className="bg-secondary/50 border-border">
                     <CardHeader>
                         <h2 className="text-lg font-semibold">Create a new post</h2>
                     </CardHeader>
                     <CardContent>
-                        <Textarea
-                            placeholder="What's on your mind?"
-                            value={newPostContent}
-                            onChange={(e) => setNewPostContent(e.target.value)}
-                        />
+                        <div className="flex items-start gap-4">
+                             <Avatar>
+                                <AvatarImage src={currentUser.avatarUrl} />
+                                <AvatarFallback>{currentUser.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
+                            </Avatar>
+                            <Textarea
+                                placeholder={`What's on your mind, ${currentUser.name.split(' ')[0]}?`}
+                                value={newPostContent}
+                                onChange={(e) => setNewPostContent(e.target.value)}
+                                className="bg-background/50"
+                            />
+                        </div>
                     </CardContent>
                     <CardFooter>
-                        <Button onClick={handleCreatePost} disabled={!newPostContent.trim()}>
+                        <Button onClick={handleCreatePost} disabled={!newPostContent.trim()} className="ml-auto">
                             Post & Earn 10 Points
                         </Button>
                     </CardFooter>

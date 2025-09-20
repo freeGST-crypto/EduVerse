@@ -25,7 +25,7 @@ export default function UserSelection({ users }: UserSelectionProps) {
         >
           <Card
             onClick={() => login(user.userId)}
-            className="cursor-pointer transition-all hover:shadow-lg hover:ring-2 hover:ring-primary/50"
+            className="cursor-pointer transition-all bg-secondary/50 hover:shadow-lg hover:ring-2 hover:ring-primary/50"
           >
             <CardContent className="flex flex-col items-center p-6 text-center">
               <Avatar className="mb-4 h-20 w-20 border-2 border-primary/20">
@@ -40,7 +40,7 @@ export default function UserSelection({ users }: UserSelectionProps) {
               <h3 className="text-lg font-bold">{user.name}</h3>
               <p className="text-sm text-muted-foreground">{user.email}</p>
               {user.isParent ? (
-                <Badge variant="secondary" className="mt-4 bg-accent/20 text-accent-foreground">
+                <Badge variant="secondary" className="mt-4 bg-purple-500/20 text-purple-300">
                   Parent
                 </Badge>
               ) : (

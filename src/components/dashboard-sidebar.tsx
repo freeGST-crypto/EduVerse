@@ -37,7 +37,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
   const { logout } = useCurrentUser();
 
   return (
-    <aside className="hidden w-64 flex-col border-r bg-card/50 lg:flex">
+    <aside className="hidden w-64 flex-col border-r bg-background lg:flex">
       <div className="flex h-16 items-center border-b px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary">
           <BookCopy className="h-6 w-6" />
@@ -50,7 +50,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
             <Link
               key={item.label}
               href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent/50 hover:text-foreground ${
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
                 pathname.startsWith(item.href) && item.href !== "/dashboard" || pathname === item.href
                   ? "bg-primary/10 font-bold text-primary"
                   : ""
