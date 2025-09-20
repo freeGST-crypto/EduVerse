@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Video, BookOpen } from "lucide-react";
 import { CreatePostDialog } from './create-post-dialog';
-import type { Post, User } from '@/lib/types';
+import type { Post } from '@/lib/types';
 import { Dialog } from './ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 
