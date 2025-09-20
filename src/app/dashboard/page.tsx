@@ -117,7 +117,12 @@ export default function DashboardPage() {
     }));
   };
   
-  const trendingPosts = [...posts].sort((a, b) => ((b.likes as string[]).length + b.shares) - ((a.likes as string[]).length + a.shares));
+  const getTrendingScore = (post: Post) => {
+    const likeCount = Array.isArray(post.likes) ? post.likes.length : (post.likes || 0);
+    return likeCount + post.shares + (post.commentsCount || 0);
+  };
+
+  const trendingPosts = [...posts].sort((a, b) => getTrendingScore(b) - getTrendingScore(a));
 
   const filterPosts = (postsToFilter: typeof posts) => {
     return postsToFilter.filter(post => {
@@ -182,7 +187,7 @@ export default function DashboardPage() {
               )}
             </TabsContent>
           <TabsContent value="following" className="mt-4">
-             <FollowingFeed posts={posts} />
+             <FollowingFeed />
           </TabsContent>
         </Tabs>
       </div>
@@ -249,5 +254,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
