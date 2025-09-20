@@ -282,6 +282,7 @@ export type Game = {
   riddles?: Riddle[];
   memoryMatch?: string[];
   spellBee?: SpellBeeWord[];
+  logicPuzzle?: LogicPuzzle;
   startTime: Date;
   endTime: Date;
   entryFee?: number;
@@ -312,6 +313,12 @@ export type Riddle = {
 export type SpellBeeWord = {
   audio: string;
   word: string;
+};
+
+export type LogicPuzzle = {
+    categories: { title: string; items: string[] }[];
+    clues: string[];
+    solution: Record<string, string>;
 };
 
 // ==============================

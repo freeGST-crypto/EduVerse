@@ -1,5 +1,5 @@
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -372,6 +372,24 @@ export const talents: TalentEntry[] = [
     },
 ];
 
+const logicPuzzleData: LogicPuzzle = {
+    categories: [
+        { title: 'Students', items: ['Rohan', 'Priya', 'Arjun'] },
+        { title: 'Favorite Subjects', items: ['History', 'Art', 'Physics'] },
+        { title: 'Pets', items: ['Dog', 'Cat', 'Fish'] }
+    ],
+    clues: [
+        'Rohan does not like History.',
+        'The student who likes Physics owns a Dog.',
+        'Priya owns a Cat.',
+        'Arjun does not own a Fish.'
+    ],
+    solution: {
+        'Rohan': 'Art', 'Priya': 'History', 'Arjun': 'Physics',
+        'Art': 'Fish', 'History': 'Cat', 'Physics': 'Dog'
+    }
+};
+
 export let games: Game[] = [
     { 
         id: 'game01', 
@@ -537,6 +555,19 @@ export let games: Game[] = [
         startTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
         endTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
         creator: {id: 'teacher02', name: 'Vikram Singh', sudoName: 'VikramS', avatar: 'https://picsum.photos/seed/teacher02/200/200'},
+    },
+    {
+        id: 'game12',
+        gameId: 'game12',
+        title: 'Logic Grid Detective',
+        type: 'logic-puzzle',
+        difficulty: 'medium',
+        slug: 'logic-grid-detective',
+        description: 'Solve the mystery of the missing pets using clues.',
+        startTime: new Date(Date.now() - 1 * 60 * 1000),
+        endTime: new Date(Date.now() + 60 * 60 * 1000),
+        creator: {id: 'teacher01', name: 'Meera Kapoor', sudoName: 'MeeraK', avatar: 'https://picsum.photos/seed/teacher01/200/200'},
+        logicPuzzle: logicPuzzleData
     }
 ];
 
@@ -764,3 +795,4 @@ export const stories: Story[] = [
     
 
     
+
