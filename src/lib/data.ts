@@ -1,5 +1,4 @@
 
-
 import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel } from './types';
 import { Timestamp } from 'firebase/firestore';
 
@@ -271,6 +270,8 @@ export let posts: Post[] = [
         class: '11',
         createdAt: Timestamp.fromDate(new Date(Date.now() - 1 * 60 * 60 * 1000)),
         updatedAt: Timestamp.fromDate(new Date(Date.now() - 1 * 60 * 60 * 1000)),
+        isFlagged: false,
+        reports: 0,
     },
     {
         id: 'post002',
@@ -287,6 +288,8 @@ export let posts: Post[] = [
         class: '9',
         createdAt: Timestamp.fromDate(new Date(Date.now() - 5 * 60 * 60 * 1000)),
         updatedAt: Timestamp.fromDate(new Date(Date.now() - 5 * 60 * 60 * 1000)),
+        isFlagged: false,
+        reports: 0,
     }
 ];
 
@@ -861,6 +864,7 @@ export const stories: Story[] = [
     
 
     
+
 
 
 
