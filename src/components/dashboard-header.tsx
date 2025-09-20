@@ -17,14 +17,22 @@ import {
   MessageSquare,
   Users,
   LogOut,
+  Trophy,
+  Star,
+  Gamepad2,
+  Gift,
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import type { User } from "@/lib/types";
 
 const navItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
     { href: "/dashboard/posts", icon: MessageSquare, label: "Posts" },
+    { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
+    { href: "/dashboard/games", icon: Gamepad2, label: "Games" },
+    { href: "/dashboard/rewards", icon: Gift, label: "Rewards" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
     { href: "/dashboard/rules-generator", icon: PenSquare, label: "Rules Generator" },
 ];

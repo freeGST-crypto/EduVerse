@@ -37,6 +37,8 @@ export interface Comment {
   authorId: string;
   text: string;
   timestamp: string;
+  isFlagged?: boolean;
+  flagReason?: string;
 }
 
 export interface Post {
@@ -45,6 +47,8 @@ export interface Post {
   content: string;
   timestamp: string;
   likes: string[]; // Array of userIds
+  isFlagged?: boolean;
+  flagReason?: string;
 }
 
 // Stories
@@ -55,6 +59,8 @@ export interface Story {
   type: 'image' | 'video';
   caption: string;
   timestamp: string; // Used for auto-deletion logic
+  isFlagged?: boolean;
+  flagReason?: string;
 }
 
 // Study Rooms
@@ -80,4 +86,52 @@ export interface ChatThread {
   threadId: string;
   participants: string[]; // Array of userIds
   // messages are a subcollection or an array of message objects
+}
+
+// Gamification
+export interface LeaderboardEntry {
+    userId: string;
+    rank: number;
+    points: number;
+    lastUpdated: string;
+}
+
+export interface Game {
+    gameId: string;
+    title: string;
+    type: "quiz" | "riddle" | "memory";
+    difficulty: "easy" | "medium" | "hard";
+    questions?: any[]; // Simplified for now
+}
+
+// Skill Showcase / Talent Hub
+export interface TalentEntry {
+    entryId: string;
+    userId: string;
+    mediaUrl: string;
+    category: "science" | "art" | "code" | "music" | "writing";
+    title: string;
+    description: string;
+    timestamp: string;
+    likes: string[]; // Array of userIds
+    isFlagged?: boolean;
+    flagReason?: string;
+}
+
+// Redemption System
+export interface Reward {
+    rewardId: string;
+    title: string;
+    pointsRequired: number;
+    inventory: number;
+    type: "coupon" | "certification" | "ebook";
+}
+
+// Moderation
+export interface ModerationQueueItem {
+    itemId: string;
+    itemType: "post" | "comment" | "story" | "talent";
+    reason: string;
+    reportedBy: string; // userId
+    timestamp: string;
 }

@@ -20,6 +20,10 @@ const GenerateFirestoreRulesInputSchema = z.object({
   pointDataRequirements:
     z.string().describe('The access requirements for point data, such as no user can modify others point data.'),
   communityModulesSchema: z.string().describe('The schema for community modules like Posts, Stories, Study Rooms, and Chat.'),
+  gamificationSchema: z.string().describe('The schema for gamification modules like Leaderboards, Games, and Quizzes.'),
+  skillShowcaseSchema: z.string().describe('The schema for the Skill Showcase (Talent Hub) module.'),
+  redemptionSchema: z.string().describe('The schema for the points Redemption System (Rewards).'),
+  moderationSchema: z.string().describe('The schema for content moderation.'),
 });
 export type GenerateFirestoreRulesInput = z.infer<typeof GenerateFirestoreRulesInputSchema>;
 
@@ -50,12 +54,28 @@ const prompt = ai.definePrompt({
 
   Community Modules Schema and Requirements:
   {{{communityModulesSchema}}}
+  
+  Gamification Schema:
+  {{{gamificationSchema}}}
 
-  Generate a complete ruleset for Firestore. Ensure you cover all collections: users, posts, comments (subcollection of posts), stories, studyRooms, and chatThreads.
-  - For posts and comments, only authors can edit or delete.
+  Skill Showcase Schema:
+  {{{skillShowcaseSchema}}}
+
+  Redemption System Schema:
+  {{{redemptionSchema}}}
+
+  Moderation Schema:
+  {{{moderationSchema}}}
+
+  Generate a complete ruleset for Firestore. Ensure you cover all specified collections.
+  - For posts, comments, and talents, only authors can edit or delete. Anyone can read.
   - For chatThreads, only participants can read or write.
   - For stories, documents should have a time-to-live (TTL) policy. Note in a comment that TTL needs to be configured in the Google Cloud console as it can't be enforced by security rules alone.
   - Users should be able to join study rooms.
+  - The leaderboards collection should be publicly readable but only updatable by a trusted server process (no direct client writes).
+  - The games and rewards collections should be readable by all authenticated users, but not writable.
+  - For the redemption process, ensure a user can only redeem points for themselves and that this action is handled by a trusted server function.
+  - Admins (a role you can define, maybe via a custom claim) should be the only ones who can write to the moderationQueue. Anyone can read their own flagged content status.
 
   Firestore Rules:
 `,

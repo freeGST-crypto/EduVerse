@@ -1,7 +1,6 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
-import { useActionState, useEffect } from "react";
+import { useFormStatus, useActionState, useEffect } from "react";
 import { generateRules } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +51,40 @@ const communityModulesSchema = `
 - Chat System (chatThreads collection):
   - threadId, participants: array of userIds
   - messages: subcollection with: messageId, senderId, text, timestamp, isRead
+`.trim();
+
+const gamificationSchema = `
+- Leaderboard (leaderboards collection):
+  - userId, rank, points, lastUpdated
+  - Rule: Auto-calculated, read-only for clients.
+- Games & Quizzes (games collection):
+  - gameId, title, type, difficulty, questions
+  - Rule: Read-only for clients. Points awarded via server function.
+`.trim();
+
+const skillShowcaseSchema = `
+- Talent Hub (talents collection):
+  - entryId, userId, mediaUrl, category, title, description, timestamp
+  - likes: array of userIds
+  - Rule: Users can create/delete their own entries. Likes update a counter.
+`.trim();
+
+const redemptionSchema = `
+- Rewards Store (rewards collection):
+  - rewardId, title, pointsRequired, inventory, type
+  - Rule: Read-only for clients.
+- Redemption Process:
+  - Points deducted from user's wallet.
+  - Transaction logged in history.
+  - This must be a server-side operation.
+`.trim();
+
+const moderationSchema = `
+- All public content (posts, comments, talents, stories) should have:
+  - isFlagged (boolean), flagReason (string)
+- Admin-only collection (moderationQueue):
+  - Contains references to flagged content.
+  - Rule: Only admin users can read/write to this collection.
 `.trim();
 
 function SubmitButton() {
@@ -141,6 +174,66 @@ export default function RulesGenerator() {
                     name="communityModulesSchema"
                     defaultValue={communityModulesSchema}
                     rows={10}
+                    className="text-xs"
+                />
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle>Gamification</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Label htmlFor="gamificationSchema" className="sr-only">Gamification Schema</Label>
+                <Textarea
+                    id="gamificationSchema"
+                    name="gamificationSchema"
+                    defaultValue={gamificationSchema}
+                    rows={6}
+                    className="text-xs"
+                />
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle>Skill Showcase</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Label htmlFor="skillShowcaseSchema" className="sr-only">Skill Showcase Schema</Label>
+                <Textarea
+                    id="skillShowcaseSchema"
+                    name="skillShowcaseSchema"
+                    defaultValue={skillShowcaseSchema}
+                    rows={5}
+                    className="text-xs"
+                />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Redemption System</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Label htmlFor="redemptionSchema" className="sr-only">Redemption System Schema</Label>
+                <Textarea
+                    id="redemptionSchema"
+                    name="redemptionSchema"
+                    defaultValue={redemptionSchema}
+                    rows={6}
+                    className="text-xs"
+                />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Moderation</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Label htmlFor="moderationSchema" className="sr-only">Moderation Schema</Label>
+                <Textarea
+                    id="moderationSchema"
+                    name="moderationSchema"
+                    defaultValue={moderationSchema}
+                    rows={5}
                     className="text-xs"
                 />
             </CardContent>

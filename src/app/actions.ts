@@ -8,6 +8,10 @@ const schema = z.object({
   parentalControlRequirements: z.string(),
   pointDataRequirements: z.string(),
   communityModulesSchema: z.string(),
+  gamificationSchema: z.string(),
+  skillShowcaseSchema: z.string(),
+  redemptionSchema: z.string(),
+  moderationSchema: z.string(),
 });
 
 export async function generateRules(prevState: any, formData: FormData) {
@@ -16,6 +20,10 @@ export async function generateRules(prevState: any, formData: FormData) {
     parentalControlRequirements: formData.get("parentalControlRequirements"),
     pointDataRequirements: formData.get("pointDataRequirements"),
     communityModulesSchema: formData.get("communityModulesSchema"),
+    gamificationSchema: formData.get("gamificationSchema"),
+    skillShowcaseSchema: formData.get("skillShowcaseSchema"),
+    redemptionSchema: formData.get("redemptionSchema"),
+    moderationSchema: formData.get("moderationSchema"),
   });
 
   if (!validatedFields.success) {

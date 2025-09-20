@@ -1,4 +1,4 @@
-import type { User, Post, Comment, StudyRoom } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward } from './types';
 
 export const users: User[] = [
   {
@@ -143,4 +143,45 @@ export const studyRooms: StudyRoom[] = [
         description: 'Working through practice problems for derivatives and integrals.',
         participants: ['child03']
     }
-]
+];
+
+export const leaderboard: LeaderboardEntry[] = [
+    { userId: 'child03', rank: 1, points: 6000, lastUpdated: new Date().toISOString() },
+    { userId: 'child01', rank: 2, points: 1500, lastUpdated: new Date().toISOString() },
+    { userId: 'child02', rank: 3, points: 340, lastUpdated: new Date().toISOString() },
+];
+
+export const talents: TalentEntry[] = [
+    {
+        entryId: 'talent01',
+        userId: 'child03',
+        mediaUrl: 'https://picsum.photos/seed/talent01/600/400',
+        category: 'code',
+        title: 'Python Sorting Algorithm Visualizer',
+        description: 'A small web app I built to visualize how different sorting algorithms work. Built with Flask and p5.js.',
+        timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+        likes: ['child01', 'parent01'],
+    },
+    {
+        entryId: 'talent02',
+        userId: 'child01',
+        mediaUrl: 'https://picsum.photos/seed/talent02/600/400',
+        category: 'art',
+        title: 'Charcoal Sketch of a Tiger',
+        description: 'Spent the weekend working on this. Pretty happy with how the stripes came out.',
+        timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+        likes: [],
+    },
+];
+
+export const games: Game[] = [
+    { gameId: 'game01', title: 'Science Trivia', type: 'quiz', difficulty: 'easy' },
+    { gameId: 'game02', title: 'History Riddles', type: 'riddle', difficulty: 'medium' },
+    { gameId: 'game03', title: 'Math Memory Match', type: 'memory', difficulty: 'hard' },
+];
+
+export const rewards: Reward[] = [
+    { rewardId: 'reward01', title: '20% Off Coupon for Bookstore', pointsRequired: 500, inventory: 100, type: 'coupon' },
+    { rewardId: 'reward02', title: 'Certificate of Achievement in Science', pointsRequired: 2500, inventory: 50, type: 'certification' },
+    { rewardId: 'reward03', title: 'Advanced Python Programming E-book', pointsRequired: 1500, inventory: 200, type: 'ebook' },
+];
