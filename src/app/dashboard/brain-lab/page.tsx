@@ -2,121 +2,145 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Brain, Calculator, CheckCircle, Lightbulb } from 'lucide-react';
+import { Brain, CheckCircle, Trophy, Play } from 'lucide-react';
 import { games } from '@/lib/data';
-import { Game } from '@/lib/types';
+import type { Game } from '@/lib/types';
+import { Progress } from '@/components/ui/progress';
 
-const DAILY_CHALLENGE_STORAGE_KEY = 'eduverse-daily-challenge';
+const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
+const DAILY_SESSION_SIZE = 5;
 
-// Statically define the daily challenges
-const dailyLogicGame = games.find(g => g.slug === 'logic-grid-detective');
-const dailyMathGame = games.find(g => g.slug === 'math-sprint-challenge');
-const dailyMemoryGame = games.find(g => g.slug === 'animal-kingdom-memory');
-
-type DailyChallengeStatus = {
+type DailyGameSession = {
   date: string;
-  completed: {
-    logic: boolean;
-    math: boolean;
-    memory: boolean;
-  };
+  games: { slug: string; title: string; completed: boolean; }[];
+  currentIdx: number;
+};
+
+// Function to get a new set of random games
+const getNewDailySession = (): DailyGameSession => {
+    const today = new Date().toISOString().split('T')[0];
+    const shuffledGames = [...games]
+        .filter(g => g.type === 'quiz' || g.type === 'math-quiz' || g.type === 'memory' || g.type === 'riddle') // Filter for replayable games
+        .sort(() => 0.5 - Math.random());
+    
+    const selectedGames = shuffledGames.slice(0, DAILY_SESSION_SIZE).map(game => ({
+        slug: game.slug,
+        title: game.title,
+        completed: false
+    }));
+
+    return {
+        date: today,
+        games: selectedGames,
+        currentIdx: 0,
+    };
 };
 
 export default function BrainLabPage() {
-  const [status, setStatus] = useState<DailyChallengeStatus | null>(null);
+  const [session, setSession] = useState<DailyGameSession | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
-    const storedStatusRaw = localStorage.getItem(DAILY_CHALLENGE_STORAGE_KEY);
-    let currentStatus: DailyChallengeStatus;
+    const storedSessionRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
+    let currentSession: DailyGameSession;
 
-    if (storedStatusRaw) {
-      const storedStatus = JSON.parse(storedStatusRaw);
-      if (storedStatus.date === today) {
-        currentStatus = storedStatus;
+    if (storedSessionRaw) {
+      const storedSession = JSON.parse(storedSessionRaw);
+      if (storedSession.date === today) {
+        currentSession = storedSession;
       } else {
-        // It's a new day, reset the challenges
-        currentStatus = { date: today, completed: { logic: false, math: false, memory: false } };
+        // New day, new session
+        currentSession = getNewDailySession();
       }
     } else {
-      // No stored status, create a new one for today
-      currentStatus = { date: today, completed: { logic: false, math: false, memory: false } };
+      // First time playing or cleared storage
+      currentSession = getNewDailySession();
     }
     
-    localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(currentStatus));
-    setStatus(currentStatus);
+    localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(currentSession));
+    setSession(currentSession);
   }, []);
+  
+  const handleStartNextGame = () => {
+    if (session && session.currentIdx < DAILY_SESSION_SIZE) {
+        const nextGameSlug = session.games[session.currentIdx].slug;
+        router.push(`/dashboard/games/${nextGameSlug}?source=brain-lab`);
+    }
+  }
+  
+  const allGamesCompleted = session?.games.every(g => g.completed);
+  const progress = session ? (session.games.filter(g => g.completed).length / DAILY_SESSION_SIZE) * 100 : 0;
+  const currentChallenge = session && session.games[session.currentIdx];
 
-  const challenges = [
-    { id: 'logic', game: dailyLogicGame, icon: Lightbulb, title: "Logic Challenge" },
-    { id: 'math', game: dailyMathGame, icon: Calculator, title: "Math Sprint" },
-    { id: 'memory', game: dailyMemoryGame, icon: Brain, title: "Memory Test" },
-  ];
-
-  if (!status) {
+  if (!session) {
     return <div>Loading Daily Challenges...</div>;
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-2xl mx-auto">
         <div>
-            <h1 className="text-3xl font-bold">Brain Lab: Daily Challenges</h1>
+            <h1 className="text-3xl font-bold flex items-center gap-3"><Brain className="w-8 h-8 text-primary"/>Brain Lab: Daily Session</h1>
             <p className="text-muted-foreground">
-                Complete these three tasks every day to sharpen your mind and earn bonus points!
+                Complete your daily session of {DAILY_SESSION_SIZE} games to sharpen your mind and earn bonus points!
             </p>
         </div>
+        
+        {allGamesCompleted ? (
+             <Card className="text-center p-8 bg-green-50 dark:bg-green-900/20">
+                <Trophy className="w-16 h-16 text-green-500 mx-auto mb-4"/>
+                <CardTitle className="text-2xl">Daily Session Complete!</CardTitle>
+                <CardDescription>
+                    Great job! You've completed all your brain games for today. Come back tomorrow for a new set of challenges.
+                </CardDescription>
+            </Card>
+        ) : (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Challenge {session.currentIdx + 1} of {DAILY_SESSION_SIZE}</CardTitle>
+                    <CardDescription>Your next challenge is: <span className="font-semibold text-primary">{currentChallenge?.title}</span></CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-2">
+                        <p className="text-sm font-medium">Session Progress</p>
+                        <Progress value={progress} />
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                           <span>{session.games.filter(g => g.completed).length}/{DAILY_SESSION_SIZE} Completed</span>
+                        </div>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button onClick={handleStartNextGame} className="w-full">
+                        <Play className="mr-2 h-4 w-4" /> Start Challenge
+                    </Button>
+                </CardFooter>
+            </Card>
+        )}
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {challenges.map(challenge => {
-                if (!challenge.game) return null;
-                const isCompleted = status.completed[challenge.id as keyof typeof status.completed];
-                
-                return (
-                    <Card key={challenge.id} className="flex flex-col">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3">
-                                <challenge.icon className="h-6 w-6 text-primary" />
-                                <span>{challenge.title}</span>
-                            </CardTitle>
-                            <CardDescription>{challenge.game.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow">
-                           {isCompleted ? (
-                                <div className="flex items-center justify-center gap-2 text-green-600 font-semibold p-4 bg-green-50 rounded-lg">
-                                    <CheckCircle className="h-5 w-5" />
-                                    <span>Completed for today!</span>
-                                </div>
-                           ) : (
-                             <p className="text-sm text-muted-foreground">Complete this challenge to test your skills.</p>
-                           )}
-                        </CardContent>
-                        <CardFooter>
-                            <Button asChild className="w-full" disabled={isCompleted}>
-                                <Link href={`/dashboard/games/${challenge.game.slug}`}>
-                                    {isCompleted ? 'Completed' : 'Start Challenge'}
-                                </Link>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                )
-            })}
-        </div>
-         <Card>
+        <Card>
             <CardHeader>
-                <CardTitle>How it Works</CardTitle>
+                <CardTitle>Session History</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-muted-foreground">
-                <p>1. Every day, you will find three new challenges here: one for logic, one for math, and one for memory.</p>
-                <p>2. Complete each challenge to earn points and test your cognitive skills.</p>
-                <p>3. Your completion status is saved for the day. Come back tomorrow for a new set of challenges!</p>
-                <p className='text-xs pt-4'>Note: In a full implementation, stats would be saved to a database to track performance over time.</p>
+            <CardContent>
+                <ul className="space-y-3">
+                    {session.games.map((game, index) => (
+                        <li key={index} className="flex items-center justify-between">
+                           <div className="flex items-center gap-3">
+                             {game.completed ? <CheckCircle className="h-5 w-5 text-green-500" /> : <div className="h-5 w-5 rounded-full border-2 border-muted-foreground" />}
+                             <span className={game.completed ? "text-muted-foreground line-through" : "font-semibold"}>{game.title}</span>
+                           </div>
+                           <Badge variant={index === session.currentIdx && !allGamesCompleted ? 'default' : 'secondary'}>
+                             {index === session.currentIdx && !allGamesCompleted ? 'Next Up' : game.completed ? 'Completed' : 'Pending'}
+                           </Badge>
+                        </li>
+                    ))}
+                </ul>
             </CardContent>
         </Card>
     </div>
   );
 }
-
-    

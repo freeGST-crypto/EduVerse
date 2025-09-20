@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter, useSearchParams } from 'next/navigation';
 import { games } from '@/lib/data';
 import type { Game, LogicPuzzle, SequenceLevel, WordNinjaLevel } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +19,10 @@ import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
 
 
+const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
+const DAILY_CHALLENGE_STORAGE_KEY = 'eduverse-daily-challenge';
+const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
+
 type CardState = {
   value: string;
   isFlipped: boolean;
@@ -25,6 +30,11 @@ type CardState = {
 };
 
 type GridState = Record<string, 'yes' | 'no' | 'unset'>;
+
+// Helper function to shuffle an array
+const shuffleArray = <T,>(array: T[]): T[] => {
+  return [...array].sort(() => Math.random() - 0.5);
+};
 
 const initializeGrid = (puzzle: LogicPuzzle): GridState => {
     const grid: GridState = {};
@@ -40,6 +50,9 @@ const initializeGrid = (puzzle: LogicPuzzle): GridState => {
 
 export default function GamePage() {
   const params = useParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const source = searchParams.get('source');
   const { toast } = useToast();
   const slug = typeof params.slug === 'string' ? params.slug : '';
   const game = useMemo(() => games.find((g) => g.slug === slug), [slug]);
@@ -74,8 +87,7 @@ export default function GamePage() {
             break;
         case 'memory':
             if (game.memoryMatch) {
-                const memoryCards = [...game.memoryMatch, ...game.memoryMatch]
-                    .sort(() => Math.random() - 0.5)
+                const memoryCards = shuffleArray([...game.memoryMatch, ...game.memoryMatch])
                     .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
                 initialState = { cards: memoryCards, flippedCards: [], moves: 0 };
             }
@@ -88,7 +100,16 @@ export default function GamePage() {
             break;
         case 'quiz':
         case 'math-quiz':
-            initialState = { currentQuestionIndex: 0, selectedAnswer: null, isAnswerCorrect: null, score: 0 };
+             if (game.questions) {
+                 initialState = {
+                    currentQuestionIndex: 0,
+                    selectedAnswer: null,
+                    isAnswerCorrect: null,
+                    score: 0,
+                    // Shuffle questions for replayability
+                    shuffledQuestions: shuffleArray(game.questions)
+                };
+             }
             break;
         case 'logic-puzzle':
             if (game.logicPuzzle) {
@@ -158,32 +179,52 @@ export default function GamePage() {
     }
   }, [gameState.flippedCards, game?.type, gameState.cards]);
 
-
-  const handleStartRecording = () => {
-    setGameState((p:any) => ({...p, isRecording: true }));
-    toast({ title: "Recording started!", description: "The camera is now recording." });
-  };
-  
-  const handleStopRecording = () => {
-    setGameState((p:any) => ({...p, isRecording: false, recordedVideo: "https://picsum.photos/seed/recording/600/400" }));
-    toast({ title: "Recording stopped!", description: "Your video has been saved." });
-  };
-
-  const handleNextTwister = () => {
-    if (game?.tongueTwisters) {
-        const currentIndex = game.tongueTwisters.indexOf(gameState.currentTwister);
-        const nextIndex = (currentIndex + 1) % game.tongueTwisters.length;
-        setGameState((p:any) => ({...p, currentTwister: game.tongueTwisters[nextIndex], recordedVideo: null }));
+    const handleGameCompletion = () => {
+        // Mark daily challenge as complete
+        const dailyStatusRaw = localStorage.getItem(DAILY_CHALLENGE_STORAGE_KEY);
+        if (dailyStatusRaw) {
+            const dailyStatus = JSON.parse(dailyStatusRaw);
+            const challengeId = game?.slug === 'logic-grid-detective' ? 'logic' : game?.slug === 'math-sprint-challenge' ? 'math' : game?.slug === 'animal-kingdom-memory' ? 'memory' : null;
+            if (challengeId) {
+                dailyStatus.completed[challengeId] = true;
+                localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(dailyStatus));
+            }
+        }
+        
+        // Mark brain quest region as complete
+        const questProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
+        if(questProgressRaw){
+            const questProgress = JSON.parse(questProgressRaw);
+            const questRegionId = game?.slug === 'logic-grid-detective' ? 'logic-lake' : game?.slug === 'math-sprint-challenge' ? 'math-mountains' : game?.slug === 'animal-kingdom-memory' ? 'memory-maze' : null;
+            if(questRegionId) {
+                questProgress[questRegionId] = true;
+                 localStorage.setItem(BRAIN_QUEST_STORAGE_KEY, JSON.stringify(questProgress));
+            }
+        }
+        
+        // Handle Brain Lab session progression
+        if (source === 'brain-lab') {
+            const sessionRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
+            if (sessionRaw) {
+                const session = JSON.parse(sessionRaw);
+                if(session.currentIdx < session.games.length) {
+                    session.games[session.currentIdx].completed = true;
+                    session.currentIdx++;
+                    localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(session));
+                    // Navigate back to Brain Lab to show progress
+                    router.push('/dashboard/brain-lab');
+                }
+            }
+        }
     }
-  };
-  
-  // Generic Submit / Earn Points
+
   const handleSubmit = (points: number, message: string) => {
     toast({
         title: "Submission Successful!",
         description: `You've earned ${points} points for ${message}!`,
         action: <CheckCircle className="h-5 w-5 text-green-500" />
     });
+    handleGameCompletion();
   }
 
   // Memory Game Card Flip Handler
@@ -208,8 +249,7 @@ export default function GamePage() {
   
   const resetMemoryGame = () => {
      if (game?.memoryMatch) {
-        const memoryCards = [...game.memoryMatch, ...game.memoryMatch]
-            .sort(() => Math.random() - 0.5)
+        const memoryCards = shuffleArray([...game.memoryMatch, ...game.memoryMatch])
             .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
         setGameState({ cards: memoryCards, flippedCards: [], moves: 0 });
     }
@@ -248,13 +288,14 @@ export default function GamePage() {
           setGameState((p:any) => ({...p, currentSpellingIndex: p.currentSpellingIndex + 1, spellingInput: '', lastSpellingResult: null}));
       } else {
           toast({ title: "Spell Bee Complete!", description: "You finished all the words."});
+          handleGameCompletion();
       }
   }
 
   // Quiz Game Handlers
   const handleSelectAnswer = (option: string) => {
       if(gameState.isAnswerCorrect !== null) return;
-      const isCorrect = option === game?.questions?.[gameState.currentQuestionIndex].correctAnswer;
+      const isCorrect = option === gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
       setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect, score: p.score + (isCorrect ? 1 : 0)}));
       if (isCorrect) {
           handleSubmit(10, "answering a question correctly");
@@ -262,11 +303,12 @@ export default function GamePage() {
   }
 
   const handleNextQuestion = () => {
-      if(game?.questions && gameState.currentQuestionIndex < game.questions.length - 1) {
+      if(gameState.shuffledQuestions && gameState.currentQuestionIndex < gameState.shuffledQuestions.length - 1) {
           setGameState((p:any) => ({...p, currentQuestionIndex: p.currentQuestionIndex + 1, selectedAnswer: null, isAnswerCorrect: null}));
       } else {
           // End of quiz
-          toast({ title: `Quiz Finished!`, description: `You scored ${gameState.score}/${game?.questions?.length || 0}.` });
+          toast({ title: `Quiz Finished!`, description: `You scored ${gameState.score}/${gameState.shuffledQuestions?.length || 0}.` });
+          handleGameCompletion();
       }
   }
 
@@ -346,6 +388,7 @@ export default function GamePage() {
             setGameState((p:any) => ({...p, currentLevelIndex: p.currentLevelIndex + 1, selectedAnswer: null, isAnswerCorrect: null}));
         } else {
             toast({ title: `Sequence Builder Finished!`, description: `Great job completing all the sequences!` });
+            handleGameCompletion();
         }
     }
     
@@ -427,11 +470,11 @@ export default function GamePage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 {!gameState.recordedVideo ? (
                     gameState.isRecording ? (
-                        <Button onClick={handleStopRecording} size="lg" className="bg-red-600 hover:bg-red-700">
+                        <Button onClick={() => setGameState(p => ({...p, isRecording: false, recordedVideo: "https://picsum.photos/seed/recording/600/400" }))} size="lg" className="bg-red-600 hover:bg-red-700">
                             <Mic className="mr-2 h-5 w-5" /> Stop Recording
                         </Button>
                     ) : (
-                        <Button onClick={handleStartRecording} size="lg" disabled={!hasCameraPermission}>
+                        <Button onClick={() => setGameState(p => ({...p, isRecording: true }))} size="lg" disabled={!hasCameraPermission}>
                            <Video className="mr-2 h-5 w-5" /> Start Recording
                         </Button>
                     )
@@ -559,18 +602,18 @@ export default function GamePage() {
 
       case 'quiz':
       case 'math-quiz':
-        if (gameState.currentQuestionIndex === undefined) return null;
-        const question = game.questions?.[gameState.currentQuestionIndex];
-        const progress = ((gameState.currentQuestionIndex) / (game.questions?.length || 1)) * 100;
+        if (gameState.currentQuestionIndex === undefined || !gameState.shuffledQuestions) return null;
+        const question = gameState.shuffledQuestions[gameState.currentQuestionIndex];
+        const progress = ((gameState.currentQuestionIndex) / (gameState.shuffledQuestions.length || 1)) * 100;
         if (!question) return <p>Quiz question not found.</p>;
-        const isQuizOver = gameState.currentQuestionIndex >= (game.questions?.length || 0) -1 && gameState.selectedAnswer !== null;
+        const isQuizOver = gameState.currentQuestionIndex >= (gameState.shuffledQuestions.length || 0) -1 && gameState.selectedAnswer !== null;
         
         return (
              <div className="space-y-6 max-w-2xl mx-auto">
                 <Progress value={progress} />
                 <Card>
                     <CardHeader>
-                        <CardTitle>Question {gameState.currentQuestionIndex + 1} / {game.questions?.length}</CardTitle>
+                        <CardTitle>Question {gameState.currentQuestionIndex + 1} / {gameState.shuffledQuestions.length}</CardTitle>
                         <CardDescription className="text-lg pt-2">{question.question}</CardDescription>
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -805,3 +848,4 @@ export default function GamePage() {
     
 
     
+
