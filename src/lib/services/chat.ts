@@ -172,13 +172,11 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
 
     const batch = writeBatch(db);
     unreadSnapshot.docs.forEach(docSnap => {
-        const docRef = docSnap.ref;
         const data = docSnap.data();
-        // Check if the user is not already in readBy before updating
         if (!data.readBy?.includes(userId)) {
-            batch.update(docRef, { 
+            batch.update(docSnap.ref, {
                 readBy: arrayUnion(userId),
-                status: 'read' 
+                status: 'read'
             });
         }
     });
