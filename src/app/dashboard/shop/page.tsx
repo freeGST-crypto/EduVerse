@@ -35,7 +35,7 @@ const categories = [
 ];
 
 export default function ShopPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, setUser } = useAuth();
   const { searchQuery, setSearchQuery } = useSearch();
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [products, setProducts] = useState(allProducts);
@@ -49,20 +49,38 @@ export default function ShopPage() {
     return categoryMatch && searchMatch;
   });
 
-  const handleBuy = (productName: string, price: number) => {
-    if (!currentUser) return;
-    if (currentUser.coins < price) {
+  const handleBuy = (product: Product) => {
+    if (!currentUser || !setUser) return;
+
+    if (currentUser.coins < product.price) {
         toast({
             variant: 'destructive',
             title: "Not Enough Coins",
-            description: `You need ${price} Knowledge Coins to buy ${productName}.`,
+            description: `You need ${product.price} Knowledge Coins to buy ${product.name}.`,
         });
         return;
     }
 
+    // Deduct coins and confirm purchase directly
+    setUser(prevUser => {
+        if (!prevUser) return null;
+        const newTransaction = {
+            id: `tx-shop-${Date.now()}`,
+            type: 'spend' as const,
+            description: `Purchased: ${product.name}`,
+            amount: product.price,
+            date: new Date().toISOString(),
+        };
+        return {
+            ...prevUser,
+            coins: prevUser.coins - product.price,
+            transactions: [newTransaction, ...prevUser.transactions],
+        };
+    });
+
     toast({
-        title: "Parental Approval Required",
-        description: `A request to purchase ${productName} has been sent to your parent for approval.`,
+        title: "Purchase Successful!",
+        description: `You have purchased "${product.name}" for ${product.price} coins.`,
     });
   };
   
@@ -237,7 +255,7 @@ export default function ShopPage() {
                     </div>
                     <span className="text-xs text-muted-foreground -mt-1">approx. ₹{product.price/10}</span>
                 </div>
-                <Button size="sm" onClick={() => handleBuy(product.name, product.price)} disabled={product.seller.id === currentUser.id}>
+                <Button size="sm" onClick={() => handleBuy(product)} disabled={product.seller.id === currentUser.id}>
                   <ShoppingCart className="mr-2 h-4 w-4" />
                   {product.seller.id === currentUser.id ? 'Your Item' : 'Buy Now'}
                 </Button>
