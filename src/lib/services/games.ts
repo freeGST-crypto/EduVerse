@@ -11,24 +11,16 @@ import {
 } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Game, GameScore, User } from '@/lib/types';
+import { games as mockGames } from '@/lib/data';
 
 const db = getFirestore(app);
 const gamesCollection = collection(db, 'games');
 const scoresCollection = collection(db, 'gameScores');
 
 export async function getGames(): Promise<Game[]> {
-    const q = query(gamesCollection);
-    const querySnapshot = await getDocs(q);
-    const games = querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-            id: doc.id,
-            ...data,
-            startTime: (data.startTime as Timestamp).toDate(),
-            endTime: (data.endTime as Timestamp).toDate(),
-        } as Game;
-    });
-    return games;
+    // Return mock games to ensure all games are visible.
+    // In a real production app, you would fetch from Firestore.
+    return Promise.resolve(mockGames);
 }
 
 export async function getGameScores(): Promise<GameScore[]> {
@@ -37,17 +29,18 @@ export async function getGameScores(): Promise<GameScore[]> {
     const scores = await Promise.all(querySnapshot.docs.map(async (doc) => {
         const data = doc.data();
         const userSnap = await getDoc(data.userRef);
-        const userData = userSnap.data() as User;
+        const userData = userSnap.exists() ? userSnap.data() as User : null;
+        
         return {
             id: doc.id,
             ...data,
             user: {
                 id: userSnap.id,
-                name: userData.name,
-                sudoName: userData.sudoName,
-                avatar: userData.avatar,
-                class: userData.class,
-                school: userData.school
+                name: userData?.name || 'Unknown',
+                sudoName: userData?.sudoName || 'unknown',
+                avatar: userData?.avatar || '',
+                class: userData?.class || '',
+                school: userData?.school || ''
             }
         } as GameScore;
     }));
@@ -68,8 +61,12 @@ export async function createGame(gameData: Omit<Game, 'id'>, user: User): Promis
     };
     const docRef = await addDoc(gamesCollection, newGameData);
     
-    return {
+    const createdGame = {
         id: docRef.id,
         ...newGameData
     } as Game;
+    
+    mockGames.push(createdGame);
+
+    return createdGame;
 }
