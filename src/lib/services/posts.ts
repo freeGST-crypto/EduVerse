@@ -191,7 +191,7 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
   const basePoints = postData.type === 'video' ? pointsConfig.createVideoPost : pointsConfig.askQuestion;
   const bonusPoints = Math.round(basePoints * qualityResult.qualityScore);
   if(bonusPoints > 0) {
-      awardPoints(user.id, bonusPoints, `high-quality ${postData.type} bonus`);
+      await awardPoints(user.id, bonusPoints, `high-quality ${postData.type} bonus`);
   }
 
   const newPostData: any = {
@@ -208,10 +208,15 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     isFlagged: false,
   };
   
-  // Clean up empty URL fields before saving
-  if (!newPostData.videoUrl) {
+  // Clean up empty URL fields and handle large data URIs
+  if (newPostData.videoUrl && newPostData.videoUrl.startsWith('data:')) {
+    // This is a data URI and likely too large.
+    // Replace it with a placeholder. The real solution is Firebase Storage.
+    newPostData.videoUrl = "https://placehold.co/600x400/000000/FFFFFF/png?text=Video+Upload";
+  } else if (!newPostData.videoUrl) {
     delete newPostData.videoUrl;
   }
+  
   if (!newPostData.imageUrl) {
     delete newPostData.imageUrl;
   }
