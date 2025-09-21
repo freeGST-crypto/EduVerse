@@ -150,12 +150,6 @@ export default function ChatRoomPage() {
                                                     {isCurrentUser && <MessageStatus status={msg.status} />}
                                                 </div>
                                             </div>
-                                             {isCurrentUser && (
-                                                <Avatar className="h-8 w-8">
-                                                    <AvatarImage src={senderInfo?.avatar} alt={senderInfo?.name} />
-                                                    <AvatarFallback>{senderInfo?.name.charAt(0)}</AvatarFallback>
-                                                </Avatar>
-                                            )}
                                         </div>
                                      )
                                 })}
