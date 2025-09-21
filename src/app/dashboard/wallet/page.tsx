@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowDownCircle, ArrowUpCircle, BookOpen, Gamepad2, MessageSquare, PlusCircle, Users, Award } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, BookOpen, Gamepad2, MessageSquare, PlusCircle, Users, Award, Wand2 } from "lucide-react";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -16,6 +16,9 @@ import { studyRooms as allStudyRooms, games as allGames, pointsConfig } from "@/
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { awardPoints } from "@/lib/points";
+import { functions } from "@/lib/firebase/client-app";
+import { httpsCallable } from "firebase/functions";
+
 
 const earningActions = [
     { source: 'quiz', points: 50, icon: BookOpen, label: 'Complete a Quiz' },
@@ -26,6 +29,7 @@ const earningActions = [
 export default function WalletPage() {
   const { user, setUser: setAuthUser } = useAuth();
   const { toast } = useToast();
+  const [functionLoading, setFunctionLoading] = useState(false);
 
   const handleEarnPoints = (source: string, points: number) => {
     if (!user || !setAuthUser) return;
@@ -38,6 +42,28 @@ export default function WalletPage() {
         description: `You've earned ${points} points.`,
     });
   };
+
+  const handleCallFunction = async () => {
+    setFunctionLoading(true);
+    try {
+        const helloWorld = httpsCallable(functions, 'helloWorld');
+        const result = await helloWorld();
+        const data = result.data as string;
+        toast({
+            title: "Function Called Successfully!",
+            description: `Response from backend: "${data}"`,
+        });
+    } catch (error: any) {
+        console.error("Firebase function error:", error);
+        toast({
+            variant: "destructive",
+            title: "Function Call Failed",
+            description: error.message,
+        });
+    } finally {
+        setFunctionLoading(false);
+    }
+  }
 
   if (!user) return null;
 
@@ -156,6 +182,10 @@ export default function WalletPage() {
                             {action.label} (+{action.points})
                         </Button>
                     ))}
+                    <Button onClick={handleCallFunction} disabled={functionLoading}>
+                        <Wand2 className="mr-2 h-4 w-4" />
+                        Test Cloud Function
+                    </Button>
                 </CardContent>
             </Card>
         </motion.div>
