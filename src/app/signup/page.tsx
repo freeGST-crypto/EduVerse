@@ -66,9 +66,10 @@ function SignupFormComponent() {
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
 
-            let userRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
+            let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
+            // This is a backdoor to create an admin user for testing.
             if (email === 'admin@test.com') {
-                userRole = 'admin';
+                finalRole = 'admin';
             }
             
             const newUserProfile = {
@@ -77,7 +78,7 @@ function SignupFormComponent() {
                 name: name,
                 sudoName: name.replace(/\s+/g, '_'),
                 email: firebaseUser.email,
-                role: userRole,
+                role: finalRole,
                 avatar: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 class: '1', // Default value
@@ -87,7 +88,7 @@ function SignupFormComponent() {
                 state: 'Not Set',
                 languages: ['English'],
                 sports: [],
-                willing_to_tutor: userRole === 'teacher',
+                willing_to_tutor: finalRole === 'teacher',
                 coins: 100, // Welcome bonus
                 subscription_status: 'free' as const,
                 transactions: [{
