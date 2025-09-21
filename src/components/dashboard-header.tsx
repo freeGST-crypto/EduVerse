@@ -108,22 +108,22 @@ export default function DashboardHeader({ user }: { user: User }) {
   const [isBuyCoinsDialogOpen, setBuyCoinsDialogOpen] = useState(false);
 
 
-  let allNavItems;
+  let currentNavItems;
     switch(user.role) {
         case 'teacher':
-            allNavItems = [...navItems, ...teacherNavItems];
+            currentNavItems = teacherNavItems;
             break;
         case 'admin':
-            allNavItems = [...navItems, ...teacherNavItems, ...adminNavItems];
+            currentNavItems = adminNavItems;
             break;
         case 'parent':
-            allNavItems = parentNavItems;
+            currentNavItems = parentNavItems;
             break;
         default:
-            allNavItems = navItems;
+            currentNavItems = navItems;
     }
 
-  const currentPage = allNavItems.find(item => pathname.startsWith(item.href)) || allNavItems[0] || { label: "Dashboard" };
+  const currentPage = currentNavItems.find(item => pathname.startsWith(item.href)) || currentNavItems[0] || { label: "Dashboard" };
   
   const handleLanguageChange = async (lang: string) => {
     if (lang === 'en' || !setUser) return;
@@ -186,7 +186,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             </Link>
           </div>
           <nav className="grid gap-2 p-4 text-lg font-medium">
-            {allNavItems.map((item) => (
+            {currentNavItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}

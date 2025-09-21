@@ -63,6 +63,7 @@ const parentNavItems = [
     { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
     { href: "/dashboard/parental-controls", icon: Shield, label: "Parental Controls" },
+    { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
 ];
 
 
@@ -70,15 +71,19 @@ export default function DashboardSidebar({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
 
-  let allNavItems;
-  if(user.role === 'parent') {
-    allNavItems = parentNavItems;
-  } else if (user.role === 'teacher') {
-    allNavItems = [...navItems, ...teacherNavItems];
-  } else if (user.role === 'admin') {
-    allNavItems = [...navItems, ...adminNavItems];
-  } else {
-    allNavItems = navItems;
+  let currentNavItems;
+  switch(user.role) {
+      case 'teacher':
+          currentNavItems = teacherNavItems;
+          break;
+      case 'admin':
+          currentNavItems = adminNavItems;
+          break;
+      case 'parent':
+          currentNavItems = parentNavItems;
+          break;
+      default:
+          currentNavItems = navItems;
   }
   
   return (
@@ -91,7 +96,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
       </div>
       <div className="flex flex-1 flex-col justify-between">
         <nav className="flex-1 space-y-1 p-4">
-          {allNavItems.map((item) => {
+          {currentNavItems.map((item) => {
             const isActive = (pathname.startsWith(item.href) && item.href !== "/dashboard") || 
                              pathname === item.href || 
                              (item.href === "/dashboard/games" && (pathname.startsWith("/dashboard/brain-lab") || pathname.startsWith("/dashboard/brain-quest")));
