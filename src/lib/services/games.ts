@@ -1,3 +1,4 @@
+
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -7,20 +8,29 @@ import {
   addDoc,
   Timestamp,
   getDoc,
-  doc
+  doc,
+  orderBy
 } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Game, GameScore, User } from '@/lib/types';
-import { games as mockGames } from '@/lib/data';
 
 const db = getFirestore(app);
 const gamesCollection = collection(db, 'games');
 const scoresCollection = collection(db, 'gameScores');
 
 export async function getGames(): Promise<Game[]> {
-    // Return mock games to ensure all games are visible.
-    // In a real production app, you would fetch from Firestore.
-    return Promise.resolve(mockGames);
+    const q = query(gamesCollection, orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
+    const games = await Promise.all(querySnapshot.docs.map(async (doc) => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            ...data,
+            startTime: (data.startTime as Timestamp).toDate(),
+            endTime: (data.endTime as Timestamp).toDate(),
+        } as Game;
+    }));
+    return games;
 }
 
 export async function getGameScores(): Promise<GameScore[]> {
@@ -56,17 +66,22 @@ export async function createGame(gameData: Omit<Game, 'id'>, user: User): Promis
             sudoName: user.sudoName,
             avatar: user.avatar,
         },
-        slug: gameData.title.toLowerCase().replace(/\s+/g, '-'),
+        slug: gameData.title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, ''),
+        startTime: Timestamp.fromDate(new Date(gameData.startTime)),
+        endTime: Timestamp.fromDate(new Date(gameData.endTime)),
         createdAt: Timestamp.now(),
     };
     const docRef = await addDoc(gamesCollection, newGameData);
     
-    const createdGame = {
+    const createdGame: Game = {
         id: docRef.id,
-        ...newGameData
-    } as Game;
-    
-    mockGames.push(createdGame);
+        ...gameData,
+        slug: newGameData.slug,
+        creator: newGameData.creator,
+        startTime: (newGameData.startTime as Timestamp).toDate(),
+        endTime: (newGameData.endTime as Timestamp).toDate(),
+        createdAt: newGameData.createdAt
+    };
 
     return createdGame;
 }

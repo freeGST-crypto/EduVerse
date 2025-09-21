@@ -14,17 +14,11 @@ import {
 } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Contest } from '@/lib/types';
-import { contests as mockContests } from '@/lib/data';
 
 const db = getFirestore(app);
 const contestsCollection = collection(db, 'contests');
 
 export async function getContests(): Promise<Contest[]> {
-    // Return mock data for now to ensure visibility
-    return Promise.resolve(mockContests);
-    
-    // In a real app, you would fetch from Firestore like this:
-    /*
     const q = query(contestsCollection, orderBy('startDate', 'desc'));
     const querySnapshot = await getDocs(q);
     return querySnapshot.docs.map(doc => {
@@ -36,7 +30,6 @@ export async function getContests(): Promise<Contest[]> {
             endDate: (data.endDate as Timestamp).toDate(),
         } as Contest;
     });
-    */
 }
 
 export async function createContest(contestData: Omit<Contest, 'id'>): Promise<Contest> {
@@ -64,10 +57,13 @@ export async function updateContest(contestId: string, contestData: Partial<Omit
     }
 
     await updateDoc(contestRef, dataToUpdate);
-    return {
-        id: contestId,
-        ...contestData,
-    } as Contest;
+    
+    // We need to return the full contest object, so we'll merge the existing and new data
+    const updatedContest = {
+        ...dataToUpdate,
+        id: contestId
+    }
+    return updatedContest as Contest;
 }
 
 export async function deleteContest(contestId: string): Promise<void> {

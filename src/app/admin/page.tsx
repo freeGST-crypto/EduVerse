@@ -22,14 +22,10 @@ import {
   pointsConfig as initialPointsConfig,
   coinUsageConfig as initialCoinUsageConfig,
   coinPackages as initialCoinPackages,
-  partners as mockPartners,
   users as mockUsers,
-  posts as mockPosts,
   comments as mockComments,
   teacherClasses as mockTeacherClasses,
-  games as mockGames,
   products as mockProducts,
-  contests as mockContests,
 } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,21 +48,21 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ContestDialog } from '@/components/contest-dialog';
 import { format } from 'date-fns';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { getPosts } from '@/lib/services/posts';
+import { getGames } from '@/lib/services/games';
+import { getPartners, savePartnerCourse, deletePartnerCourse, createPartner, updatePartner, deletePartner } from '@/lib/services/partners';
+import { getContests, createContest, updateContest, deleteContest } from '@/lib/services/contests';
 
-// MOCK DATA - in a real app this would be fetched from a service
+// MOCK DATA - some data remains mock for simplicity in the admin panel
 const MOCK_DATA = {
     flaggedContent: [
         { id: 'fc1', contentId: 'p3', contentType: 'video' as const, flaggedBy: { id: 'u3', name: 'Chloe Davis', sudoName: 'art_whiz', avatar: 'https://picsum.photos/seed/u3/100/100' }, reason: 'HARM_CATEGORY_HATE_SPEECH', timestamp: '1 day ago', status: 'pending' as const },
         { id: 'fc2', contentId: 'c1', contentType: 'comment' as const, flaggedBy: { id: 'u2', name: 'Benny Smith', sudoName: 'code_ninja', avatar: 'https://picsum.photos/seed/u2/100/100' }, reason: 'HARM_CATEGORY_HARASSMENT', timestamp: '2 hours ago', status: 'pending' as const }
     ],
-    posts: mockPosts,
     comments: mockComments,
     users: mockUsers,
     products: mockProducts,
     teacherClasses: mockTeacherClasses,
-    games: mockGames,
-    partners: mockPartners,
-    contests: mockContests
 }
 
 
@@ -79,13 +75,17 @@ export default function AdminPage() {
   const [coinUsageConfig, setCoinUsageConfig] = useState<CoinUsageConfig>(initialCoinUsageConfig);
   const [coinPackages, setCoinPackages] = useState<CoinPackage[]>(initialCoinPackages);
   
+  // Live Data States
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [games, setGames] = useState<Game[]>([]);
+  const [partners, setPartners] = useState<Partner[]>([]);
+  const [contests, setContests] = useState<Contest[]>([]);
+  
   // State for Partner Portal
-  const [partners, setPartners] = useState<Partner[]>(MOCK_DATA.partners as Partner[]);
-  const [currentPartnerId, setCurrentPartnerId] = useState<string | undefined>(MOCK_DATA.partners[0]?.slug);
-  const currentPartner = partners.find(p => p.slug === currentPartnerId);
+  const [currentPartnerId, setCurrentPartnerId] = useState<string | undefined>(undefined);
+  const currentPartner = partners.find(p => p.id === currentPartnerId);
 
   // State for Contests
-  const [contests, setContests] = useState<Contest[]>(MOCK_DATA.contests);
   const [isContestDialogOpen, setIsContestDialogOpen] = useState(false);
   const [contestToEdit, setContestToEdit] = useState<Contest | undefined>(undefined);
 
@@ -95,6 +95,25 @@ export default function AdminPage() {
   const [isPartnerDialogOpen, setIsPartnerDialogOpen] = useState(false);
   const [partnerToEdit, setPartnerToEdit] = useState<Partner | undefined>(undefined);
   const [isSeeding, setIsSeeding] = useState(false);
+
+  useEffect(() => {
+    async function fetchData() {
+        const [fetchedPosts, fetchedGames, fetchedPartners, fetchedContests] = await Promise.all([
+            getPosts({feedType: 'trending'}),
+            getGames(),
+            getPartners(),
+            getContests()
+        ]);
+        setPosts(fetchedPosts);
+        setGames(fetchedGames);
+        setPartners(fetchedPartners);
+        if (fetchedPartners.length > 0 && !currentPartnerId) {
+            setCurrentPartnerId(fetchedPartners[0].id);
+        }
+        setContests(fetchedContests);
+    }
+    fetchData();
+  }, [currentPartnerId]);
 
 
   const studentUsers = MOCK_DATA.users.filter(user => user.role === 'student');
@@ -146,7 +165,7 @@ export default function AdminPage() {
         const comment = MOCK_DATA.comments.find(c => c.id === item.contentId);
         return `Comment: "${comment?.text}"`;
     }
-    const post = MOCK_DATA.posts.find(p => p.id === item.contentId);
+    const post = posts.find(p => p.id === item.contentId);
     if (!post) return "Content not found";
     return `Post: "${post?.content.substring(0, 50)}..."`;
   }
@@ -201,12 +220,11 @@ export default function AdminPage() {
     setIsCourseDialogOpen(true);
   };
 
-  const handleDeleteCourse = (courseId: string) => {
-    setPartners(prevPartners => prevPartners.map(p => 
-        p.slug === currentPartnerId 
-        ? { ...p, featuredCourses: p.featuredCourses.filter(c => c.id !== courseId) } 
-        : p
-    ));
+  const handleDeleteCourse = async (courseId: string) => {
+    if (!currentPartner) return;
+    await deletePartnerCourse(currentPartner.id, courseId);
+    const updatedPartners = await getPartners();
+    setPartners(updatedPartners);
     toast({
         variant: 'destructive',
         title: 'Course Deleted',
@@ -214,21 +232,13 @@ export default function AdminPage() {
     })
   };
 
-  const handleSaveCourse = (courseData: Omit<PartnerCourse, 'id'>) => {
-    const partnerIndex = partners.findIndex(p => p.slug === currentPartnerId);
-    if(partnerIndex === -1) return;
-
-    if(courseToEdit) { // Editing existing course
-        const updatedCourses = currentPartner?.featuredCourses.map(c => 
-            c.id === courseToEdit.id ? { ...c, ...courseData } : c
-        ) ?? [];
-         setPartners(prev => prev.map(p => p.slug === currentPartnerId ? { ...p, featuredCourses: updatedCourses } : p));
-        toast({ title: "Course Updated", description: "Your course has been successfully updated."});
-    } else { // Adding new course
-         const newCourse: PartnerCourse = { ...courseData, id: `course-${Date.now()}`};
-         setPartners(prev => prev.map(p => p.slug === currentPartnerId ? { ...p, featuredCourses: [...p.featuredCourses, newCourse] } : p));
-         toast({ title: "Course Added", description: "Your new course has been listed."});
-    }
+  const handleSaveCourse = async (courseData: Omit<PartnerCourse, 'id'>) => {
+    if (!currentPartner) return;
+    const courseToSave: PartnerCourse = { ...courseToEdit, ...courseData, id: courseToEdit?.id || `course-${Date.now()}`};
+    await savePartnerCourse(currentPartner.id, courseToSave);
+    const updatedPartners = await getPartners();
+    setPartners(updatedPartners);
+    toast({ title: courseToEdit ? "Course Updated" : "Course Added" });
     setIsCourseDialogOpen(false);
   };
 
@@ -242,34 +252,30 @@ export default function AdminPage() {
     setIsPartnerDialogOpen(true);
   }
 
-  const handleDeletePartner = (partnerSlug: string) => {
+  const handleDeletePartner = async (partnerId: string) => {
     if (partners.length <= 1) {
         toast({ variant: 'destructive', title: "Cannot Delete", description: "You must have at least one partner." });
         return;
     }
-    const newPartners = partners.filter(p => p.slug !== partnerSlug)
+    await deletePartner(partnerId);
+    const newPartners = partners.filter(p => p.id !== partnerId)
     setPartners(newPartners);
-    if (currentPartnerId === partnerSlug) {
-        setCurrentPartnerId(newPartners[0]?.slug);
+    if (currentPartnerId === partnerId) {
+        setCurrentPartnerId(newPartners[0]?.id);
     }
     toast({ variant: 'destructive', title: "Partner Deleted", description: "The partner has been removed." });
   }
 
-  const handleSavePartner = (partnerData: Omit<Partner, 'slug' | 'featuredCourses' | 'coursesOffered' | 'studentsEnrolled'>) => {
-    if (partnerToEdit) { // Editing existing partner
-        setPartners(prev => prev.map(p => p.slug === partnerToEdit.slug ? { ...p, ...partnerData } : p));
-        toast({ title: "Partner Updated", description: `${partnerData.name} has been updated.` });
-    } else { // Adding new partner
-        const newPartner: Partner = {
-            ...partnerData,
-            slug: partnerData.name.toLowerCase().replace(/\s+/g, '-'),
-            featuredCourses: [],
-            coursesOffered: 0,
-            studentsEnrolled: 0,
-        };
-        setPartners(prev => [...prev, newPartner]);
-        toast({ title: "Partner Added", description: `${newPartner.name} is now an educational partner.` });
+  const handleSavePartner = async (partnerData: Omit<Partner, 'id' | 'slug' | 'featuredCourses' | 'coursesOffered' | 'studentsEnrolled'>) => {
+    if (partnerToEdit) {
+        await updatePartner(partnerToEdit.id, partnerData);
+        toast({ title: "Partner Updated" });
+    } else {
+        await createPartner(partnerData);
+        toast({ title: "Partner Added" });
     }
+    const updatedPartners = await getPartners();
+    setPartners(updatedPartners);
     setIsPartnerDialogOpen(false);
   };
 
@@ -331,20 +337,22 @@ export default function AdminPage() {
         setIsContestDialogOpen(true);
     }
 
-    const handleDeleteContest = (contestId: string) => {
+    const handleDeleteContest = async (contestId: string) => {
+        await deleteContest(contestId);
         setContests(prev => prev.filter(c => c.id !== contestId));
-        toast({ variant: 'destructive', title: "Contest Deleted", description: "The contest has been removed." });
+        toast({ variant: 'destructive', title: "Contest Deleted" });
     }
 
-    const handleSaveContest = (contestData: Omit<Contest, 'id'>) => {
+    const handleSaveContest = async (contestData: Omit<Contest, 'id'>) => {
         if (contestToEdit) {
-            setContests(prev => prev.map(c => c.id === contestToEdit.id ? { ...c, ...contestData } : c));
+            await updateContest(contestToEdit.id, contestData);
             toast({ title: "Contest Updated" });
         } else {
-            const newContest: Contest = { ...contestData, id: `contest-${Date.now()}`};
-            setContests(prev => [newContest, ...prev]);
+            await createContest(contestData);
             toast({ title: "Contest Created" });
         }
+        const updatedContests = await getContests();
+        setContests(updatedContests);
         setIsContestDialogOpen(false);
     }
   
@@ -513,7 +521,7 @@ export default function AdminPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {MOCK_DATA.games.map((game) => (
+                  {games.map((game) => (
                     <TableRow key={game.slug}>
                       <TableCell className="font-medium">{game.title}</TableCell>
                       <TableCell>
@@ -947,7 +955,7 @@ export default function AdminPage() {
                                         </SelectTrigger>
                                         <SelectContent>
                                             {partners.map(p => (
-                                            <SelectItem key={p.slug} value={p.slug}>{p.name}</SelectItem>
+                                            <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                                             ))}
                                         </SelectContent>
                                         </Select>
@@ -1019,13 +1027,13 @@ export default function AdminPage() {
                                         </TableHeader>
                                         <TableBody>
                                             {partners.map(p => (
-                                                <TableRow key={p.slug}>
+                                                <TableRow key={p.id}>
                                                     <TableCell className="font-medium">{p.name}</TableCell>
                                                     <TableCell>{p.featuredCourses.length}</TableCell>
                                                     <TableCell>
                                                         <div className="flex gap-2">
                                                             <Button variant="outline" size="sm" onClick={() => handleEditPartner(p)}><Edit className="mr-2 h-4 w-4"/> Edit</Button>
-                                                            <Button variant="destructive" size="sm" onClick={() => handleDeletePartner(p.slug)}><Trash2 className="mr-2 h-4 w-4"/> Delete</Button>
+                                                            <Button variant="destructive" size="sm" onClick={() => handleDeletePartner(p.id)}><Trash2 className="mr-2 h-4 w-4"/> Delete</Button>
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>
@@ -1089,7 +1097,7 @@ export default function AdminPage() {
                                                 : 'outline'
                                             }>{contest.status}</Badge>
                                         </TableCell>
-                                        <TableCell>{format(new Date(contest.startDate), 'PP')} - {format(new Date(contest.endDate), 'PP')}</TableCell>
+                                        <TableCell>{format(new Date(contest.startDate as Date), 'PP')} - {format(new Date(contest.endDate as Date), 'PP')}</TableCell>
                                         <TableCell>
                                              <div className="flex gap-2">
                                                 <Button variant="outline" size="sm" onClick={() => handleEditContest(contest)}><Edit className="mr-2 h-4 w-4"/> Edit</Button>

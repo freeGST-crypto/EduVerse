@@ -43,7 +43,7 @@ export async function getPartnerBySlug(slug: string): Promise<Partner | null> {
 }
 
 export async function createPartner(partnerData: Omit<Partner, 'id' | 'slug' | 'featuredCourses' | 'coursesOffered' | 'studentsEnrolled'>): Promise<Partner> {
-    const slug = partnerData.name.toLowerCase().replace(/\s+/g, '-');
+    const slug = partnerData.name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
     const newPartnerData = {
         ...partnerData,
         slug,
@@ -58,9 +58,15 @@ export async function createPartner(partnerData: Omit<Partner, 'id' | 'slug' | '
     };
 }
 
-export async function updatePartner(partnerId: string, partnerData: Partial<Omit<Partner, 'id'>>): Promise<Partner> {
+export async function updatePartner(partnerId: string, partnerData: Partial<Omit<Partner, 'id' | 'slug'>>): Promise<Partner> {
     const partnerRef = doc(db, 'partners', partnerId);
-    await updateDoc(partnerRef, partnerData);
+    
+    const dataToUpdate = { ...partnerData };
+    if(partnerData.name){
+        dataToUpdate.slug = partnerData.name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+    }
+
+    await updateDoc(partnerRef, dataToUpdate);
     const updatedDoc = await getDoc(partnerRef);
     return { id: updatedDoc.id, ...updatedDoc.data() } as Partner;
 }
@@ -77,15 +83,16 @@ export async function savePartnerCourse(partnerId: string, courseData: PartnerCo
     }
     
     const partner = partnerSnap.data() as Partner;
-    const existingCourseIndex = partner.featuredCourses.findIndex(c => c.id === courseData.id);
+    const featuredCourses = partner.featuredCourses || [];
+    const existingCourseIndex = featuredCourses.findIndex(c => c.id === courseData.id);
     
     let updatedCourses: PartnerCourse[];
     if (existingCourseIndex > -1) {
         // Update existing course
-        updatedCourses = partner.featuredCourses.map((c, index) => index === existingCourseIndex ? courseData : c);
+        updatedCourses = featuredCourses.map((c, index) => index === existingCourseIndex ? courseData : c);
     } else {
         // Add new course
-        updatedCourses = [...partner.featuredCourses, { ...courseData, id: `course-${Date.now()}` }];
+        updatedCourses = [...featuredCourses, { ...courseData, id: courseData.id || `course-${Date.now()}` }];
     }
     
     await updateDoc(partnerRef, { featuredCourses: updatedCourses });
@@ -100,7 +107,7 @@ export async function deletePartnerCourse(partnerId: string, courseId: string): 
         throw new Error("Partner not found");
     }
     const partner = partnerSnap.data() as Partner;
-    const updatedCourses = partner.featuredCourses.filter(c => c.id !== courseId);
+    const updatedCourses = (partner.featuredCourses || []).filter(c => c.id !== courseId);
     
     await updateDoc(partnerRef, { featuredCourses: updatedCourses });
     const updatedPartner = await getDoc(partnerRef);
