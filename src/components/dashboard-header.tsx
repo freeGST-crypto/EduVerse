@@ -35,6 +35,7 @@ import {
   Database,
   PlusCircle,
   Gem,
+  Swords,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
@@ -58,6 +59,7 @@ const navItems = [
     { href: "/dashboard/contests", icon: Trophy, label: "Contests" },
     { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
+    { href: "/dashboard/chess", icon: Swords, label: "Chess" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
     { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
     { href: "/dashboard/leaderboard", icon: Trophy, label: "Leadership Board" },

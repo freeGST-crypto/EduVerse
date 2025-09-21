@@ -24,6 +24,7 @@ import {
   Handshake,
   BrainCircuit,
   Map,
+  Swords,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ const navItems = [
     { href: "/dashboard/contests", icon: Trophy, label: "Contests" },
     { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
     { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
+    { href: "/dashboard/chess", icon: Swords, label: "Chess" },
     { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
     { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
     { href: "/dashboard/leaderboard", icon: Trophy, label: "Leadership Board" },
@@ -163,5 +165,3 @@ export default function DashboardSidebar({ user }: { user: User }) {
     </aside>
   );
 }
-
-    

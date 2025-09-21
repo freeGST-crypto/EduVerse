@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -361,6 +360,24 @@ export type ChessPuzzle = {
     difficulty: 'easy' | 'medium' | 'hard' | 'expert';
 };
 
+export type RealtimeChessGame = {
+    id: string;
+    players: {
+        white: string; // User ID
+        black: string | null; // User ID, null if waiting
+    };
+    playerInfo: {
+        [key: string]: Pick<User, 'id' | 'name' | 'sudoName' | 'avatar'>;
+    };
+    fen: string; // FEN string for board state
+    pgn: string; // PGN string for move history
+    status: 'waiting' | 'in_progress' | 'completed';
+    winner?: 'white' | 'black' | 'draw';
+    turn: 'w' | 'b';
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+};
+
 // ==============================
 // Classes & Tutors
 // ==============================
@@ -562,5 +579,3 @@ export type Contest = {
     venue?: string;
     location?: string;
 }
-
-    
