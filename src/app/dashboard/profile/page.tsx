@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { useState }d from "react";
+import { useState } from "react";
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
 import { User } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -180,3 +180,5 @@ export default function ProfilePage() {
     </Dialog>
   );
 }
+
+    
