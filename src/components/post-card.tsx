@@ -157,12 +157,12 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                 <CardContent className="space-y-4">
                     <p className="whitespace-pre-wrap">{post.content}</p>
                      {post.type === 'video' && post.videoUrl ? (
-                        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
-                            {post.videoUrl.includes('placehold.co') ? (
-                                <video src="https://www.w3schools.com/html/mov_bbb.mp4" className="h-full w-full" controls />
-                            ) : (
-                                <video src={post.videoUrl} className="h-full w-full" controls />
-                            )}
+                         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black flex items-center justify-center text-center">
+                            <Image src={post.videoUrl.includes('placehold.co') ? post.videoUrl : "https://placehold.co/600x400/000000/FFFFFF/png?text=Video+Upload"} alt="Video placeholder" fill className="object-cover opacity-50" />
+                            <div className="z-10 p-4 bg-black/50 rounded-lg">
+                                <h3 className="font-bold text-white">Video Upload Placeholder</h3>
+                                <p className="text-sm text-white/80">This is a placeholder. Full video upload requires Firebase Storage.</p>
+                            </div>
                         </div>
                     ) : post.type === 'qa' && post.imageUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg">
