@@ -17,9 +17,8 @@ export default function AdminLayout({
   const { user: currentUser, authLoading: loading } = useAuth();
   const router = useRouter();
 
-  // Determine if the current user should be treated as an admin.
-  // For this project, we'll grant admin rights to user 'user01'.
-  const isUserAdmin = currentUser?.role === 'admin' || currentUser?.id === 'user01';
+  // The current user is an admin if their role is 'admin'.
+  const isUserAdmin = currentUser?.role === 'admin';
 
   useEffect(() => {
     // This effect is now primarily for non-admin users who might land here.
