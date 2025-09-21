@@ -19,11 +19,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { createPost, getPosts } from '@/lib/services/posts';
 import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
-import { users as allUsers } from '@/lib/data';
 import { UserListDialog } from '@/components/user-list-dialog';
 import TrendingPosts from '@/components/trending-posts';
 import { ForYouFeed } from '@/components/for-you-feed';
 import { PeopleYouMayKnow } from '@/components/people-you-may-know';
+import { getAllUsers } from '@/lib/services/users';
 
 const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
@@ -41,10 +41,14 @@ export default function HomePage() {
   const [following, setFollowing] = useState<User[]>([]);
   
   useEffect(() => {
-    if (user) {
-        setFollowers(allUsers.filter(u => user.followers.includes(u.id)));
-        setFollowing(allUsers.filter(u => user.following.includes(u.id)));
+    const fetchUsers = async () => {
+        if (user) {
+            const allUsers = await getAllUsers();
+            setFollowers(allUsers.filter(u => user.followers.includes(u.id)));
+            setFollowing(allUsers.filter(u => user.following.includes(u.id)));
+        }
     }
+    fetchUsers();
   }, [user]);
 
   useEffect(() => {
