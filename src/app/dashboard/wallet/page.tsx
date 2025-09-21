@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User, Transaction, StudyRoom, Game } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +12,13 @@ import { ArrowDownCircle, ArrowUpCircle, BookOpen, Gamepad2, MessageSquare, Plus
 import { format, parseISO, formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { studyRooms as allStudyRooms, games as allGames, pointsConfig } from "@/lib/data";
+import { studyRooms as allStudyRooms, pointsConfig } from "@/lib/data";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { awardPoints } from "@/lib/points";
 import { functions } from "@/lib/firebase/client-app";
 import { httpsCallable } from "firebase/functions";
+import { getGames } from "@/lib/services/games";
 
 
 const earningActions = [
@@ -30,6 +31,15 @@ export default function WalletPage() {
   const { user, setUser: setAuthUser } = useAuth();
   const { toast } = useToast();
   const [functionLoading, setFunctionLoading] = useState(false);
+  const [allGames, setAllGames] = useState<Game[]>([]);
+
+  useEffect(() => {
+    async function fetchGames() {
+      const games = await getGames();
+      setAllGames(games);
+    }
+    fetchGames();
+  }, []);
 
   const handleEarnPoints = (source: string, points: number) => {
     if (!user || !setAuthUser) return;
