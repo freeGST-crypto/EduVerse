@@ -290,11 +290,12 @@ export type Game = {
   sequenceLevels?: SequenceLevel[];
   wordNinja?: WordNinjaLevel[];
   focusTaps?: FocusTapsLevel[];
+  chessPuzzle?: ChessPuzzle;
   startTime: Date;
   endTime: Date;
   entryFee?: number;
   prize?: string;
-  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle' | 'sequence' | 'word-ninja' | 'focus-taps';
+  type: 'quiz' | 'puzzle' | 'memory' | 'riddle' | 'brain' | 'spelling' | 'study' | 'forward' | 'database' | 'trophy' | 'clock' | 'tv' | 'award' | 'tongue-twister' | 'math-quiz' | 'logic-puzzle' | 'shape-puzzle' | 'sequence' | 'word-ninja' | 'focus-taps' | 'chess-puzzle';
   difficulty: 'easy' | 'medium' | 'hard';
   createdAt?: Date | Timestamp;
 };
@@ -346,6 +347,13 @@ export type FocusTapsLevel = {
     target: string; // LucideIcon name
     distractors: string[]; // array of LucideIcon names
 };
+
+export type ChessPuzzle = {
+    boardStateUrl: string; // URL to an image of the board
+    question: string;
+    options: string[]; // e.g., ["Qe7#", "Nf6#", "Rxa8#"]
+    correctAnswer: string;
+}
 
 // ==============================
 // Classes & Tutors

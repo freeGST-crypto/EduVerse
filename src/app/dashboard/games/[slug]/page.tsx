@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { notFound, useParams, useRouter, useSearchParams } from 'next/navigation';
 import { games } from '@/lib/data';
-import type { Game, LogicPuzzle, SequenceLevel, WordNinjaLevel } from '@/lib/types';
+import type { Game, LogicPuzzle, SequenceLevel, WordNinjaLevel, ChessPuzzle } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
+import Image from 'next/image';
 
 
 const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
@@ -99,14 +100,15 @@ export default function GamePage() {
             break;
         case 'quiz':
         case 'math-quiz':
-             if (game.questions) {
+        case 'chess-puzzle':
+             if (game.questions || game.chessPuzzle) {
                  initialState = {
                     currentQuestionIndex: 0,
                     selectedAnswer: null,
                     isAnswerCorrect: null,
                     score: 0,
-                    // Shuffle questions for replayability
-                    shuffledQuestions: shuffleArray(game.questions)
+                    shuffledQuestions: game.questions ? shuffleArray(game.questions) : null,
+                    puzzle: game.chessPuzzle ? game.chessPuzzle : null
                 };
              }
             break;
@@ -286,7 +288,18 @@ export default function GamePage() {
   // Quiz Game Handlers
   const handleSelectAnswer = (option: string) => {
       if(gameState.isAnswerCorrect !== null) return;
-      const isCorrect = option === gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
+      
+      let isCorrect = false;
+      let correctAnswer = '';
+
+      if (game?.type === 'chess-puzzle' && gameState.puzzle) {
+          isCorrect = option === gameState.puzzle.correctAnswer;
+          correctAnswer = gameState.puzzle.correctAnswer;
+      } else if (gameState.shuffledQuestions) {
+          isCorrect = option === gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
+          correctAnswer = gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
+      }
+
       setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect, score: p.score + (isCorrect ? 1 : 0)}));
       if (isCorrect) {
           handleSubmit(10, "answering a question correctly");
@@ -294,6 +307,12 @@ export default function GamePage() {
   }
 
   const handleNextQuestion = () => {
+    if (game?.type === 'chess-puzzle') {
+         toast({ title: `Puzzle Finished!`, description: `You scored ${gameState.score}/1.` });
+         handleGameCompletion();
+         return;
+    }
+
       if(gameState.shuffledQuestions && gameState.currentQuestionIndex < gameState.shuffledQuestions.length - 1) {
           setGameState((p:any) => ({...p, currentQuestionIndex: p.currentQuestionIndex + 1, selectedAnswer: null, isAnswerCorrect: null}));
       } else {
@@ -474,7 +493,7 @@ export default function GamePage() {
                         <Button onClick={() => handleSubmit(25, "completing the tongue-twister challenge")} size="lg" className="bg-green-600 hover:bg-green-700">
                            <Upload className="mr-2 h-5 w-5" /> Submit & Earn Points
                         </Button>
-                         <Button onClick={handleNextTwister} size="lg" variant="outline">
+                         <Button onClick={handleNextRiddle} size="lg" variant="outline">
                            <RotateCcw className="mr-2 h-5 w-5" /> Try Next Twister
                         </Button>
                     </>
@@ -637,7 +656,55 @@ export default function GamePage() {
                     </div>
                 )}
              </div>
-        )
+        );
+        case 'chess-puzzle':
+            const puzzleData = gameState.puzzle;
+            if (!puzzleData) return <p>Chess puzzle not found.</p>;
+            const isPuzzleOver = gameState.selectedAnswer !== null;
+
+            return (
+                 <div className="space-y-6 max-w-2xl mx-auto">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Chess Puzzle</CardTitle>
+                            <CardDescription className="text-lg pt-2">{puzzleData.question}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="aspect-square relative w-full max-w-sm mx-auto">
+                                <Image src={puzzleData.boardStateUrl} alt="Chess board state" layout="fill" className="rounded-md" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                {puzzleData.options.map(option => (
+                                    <Button 
+                                        key={option}
+                                        variant="outline"
+                                        size="lg"
+                                        className={cn("h-auto py-4 whitespace-normal",
+                                            gameState.selectedAnswer === option && gameState.isAnswerCorrect === true && "bg-green-100 border-green-500",
+                                            gameState.selectedAnswer === option && gameState.isAnswerCorrect === false && "bg-red-100 border-red-500",
+                                        )}
+                                        onClick={() => handleSelectAnswer(option)}
+                                        disabled={gameState.selectedAnswer !== null}
+                                    >
+                                        {option}
+                                    </Button>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                    {gameState.selectedAnswer !== null && (
+                        <div className="text-center">
+                            <Alert variant={gameState.isAnswerCorrect ? 'default' : 'destructive'}>
+                                <AlertTitle>{gameState.isAnswerCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
+                                {!gameState.isAnswerCorrect && <AlertDescription>The correct answer was: <strong>{puzzleData.correctAnswer}</strong></AlertDescription>}
+                            </Alert>
+                            <Button onClick={handleNextQuestion} size="lg" className="mt-4">
+                               {isPuzzleOver ? "Finish Puzzle" : "Next Puzzle"}
+                            </Button>
+                        </div>
+                    )}
+                 </div>
+            )
     
     case 'logic-puzzle':
         const puzzle = game.logicPuzzle;

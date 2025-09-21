@@ -75,7 +75,7 @@ const subjects = [
   { value: 'games & challenges', label: 'Games & Challenges'},
 ];
 
-const entertainmentCategories = ['Mini Skits', 'Dance', 'Music', 'Magic', 'Comedy', 'Puppet Shows', 'Storytelling', 'Tongue Twister Challenge'];
+const entertainmentCategories = ['Mini Skits', 'Dance', 'Music', 'Magic', 'Comedy', 'Puppet Shows', 'Storytelling', 'Tongue Twister Challenge', 'Fitness Challenge'];
 const artCategories = ['Painting', 'Sketching', 'Digital Art', 'DIY Craft', 'Art Attack'];
 
 

@@ -190,6 +190,8 @@ function getGameIcon(type: Game['type']): LucideIcon {
         return Swords;
     case 'focus-taps':
         return Focus;
+    case 'chess-puzzle':
+        return BrainCircuit;
     default:
       return Brain;
   }
@@ -257,6 +259,8 @@ export default function BrainGamesPage() {
     }, {})
   );
 
+  const eSportsGames = games.filter(g => g.type === 'word-ninja' || g.type === 'focus-taps' || g.type === 'chess-puzzle');
+
   if (loading || !currentUser) {
     return (
         <div className="space-y-6">
@@ -298,6 +302,37 @@ export default function BrainGamesPage() {
             ))}
           </div>
         </section>
+
+        <section>
+          <h2 className="text-2xl font-bold mb-4">E-Sports Arena</h2>
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {eSportsGames.map((game) => {
+                  const Icon = getGameIcon(game.type);
+                  return (
+                    <Card key={game.id}>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Icon className="w-5 h-5" /> {game.title}
+                        </CardTitle>
+                        <CardDescription>{game.description}</CardDescription>
+                      </CardHeader>
+                       <CardContent>
+                        <Countdown
+                          startTime={new Date(game.startTime as Date)}
+                          endTime={new Date(game.endTime as Date)}
+                        />
+                      </CardContent>
+                      <CardFooter>
+                        <Button asChild>
+                          <Link href={`/dashboard/games/${game.slug}`}>Play</Link>
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+          </div>
+        </section>
+
 
         <section>
           <h2 className="text-2xl font-bold mb-4">Community Games & Quizzes</h2>

@@ -32,7 +32,7 @@ import { ScrollArea } from './ui/scroll-area';
 const gameFormSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
   description: z.string().min(10, 'Description must be at least 10 characters long.'),
-  type: z.enum(['quiz', 'puzzle', 'memory', 'riddle', 'brain', 'spelling', 'study', 'forward', 'database', 'trophy', 'clock', 'tv', 'award', 'math-quiz', 'logic-puzzle', 'shape-puzzle', 'sequence', 'word-ninja', 'focus-taps']),
+  type: z.enum(['quiz', 'puzzle', 'memory', 'riddle', 'brain', 'spelling', 'study', 'forward', 'database', 'trophy', 'clock', 'tv', 'award', 'math-quiz', 'logic-puzzle', 'shape-puzzle', 'sequence', 'word-ninja', 'focus-taps', 'chess-puzzle']),
   startTime: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   endTime: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   questions: z.array(z.object({
@@ -137,6 +137,7 @@ export function CreateGameDialog({ onCreateGame }: CreateGameDialogProps) {
                         <SelectItem value="quiz">Quiz</SelectItem>
                         <SelectItem value="math-quiz">Math Quiz</SelectItem>
                         <SelectItem value="puzzle">Puzzle</SelectItem>
+                        <SelectItem value="chess-puzzle">Chess Puzzle</SelectItem>
                         <SelectItem value="brain">Brain Teaser</SelectItem>
                         <SelectItem value="spelling">Spelling Bee</SelectItem>
                     </SelectContent>

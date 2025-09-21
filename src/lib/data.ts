@@ -1,5 +1,5 @@
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel, Contest } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel, Contest, ChessPuzzle } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -422,6 +422,13 @@ const focusTapsLevels: FocusTapsLevel[] = [
     { duration: 25, spawnRate: 2.5, target: 'Triangle', distractors: ['Star', 'Circle', 'Square', 'Heart'] },
 ];
 
+const chessPuzzleData: ChessPuzzle = {
+    boardStateUrl: 'https://picsum.photos/seed/chess1/400/400',
+    question: "White to move. Find the checkmate in one move.",
+    options: ["Qe7#", "Nf6#", "Rxa8#", "Bh6#"],
+    correctAnswer: "Qe7#",
+};
+
 
 export let games: Game[] = [
     { 
@@ -640,7 +647,20 @@ export let games: Game[] = [
         endTime: new Date(Date.now() + 60 * 60 * 1000),
         creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
         focusTaps: focusTapsLevels,
-    }
+    },
+    {
+        id: 'game16',
+        gameId: 'game16',
+        title: 'Chess: Mate in One',
+        type: 'chess-puzzle',
+        difficulty: 'medium',
+        slug: 'chess-mate-in-one',
+        description: 'Find the winning move in this classic chess puzzle.',
+        startTime: new Date(Date.now() - 1 * 60 * 1000),
+        endTime: new Date(Date.now() + 60 * 60 * 1000),
+        creator: {id: 'child03', name: 'Arjun Verma', sudoName: 'Arjun_Codes', avatar: 'https://picsum.photos/seed/child03/200/200'},
+        chessPuzzle: chessPuzzleData,
+    },
 ];
 
 export const rewards: Reward[] = [
@@ -883,9 +903,9 @@ export const contests: Contest[] = [
         title: 'Online Chess Championship',
         description: 'Compete with the brightest minds in the ultimate game of strategy.',
         icon: 'Brain',
-        status: 'Upcoming',
-        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7),
-        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 9),
+        status: 'Ongoing',
+        startDate: new Date(),
+        endDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
         eligibility: 'All students.',
         prizes: 'Winner gets 2,000 Coins and the "Chess Master" badge.',
         terms: 'All games will be timed (10 minutes per player). Fair play is required.'
@@ -909,6 +929,7 @@ export const contests: Contest[] = [
     
 
     
+
 
 
 

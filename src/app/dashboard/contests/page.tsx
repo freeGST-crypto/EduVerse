@@ -18,6 +18,7 @@ import {
   LocateIcon,
   Calendar,
   Info,
+  Brain,
 } from 'lucide-react';
 import Link from 'next/link';
 import { contests as allContests } from '@/lib/data';
@@ -63,6 +64,45 @@ export default function ContestsPage() {
                 </div>
             </section>
             
+            {onlineContests.length > 0 && (
+                <section>
+                    <h2 className="text-2xl font-bold mb-4">Online E-Sports & Tournaments</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {onlineContests.map(event => (
+                            <Card key={event.id}>
+                                <CardHeader>
+                                    <div className="flex justify-between items-start">
+                                        <CardTitle className='flex items-center gap-2'>
+                                            {event.icon === 'Brain' ? <Brain/> : <Trophy/>}
+                                            {event.title}
+                                        </CardTitle>
+                                        <Badge variant={event.status === 'Upcoming' ? 'default' : 'secondary'}>{event.status}</Badge>
+                                    </div>
+                                    <CardDescription>{event.description}</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3 text-sm">
+                                    <div className="flex items-center gap-2">
+                                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                                        <span>{format(new Date(event.startDate), 'PP')} - {format(new Date(event.endDate), 'PP')}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Info className="h-4 w-4 text-muted-foreground" />
+                                        <span>Eligibility: {event.eligibility}</span>
+                                    </div>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button asChild className="w-full">
+                                        <Link href={event.title.includes('Chess') ? '/dashboard/games/chess-mate-in-one' : '/dashboard/games'}>
+                                            Register & Play
+                                        </Link>
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             {offlineEvents.length > 0 && (
                 <section>
                     <h2 className="text-2xl font-bold mb-4">Offline Sports & Events</h2>
