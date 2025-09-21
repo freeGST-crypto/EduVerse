@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookCopy, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase/client-app";
 import { 
   signInWithEmailAndPassword, 
   GoogleAuthProvider, 
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   User as FirebaseUser,
 } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -47,6 +48,24 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        const checkRedirect = async () => {
+            try {
+                setLoading(true);
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    handleSuccess(result.user);
+                } else {
+                    setLoading(false);
+                }
+            } catch (error) {
+                handleError(error);
+            }
+        };
+        checkRedirect();
+    }, []);
+
+
     const handleSuccess = (user: FirebaseUser) => {
         setLoading(false);
         toast({
@@ -79,12 +98,9 @@ export default function LoginPage() {
     const handleGoogleLogin = async () => {
         setLoading(true);
         const provider = new GoogleAuthProvider();
-        try {
-            const result = await signInWithPopup(auth, provider);
-            handleSuccess(result.user);
-        } catch (error) {
-            handleError(error);
-        }
+        // We use signInWithRedirect instead of signInWithPopup to avoid popup blockers.
+        await signInWithRedirect(auth, provider);
+        // The result is handled by the useEffect hook after the redirect.
     }
 
   return (
