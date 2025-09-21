@@ -23,15 +23,19 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    // This layout should only handle redirects for the /dashboard path, not /admin
-    if (pathname.startsWith('/admin')) return;
+    if (!isClient || loading) return;
 
-    if (isClient && !loading && !currentUser) {
+    // Redirect unauthenticated users to login
+    if (!currentUser) {
       router.push("/login");
+      return;
     }
     
-    // Redirect parents to their specific dashboard
-    if (isClient && !loading && currentUser?.role === 'parent' && !pathname.startsWith('/dashboard/parent') && pathname !== '/dashboard/wallet' && !pathname.startsWith('/dashboard/parental-controls')) {
+    // Redirect parents to their specific dashboard if they are on a non-parent page
+    const isParent = currentUser.role === 'parent';
+    const isAllowedParentPage = pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet' || pathname.startsWith('/dashboard/parental-controls');
+
+    if (isParent && !isAllowedParentPage) {
         router.push('/dashboard/parent');
     }
 
@@ -49,6 +53,16 @@ export default function DashboardLayout({
       </div>
     );
   }
+  
+  // Prevent rendering student layout for parents while redirecting
+  if (currentUser.role === 'parent' && !(pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet' || pathname.startsWith('/dashboard/parental-controls'))) {
+     return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex min-h-screen w-full">
