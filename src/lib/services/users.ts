@@ -1,39 +1,73 @@
-// Placeholder for users service
-import { users as mockUsers } from '@/lib/data';
+// This service now uses real Firestore queries.
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc } from 'firebase/firestore';
+import { app } from '@/lib/firebase/client-app';
 import type { Tutor, User } from '@/lib/types';
+import { users as mockUsers } from '@/lib/data'; // for fallback
+
+const db = getFirestore(app);
+const usersCollection = collection(db, 'users');
 
 export async function getUserProfile(uid: string): Promise<User | null> {
     console.log(`Fetching profile for UID: ${uid}`);
-    const user = mockUsers.find(u => u.id === uid);
-    if (user) {
-        return Promise.resolve(user);
+    const userDocRef = doc(db, 'users', uid);
+    const userDocSnap = await getDoc(userDocRef);
+
+    if (userDocSnap.exists()) {
+        const data = userDocSnap.data();
+        // Convert Timestamps to ISO strings
+        const safeData = JSON.parse(JSON.stringify(data, (key, value) => {
+            if (value && value.seconds !== undefined) {
+                return new Date(value.seconds * 1000).toISOString();
+            }
+            return value;
+        }));
+        return { id: userDocSnap.id, ...safeData } as User;
+    } else {
+        // If user exists in Firebase Auth but not in Firestore, create their profile
+        // This is a common scenario for first-time sign-ins with Google
+        console.warn(`User profile for UID ${uid} not found in Firestore. A default profile might be created.`);
+        // For this app, we will rely on the seeding function to have created users.
+        // In a real app, you would create a default user document here.
+        const fallbackUser = mockUsers.find(u => u.id === uid) || mockUsers[0];
+        return fallbackUser;
     }
-    // As a fallback for this simulation, let's find the first student
-    // if the UID doesn't match, to ensure the app doesn't break
-    const fallbackUser = mockUsers.find(u => u.role === 'student');
-    return Promise.resolve(fallbackUser || null);
 }
 
 export async function getTutors(): Promise<Tutor[]> {
-  // In a real app, this would fetch from Firestore and filter for tutors
-  const tutors = mockUsers.filter(u => u.willing_to_tutor).map(u => ({
-      id: u.id,
-      userId: u.id,
-      bio: `Experienced ${u.role} in ${u.subjects?.join(', ') || 'various subjects'}.`,
-      subjects: u.subjects || ['Mathematics', 'Physics', 'Chemistry'],
-      rating: 4.5,
-      reviews: 10,
-      price_per_hour: u.role === 'teacher' ? 500 : 150,
-      name: u.name,
-      sudoName: u.sudoName,
-      avatar: u.avatar,
-      role: u.role,
-      class: u.class,
-  }));
-  return Promise.resolve(tutors as unknown as Tutor[]);
+  const q = query(usersCollection, where('willing_to_tutor', '==', true));
+  const querySnapshot = await getDocs(q);
+
+  const tutors = querySnapshot.docs.map(doc => {
+      const u = doc.data() as User;
+      return {
+          id: doc.id,
+          userId: doc.id,
+          bio: u.bio || `Experienced ${u.role} in ${u.subjects?.join(', ') || 'various subjects'}.`,
+          subjects: u.subjects || ['Mathematics', 'Physics', 'Chemistry'],
+          rating: 4.5, // Placeholder
+          reviews: 10, // Placeholder
+          price_per_hour: u.role === 'teacher' ? 500 : 150,
+          name: u.name,
+          sudoName: u.sudoName,
+          avatar: u.avatar,
+          role: u.role,
+          class: u.class,
+          isVerified: u.isVerified
+      } as Tutor;
+  });
+
+  return Promise.resolve(tutors);
 }
 
 export async function createTutor(data: Omit<Tutor, 'id' |'userId' | 'name' | 'sudoName' | 'avatar' | 'role' | 'class' | 'rating' | 'reviews'>, user: User): Promise<Tutor> {
+    const userDocRef = doc(db, 'users', user.id);
+    
+    await updateDoc(userDocRef, {
+        willing_to_tutor: true,
+        subjects: data.subjects,
+        bio: data.bio
+    });
+
     const newTutor: Tutor = {
         id: user.id,
         userId: user.id,
@@ -47,13 +81,13 @@ export async function createTutor(data: Omit<Tutor, 'id' |'userId' | 'name' | 's
         ...data,
     };
     
-    const userIndex = mockUsers.findIndex(u => u.id === user.id);
-    if (userIndex !== -1) {
-        mockUsers[userIndex].willing_to_tutor = true;
-        mockUsers[userIndex].subjects = data.subjects;
-    }
-    
-    // In a real app we'd likely store tutors in a separate collection
-    // For this mock, we just return the newly created tutor object.
     return Promise.resolve(newTutor);
+}
+
+export async function getChatRecipients(): Promise<Pick<User, 'id' | 'name' | 'sudoName' | 'avatar'>[]> {
+    const querySnapshot = await getDocs(query(usersCollection, limit(50)));
+    return querySnapshot.docs.map(doc => {
+        const u = doc.data();
+        return { id: doc.id, name: u.name, sudoName: u.sudoName, avatar: u.avatar };
+    });
 }

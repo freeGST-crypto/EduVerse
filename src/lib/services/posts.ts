@@ -1,102 +1,156 @@
-
-// Placeholder for posts service
-import { posts as mockPosts, users, comments as mockComments } from '@/lib/data';
+// This service now uses real Firestore queries.
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  arrayUnion,
+  arrayRemove,
+  increment,
+  Timestamp,
+  orderBy,
+  limit,
+  getDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import { app } from '@/lib/firebase/client-app';
+import { users as mockUsers } from '@/lib/data'; // Keep for author info fallback for now
 import type { Post, User, Comment } from '@/lib/types';
-import { Timestamp } from 'firebase/firestore';
 import { moderateContent } from '@/ai/flows/content-moderation-flow';
 import { recommendPosts } from '@/ai/flows/recommend-posts-flow';
 import { evaluateContent } from '@/ai/flows/evaluate-content-flow';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
+import { getChatRecipients, getUserProfile } from './users';
+
+const db = getFirestore(app);
+const postsCollection = collection(db, 'posts');
+const commentsCollection = collection(db, 'comments');
+const usersCollection = collection(db, 'users');
 
 type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
 
 interface GetPostsOptions {
-    feedType?: FeedType;
-    userId?: string;
-    following?: string[];
-    interests?: string[];
-    subject?: string;
+  feedType?: FeedType;
+  userId?: string;
+  following?: string[];
+  interests?: string[];
+  subject?: string;
 }
 
-const getFullPostDetails = (post: Post): Post => {
-    const author = users.find(u => u.id === post.authorId);
-    const comments = mockComments.filter(c => c.postId === post.id).map(comment => {
-        const commentAuthor = users.find(u => u.id === comment.authorId);
-        return {
-            ...comment,
+const getFullPostDetails = async (postDoc: any): Promise<Post> => {
+    const postData = postDoc.data();
+    const postId = postDoc.id;
+
+    // Fetch author info
+    let authorInfo: any = { id: postData.authorId, name: 'Unknown', sudoName: 'unknown', avatar: '' };
+    if (postData.authorId) {
+        const authorSnap = await getDoc(doc(db, "users", postData.authorId));
+        if (authorSnap.exists()) {
+            const authorData = authorSnap.data();
+            authorInfo = {
+                id: authorSnap.id,
+                name: authorData.name,
+                sudoName: authorData.sudoName,
+                avatar: authorData.avatar
+            };
+        }
+    }
+    
+    // Fetch comments
+    const commentsQuery = query(commentsCollection, where('postId', '==', postId), orderBy('timestamp', 'desc'));
+    const commentsSnap = await getDocs(commentsQuery);
+    const comments: Comment[] = [];
+    for (const commentDoc of commentsSnap.docs) {
+        const commentData = commentDoc.data();
+        const commentAuthorSnap = await getDoc(doc(db, "users", commentData.authorId));
+        const commentAuthorData = commentAuthorSnap.data();
+        comments.push({
+            id: commentDoc.id,
+            ...commentData,
             authorInfo: {
-                id: commentAuthor?.id || '',
-                name: commentAuthor?.name || 'Unknown',
-                sudoName: commentAuthor?.sudoName || 'unknown',
-                avatar: commentAuthor?.avatar || '',
+                id: commentAuthorSnap.id,
+                name: commentAuthorData?.name || 'Unknown',
+                sudoName: commentAuthorData?.sudoName || 'unknown',
+                avatar: commentAuthorData?.avatar || '',
             }
-        };
-    });
+        } as Comment);
+    }
+    
     return {
-        ...post,
-        authorInfo: {
-            id: author?.id || '',
-            name: author?.name || 'Unknown',
-            sudoName: author?.sudoName || 'unknown',
-            avatar: author?.avatar || '',
-        },
-        comments: comments,
-        likes: post.likes || [],
-        commentsCount: comments.length,
-        shares: post.shares || 0,
-        isFlagged: post.isFlagged || false,
-        reports: post.reports || 0,
-    };
+        id: postId,
+        ...postData,
+        authorInfo,
+        comments,
+        likes: postData.likes || [],
+        commentsCount: postData.commentsCount || 0,
+        shares: postData.shares || 0,
+        isFlagged: postData.isFlagged || false,
+        reports: postData.reports || 0,
+        timestamp: (postData.timestamp as Timestamp)?.toDate().toISOString() || new Date().toISOString(),
+        createdAt: postData.createdAt,
+        updatedAt: postData.updatedAt
+    } as Post;
 };
+
 
 export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
     const { feedType = 'trending', userId, following = [], interests = [], subject } = options;
 
-    let filteredPosts: Post[] = [];
-
+    let q;
     switch (feedType) {
         case 'following':
-            filteredPosts = mockPosts.filter(p => following.includes(p.authorId));
+            if (following.length === 0) return [];
+            q = query(postsCollection, where('authorId', 'in', following), orderBy('timestamp', 'desc'), limit(50));
             break;
         case 'for-you':
-             if (userId) {
-                const user = users.find(u => u.id === userId);
-                if(user) {
-                     const allPostsWithDetails = mockPosts.map(getFullPostDetails);
-                    const recommendedPostIds = await recommendPosts({
-                        user: { id: user.id, interests: user.subjects || [], grade: user.grade || 0 },
-                        posts: allPostsWithDetails.map(p => ({ id: p.id, content: p.content, subject: p.subject, authorId: p.authorId })),
-                    });
-                    const postMap = new Map(allPostsWithDetails.map(p => [p.id, p]));
-                    filteredPosts = recommendedPostIds.map(id => postMap.get(id)).filter(Boolean) as Post[];
-                } else {
-                    filteredPosts = [];
-                }
-            } else {
-                filteredPosts = [];
-            }
-            break;
+             if (!userId) return [];
+             const user = await getUserProfile(userId);
+             if (!user) return [];
+             
+             // Fetch a broad set of recent posts to recommend from
+             const recentPostsQuery = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
+             const postsSnapshot = await getDocs(recentPostsQuery);
+             const allPostsForReco = postsSnapshot.docs.map(d => ({id: d.id, ...d.data()})) as Post[];
+
+             const recommendedPostIds = await recommendPosts({
+                 user: { id: user.id, interests: user.subjects || [], grade: user.grade || 0 },
+                 posts: allPostsForReco.map(p => ({ id: p.id, content: p.content, subject: p.subject, authorId: p.authorId })),
+             });
+
+             const recommendedPosts = await Promise.all(
+                recommendedPostIds.slice(0, 20).map(id => getDoc(doc(db, 'posts', id)))
+             );
+             
+             return Promise.all(recommendedPosts.map(getFullPostDetails));
+
         case 'subject':
-            if (subject) {
-                 filteredPosts = mockPosts.filter(p => p.subject && p.subject.toLowerCase() === subject.toLowerCase());
-            }
+            q = subject
+                ? query(postsCollection, where('subject', '==', subject), orderBy('timestamp', 'desc'), limit(50))
+                : query(postsCollection, orderBy('timestamp', 'desc'), limit(50));
             break;
         case 'trending':
         default:
-             // Simple "trending" logic: sort by likes + comments
-            filteredPosts = [...mockPosts].sort((a, b) => {
-                const scoreA = (Array.isArray(a.likes) ? a.likes.length : 0) + (a.commentsCount || 0);
-                const scoreB = (Array.isArray(b.likes) ? b.likes.length : 0) + (b.commentsCount || 0);
-                return scoreB - scoreA;
-            });
+            // Simple "trending": sort by a score of likes + comments. Firestore can't do this directly.
+            // So we fetch recent posts and sort client-side. A better approach would be a scheduled function
+            // to calculate a trend score.
+            q = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
             break;
     }
     
-    const enrichedPosts = feedType === 'for-you' ? filteredPosts : filteredPosts.map(getFullPostDetails);
+    const querySnapshot = await getDocs(q);
+    const posts = await Promise.all(querySnapshot.docs.map(getFullPostDetails));
+
+    if (feedType === 'trending') {
+        return posts.sort((a, b) => (b.likes.length + b.commentsCount) - (a.likes.length + a.commentsCount));
+    }
     
-    // Always sort by date as the final step
-    return Promise.resolve(enrichedPosts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+    return posts;
 }
 
 const extractHashtags = (content: string): string[] => {
@@ -109,7 +163,7 @@ const extractHashtags = (content: string): string[] => {
 }
 
 export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>, user: User): Promise<Post> {
-  const now = new Date();
+  const now = Timestamp.now();
   const tags = extractHashtags(postData.content);
 
   const moderationResult = await moderateContent({ text: postData.content });
@@ -118,7 +172,7 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
       return Promise.reject(new Error(moderationResult.reason));
   }
 
-  // Evaluate content quality for bonus points
+  // Award points - this is a simulation. A real app would use a Firebase Function.
   const qualityResult = await evaluateContent({ text: postData.content });
   const basePoints = postData.type === 'video' ? pointsConfig.createVideoPost : pointsConfig.askQuestion;
   const bonusPoints = Math.round(basePoints * qualityResult.qualityScore);
@@ -126,21 +180,12 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
       awardPoints(user.id, bonusPoints, `high-quality ${postData.type} bonus`);
   }
 
-
-  const newPost: Post = {
+  const newPostData = {
     ...postData,
-    id: `post${now.getTime()}`,
-    postId: `post${now.getTime()}`,
     authorId: user.id,
-    authorInfo: {
-        id: user.id,
-        name: user.name,
-        sudoName: user.sudoName,
-        avatar: user.avatar,
-    },
-    timestamp: now.toISOString(),
-    createdAt: Timestamp.fromDate(now),
-    updatedAt: Timestamp.fromDate(now),
+    timestamp: now,
+    createdAt: now,
+    updatedAt: now,
     likes: [],
     comments: [],
     shares: 0,
@@ -150,45 +195,41 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     isFlagged: moderationResult.isFlagged,
     flagReason: moderationResult.reason
   };
-  // In a real app, this would save to Firestore
-  mockPosts.unshift(newPost as any);
-  return Promise.resolve(getFullPostDetails(newPost));
+
+  const docRef = await addDoc(postsCollection, newPostData);
+  const newPostSnap = await getDoc(docRef);
+
+  return getFullPostDetails(newPostSnap);
 }
 
 export async function updatePost(postData: Post): Promise<Post> {
-    const postIndex = mockPosts.findIndex(p => p.id === postData.id);
-    if (postIndex === -1) {
-        throw new Error("Post not found");
-    }
-    const updatedPost = {
-        ...mockPosts[postIndex],
-        ...postData,
-        updatedAt: Timestamp.now()
-    }
-    mockPosts[postIndex] = updatedPost;
-    return Promise.resolve(getFullPostDetails(updatedPost));
+    const postRef = doc(db, 'posts', postData.id);
+    const updateData = {
+        content: postData.content,
+        subject: postData.subject,
+        updatedAt: Timestamp.now(),
+    };
+    await updateDoc(postRef, updateData);
+    const updatedSnap = await getDoc(postRef);
+    return getFullPostDetails(updatedSnap);
 }
 
 export async function deletePost(postId: string): Promise<boolean> {
-    const postIndex = mockPosts.findIndex(p => p.id === postId);
-    if (postIndex > -1) {
-        mockPosts.splice(postIndex, 1);
-        return true;
-    }
-    return false;
+    const postRef = doc(db, 'posts', postId);
+    await deleteDoc(postRef);
+    return true;
 }
 
 export async function likePost(postId: string, userId: string): Promise<boolean> {
-    const post = mockPosts.find(p => p.id === postId);
-    if (post) {
-        if (!Array.isArray(post.likes)) {
-            post.likes = [];
-        }
-        const userIndex = post.likes.indexOf(userId);
-        if (userIndex > -1) {
-            post.likes.splice(userIndex, 1);
+    const postRef = doc(db, 'posts', postId);
+    const postSnap = await getDoc(postRef);
+    if (postSnap.exists()) {
+        const postData = postSnap.data();
+        const likes = postData.likes || [];
+        if (likes.includes(userId)) {
+            await updateDoc(postRef, { likes: arrayRemove(userId) });
         } else {
-            post.likes.push(userId);
+            await updateDoc(postRef, { likes: arrayUnion(userId) });
         }
         return true;
     }
@@ -196,78 +237,75 @@ export async function likePost(postId: string, userId: string): Promise<boolean>
 }
 
 export async function addComment(postId: string, userId: string, text: string): Promise<Comment> {
-    const user = users.find(u => u.id === userId);
-    if (!user) throw new Error("User not found");
+    const userSnap = await getDoc(doc(db, 'users', userId));
+    if (!userSnap.exists()) throw new Error("User not found");
+    const user = userSnap.data();
 
     const moderationResult = await moderateContent({ text });
-
     if (moderationResult.isFlagged) {
-        return Promise.resolve({
+         return Promise.resolve({
             id: `comment-flagged-${Date.now()}`,
             commentId: `comment-flagged-${Date.now()}`,
             postId,
             authorId: userId,
             text,
             timestamp: new Date().toISOString(),
-            authorInfo: { id: user.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar },
+            authorInfo: { id: userSnap.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar },
             isFlagged: true,
             flagReason: moderationResult.reason,
         });
     }
 
-    // Evaluate content quality for bonus points
     const qualityResult = await evaluateContent({ text });
     const bonusPoints = Math.round(pointsConfig.answerQuestion * qualityResult.qualityScore);
     if (bonusPoints > 0) {
         awardPoints(userId, bonusPoints, 'high-quality comment bonus');
     }
 
-    const newComment: Comment = {
-        id: `comment${Date.now()}`,
-        commentId: `comment${Date.now()}`,
+    const newCommentData = {
         postId,
         authorId: userId,
         text,
-        timestamp: new Date().toISOString(),
-        authorInfo: {
-            id: user.id,
-            name: user.name,
-            sudoName: user.sudoName,
-            avatar: user.avatar,
-        },
-        isFlagged: moderationResult.isFlagged,
-        flagReason: moderationResult.reason
+        timestamp: Timestamp.now(),
+        isFlagged: false,
     };
-    mockComments.push(newComment);
-    const post = mockPosts.find(p => p.id === postId);
-    if (post) {
-        post.commentsCount = (post.commentsCount || 0) + 1;
-    }
-    return newComment;
+    
+    const commentRef = await addDoc(commentsCollection, newCommentData);
+    const postRef = doc(db, 'posts', postId);
+    await updateDoc(postRef, { commentsCount: increment(1) });
+    
+    const newCommentSnap = await getDoc(commentRef);
+
+    return {
+        id: newCommentSnap.id,
+        ...newCommentSnap.data(),
+        authorInfo: { id: userSnap.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar }
+    } as Comment;
 }
 
 export async function reportPost(postId: string, userId: string): Promise<boolean> {
-    const postIndex = mockPosts.findIndex(p => p.id === postId);
-    if (postIndex !== -1) {
-        const post = mockPosts[postIndex];
-        const reports = Array.isArray(post.reports) ? post.reports : [];
+    const postRef = doc(db, 'posts', postId);
+    const postSnap = await getDoc(postRef);
 
-        if (!reports.includes(userId)) {
-            const updatedReports = [...reports, userId];
-            mockPosts[postIndex] = {
-                ...post,
-                reports: updatedReports.length,
-            };
+    if (postSnap.exists()) {
+        const postData = postSnap.data();
+        const batch = writeBatch(db);
 
-            if (updatedReports.length >= 1) { // Flag for admin review on first report
-                 mockPosts[postIndex].isFlagged = true;
-                 mockPosts[postIndex].flagReason = 'User Report';
-                console.log(`Post ${postId} has been flagged for moderation.`);
-            }
+        // Add user to list of reporters
+        const reportsRef = doc(collection(postRef, 'reports'), userId);
+        batch.set(reportsRef, { reportedAt: Timestamp.now() });
+
+        // Increment report count and flag if necessary
+        const newReportCount = (postData.reports || 0) + 1;
+        const updateData: any = { reports: increment(1) };
+        if (newReportCount >= 1) { // Flag on first report
+            updateData.isFlagged = true;
+            updateData.flagReason = 'User Report';
         }
+        batch.update(postRef, updateData);
+        
+        await batch.commit();
         return true;
     }
     return false;
 }
-
-    
