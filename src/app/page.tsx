@@ -1,7 +1,9 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { BookCopy } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookCopy, GraduationCap, Users } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
@@ -12,41 +14,66 @@ export default function LandingPage() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-2xl mx-auto text-center"
+        className="w-full max-w-4xl mx-auto text-center"
       >
         <div className="flex justify-center items-center gap-4 mb-6">
-          <BookCopy className="h-16 w-16 text-primary" />
-          <h1 className="text-5xl font-bold tracking-tight text-primary font-headline">
+          <BookCopy className="h-12 w-12 text-primary" />
+          <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-primary font-headline">
             EduVerse
           </h1>
         </div>
         <p className="mt-4 text-xl text-muted-foreground">
           Your universe of learning, community, and growth.
         </p>
-        <p className="mt-2 text-md text-muted-foreground/80">
-          Connect, compete, and conquer new skills every day.
-        </p>
-        <motion.p
+
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
+                <Card className="h-full flex flex-col">
+                    <CardHeader className="items-center">
+                        <Users className="h-12 w-12 text-primary mb-4" />
+                        <CardTitle className="text-2xl">For Students</CardTitle>
+                        <CardDescription>Join the community, learn, play, and grow.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow text-left text-sm text-muted-foreground space-y-2">
+                        <p>✓ Ask questions and get help from peers.</p>
+                        <p>✓ Compete in games and quizzes to earn points.</p>
+                        <p>✓ Join live study rooms and collaborate.</p>
+                    </CardContent>
+                    <CardFooter>
+                        <Button asChild size="lg" className="w-full">
+                            <Link href="/login">Get Started</Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </motion.div>
+             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, duration: 0.5 }}>
+                <Card className="h-full flex flex-col">
+                    <CardHeader className="items-center">
+                        <GraduationCap className="h-12 w-12 text-primary mb-4" />
+                        <CardTitle className="text-2xl">For Tutors & Schools</CardTitle>
+                        <CardDescription>Share your knowledge and expand your reach.</CardDescription>
+                    </CardHeader>
+                     <CardContent className="flex-grow text-left text-sm text-muted-foreground space-y-2">
+                        <p>✓ Host live classes for students across India.</p>
+                        <p>✓ Get listed as an expert tutor.</p>
+                        <p>✓ Partner with us to feature your courses.</p>
+                    </CardContent>
+                    <CardFooter>
+                         <Button asChild size="lg" className="w-full">
+                            <Link href="/login">Get Started</Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </motion.div>
+        </div>
+         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-8 text-sm font-semibold text-muted-foreground"
+          transition={{ duration: 0.5, delay: 0.6 }}
+          className="mt-12 text-sm font-semibold text-muted-foreground"
         >
           Made in India ❤️ Made for India ❤️
         </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-10 flex flex-col sm:flex-row justify-center gap-4"
-        >
-          <Button asChild size="lg" className="sm:w-40">
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary" className="sm:w-40">
-            <Link href="/signup">Sign Up</Link>
-          </Button>
-        </motion.div>
       </motion.div>
     </main>
   );
