@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,10 +14,10 @@ import {
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { users as allUsers, products } from '@/lib/data';
+import { products } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Clock, Eye, BarChart2, Bell, Ban, ShoppingCart, Users as UsersIcon, CheckCircle, XCircle } from 'lucide-react';
+import { Clock, Eye, BarChart2, Bell, Ban, ShoppingCart, Users as UsersIcon, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { SecretCodeDialog } from '@/components/secret-code-dialog';
 import { useRouter } from 'next/navigation';
@@ -25,6 +26,7 @@ import { Product, User } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
+import { getUserProfile, updateUserProfile } from '@/lib/services/users';
 
 
 const availableSubjects = [
@@ -50,12 +52,13 @@ const initialPurchaseRequests: PurchaseRequest[] = [
 export default function ParentalControlsPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user: parentUser, loading } = useAuth();
+  const { user: parentUser, authLoading } = useAuth();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSecretCodeDialogOpen, setSecretCodeDialogOpen] = useState(true);
 
   const [children, setChildren] = useState<User[]>([]);
+  const [isFetchingChildren, setIsFetchingChildren] = useState(true);
   const [selectedChildId, setSelectedChildId] = useState<string | undefined>(undefined);
   
   const selectedChild = children.find(c => c.id === selectedChildId);
@@ -68,15 +71,21 @@ export default function ParentalControlsPage() {
   const [realtimeNotifications, setRealtimeNotifications] = useState(true);
   const [purchaseRequests, setPurchaseRequests] = useState(initialPurchaseRequests);
 
-  useEffect(() => {
-    if (!loading && parentUser) {
-        const childData = allUsers.filter(u => u.role === 'student' && parentUser.following.includes(u.id));
-        setChildren(childData);
-        if (childData.length > 0) {
-            setSelectedChildId(childData[0].id);
-        }
+ useEffect(() => {
+    if (!authLoading && parentUser) {
+        const fetchChildren = async () => {
+            setIsFetchingChildren(true);
+            const childPromises = parentUser.following.map(id => getUserProfile(id));
+            const childData = (await Promise.all(childPromises)).filter(Boolean) as User[];
+            setChildren(childData);
+            if (childData.length > 0 && !selectedChildId) {
+                setSelectedChildId(childData[0].id);
+            }
+            setIsFetchingChildren(false);
+        };
+        fetchChildren();
     }
-  }, [parentUser, loading]);
+  }, [parentUser, authLoading, selectedChildId]);
   
   useEffect(() => {
       if (selectedChild) {
@@ -94,27 +103,28 @@ export default function ParentalControlsPage() {
     setSecretCodeDialogOpen(false);
   }
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = async () => {
     if (!selectedChildId || !selectedChild) return;
 
-    setChildren(prev => prev.map(child => {
-        if (child.id === selectedChildId) {
-            return {
-                ...child,
-                parental_controls: {
-                    ...(child.parental_controls || {}),
-                    max_screen_time: screenTime,
-                    history_enabled: historyEnabled,
-                }
-            } as User
-        }
-        return child;
-    }));
-
-    toast({
-      title: 'Settings Saved',
-      description: `Parental control settings for ${selectedChild.name} have been updated.`,
-    });
+    try {
+        const updatedProfile = await updateUserProfile(selectedChildId, {
+            parental_controls: {
+                max_screen_time: screenTime,
+                history_enabled: historyEnabled,
+            }
+        });
+        setChildren(prev => prev.map(child => (child.id === selectedChildId ? updatedProfile : child)));
+        toast({
+          title: 'Settings Saved',
+          description: `Parental control settings for ${selectedChild.name} have been updated.`,
+        });
+    } catch(error) {
+        toast({
+            variant: 'destructive',
+            title: 'Save Failed',
+            description: 'Could not save settings to the database.'
+        });
+    }
   };
 
   const activityLogs = [
@@ -132,14 +142,12 @@ export default function ParentalControlsPage() {
     setRestrictedFeatures(prev => ({ ...prev, [featureId]: checked }));
   }
 
-  const handlePurchaseRequest = (requestId: string, approved: boolean) => {
+  const handlePurchaseRequest = async (requestId: string, approved: boolean) => {
     const request = purchaseRequests.find(r => r.id === requestId);
     if (!request) return;
 
-    const childIndex = children.findIndex(c => c.id === request.childId);
-    if (childIndex === -1) return;
-
-    const child = children[childIndex];
+    const child = children.find(c => c.id === request.childId);
+    if (!child) return;
 
     if (approved) {
         if (child.coins < request.product.price) {
@@ -151,14 +159,22 @@ export default function ParentalControlsPage() {
            return; 
        }
        
-       const updatedChildren = [...children];
-       updatedChildren[childIndex] = { ...child, coins: child.coins - request.product.price };
-       setChildren(updatedChildren);
+       try {
+           const updatedChild = await updateUserProfile(child.id, { coins: child.coins - request.product.price });
+           setChildren(prev => prev.map(c => c.id === child.id ? updatedChild : c));
+            toast({
+                title: `Request Approved`,
+                description: `${request.product.name} has been purchased for ${child.name}.`,
+            });
+       } catch (error) {
+            toast({
+               variant: 'destructive',
+               title: "Purchase Failed",
+               description: `Could not complete the transaction for ${child.name}.`,
+           });
+           return;
+       }
 
-        toast({
-            title: `Request Approved`,
-            description: `${request.product.name} has been purchased for ${child.name}.`,
-        });
     } else {
         toast({
             variant: 'destructive',
@@ -170,8 +186,8 @@ export default function ParentalControlsPage() {
     setPurchaseRequests(purchaseRequests.filter(r => r.id !== requestId));
   }
 
-  if (loading || !parentUser) {
-    return <div className="text-center p-8">Loading...</div>;
+  if (authLoading || !parentUser) {
+    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
   
   if (!isAuthenticated) {
@@ -202,9 +218,9 @@ export default function ParentalControlsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-4">
              <Label htmlFor="child-select">Managing Settings for:</Label>
-             <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+             <Select value={selectedChildId} onValueChange={setSelectedChildId} disabled={isFetchingChildren}>
                 <SelectTrigger id="child-select" className="w-full max-w-sm">
-                    <SelectValue placeholder="Select a child" />
+                    <SelectValue placeholder={isFetchingChildren ? "Loading children..." : "Select a child"} />
                 </SelectTrigger>
                 <SelectContent>
                     {children.map(child => (

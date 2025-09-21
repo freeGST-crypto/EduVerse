@@ -2,7 +2,6 @@
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
-import { users } from "@/lib/data";
 import type { User } from "@/lib/types";
 import ParentView from "@/components/parent-view";
 import { Loader2 } from "lucide-react";
@@ -16,20 +15,34 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { getUserProfile } from "@/lib/services/users";
 
 export default function ParentDashboardPage() {
     const { user, authLoading } = useAuth();
+    const [childrenData, setChildrenData] = useState<User[]>([]);
+    const [loadingChildren, setLoadingChildren] = useState(true);
 
-    if (authLoading || !user) {
+    useEffect(() => {
+        if (!authLoading && user) {
+            const fetchChildren = async () => {
+                setLoadingChildren(true);
+                const childrenPromises = user.following.map(id => getUserProfile(id));
+                const fetchedChildren = (await Promise.all(childrenPromises)).filter(Boolean) as User[];
+                setChildrenData(fetchedChildren);
+                setLoadingChildren(false);
+            };
+            fetchChildren();
+        }
+    }, [user, authLoading]);
+
+    if (authLoading || !user || loadingChildren) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
-    
-    // Find children associated with the parent
-    const childrenData = users.filter(u => u.role === 'student' && user.following.includes(u.id));
 
     return (
         <div className="space-y-8">
