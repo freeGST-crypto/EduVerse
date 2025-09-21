@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { getPosts } from '@/lib/services/posts';
 import type { Post } from '@/lib/types';
 import PostsFeed from './posts-feed';
-import { PostCard } from './post-card';
+import { PostCardSkeleton } from './post-card';
 
 interface UserPostsProps {
   userId: string;
@@ -39,7 +39,7 @@ export function UserPosts({ userId }: UserPostsProps) {
   if (loading) {
     return (
       <div className="space-y-4">
-        <PostCard.Skeleton />
+        <PostCardSkeleton />
       </div>
     );
   }
