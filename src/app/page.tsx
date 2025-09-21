@@ -31,13 +31,13 @@ export default function LandingPage() {
                 <Card className="h-full flex flex-col">
                     <CardHeader className="items-center">
                         <Users className="h-12 w-12 text-primary mb-4" />
-                        <CardTitle className="text-2xl">For Students</CardTitle>
+                        <CardTitle className="text-2xl">For Students & Parents</CardTitle>
                         <CardDescription>Join the community, learn, play, and grow.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex-grow text-left text-sm text-muted-foreground space-y-2">
                         <p>✓ Ask questions and get help from peers.</p>
                         <p>✓ Compete in games and quizzes to earn points.</p>
-                        <p>✓ Join live study rooms and collaborate.</p>
+                        <p>✓ Monitor and guide your child's learning journey.</p>
                     </CardContent>
                     <CardFooter>
                         <Button asChild size="lg" className="w-full">
@@ -60,7 +60,7 @@ export default function LandingPage() {
                     </CardContent>
                     <CardFooter>
                          <Button asChild size="lg" className="w-full">
-                            <Link href="/login">Get Started</Link>
+                            <Link href="/login?role=teacher">Join as an Educator</Link>
                         </Button>
                     </CardFooter>
                 </Card>

@@ -5,24 +5,33 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BookCopy, Loader2 } from "lucide-react";
+import { BookCopy, GraduationCap, Loader2, User } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { auth, db } from "@/lib/firebase/client-app";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { doc, setDoc, Timestamp } from "firebase/firestore";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-export default function SignupPage() {
+function SignupFormComponent() {
     const { toast } = useToast();
     const router = useRouter();
+    const searchParams = useSearchParams();
+
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState<'student' | 'parent'>('student');
+    const [role, setRole] = useState<'student' | 'parent' | 'teacher'>('student');
     const [loading, setLoading] = useState(false);
+    
+    useEffect(() => {
+        const roleFromQuery = searchParams.get('role');
+        if (roleFromQuery === 'teacher') {
+            setRole('teacher');
+        }
+    }, [searchParams]);
 
     const handleSuccess = () => {
         setLoading(false);
@@ -57,7 +66,7 @@ export default function SignupPage() {
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
 
-            let userRole: 'student' | 'parent' | 'admin' = role;
+            let userRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
             if (email === 'admin@test.com') {
                 userRole = 'admin';
             }
@@ -78,7 +87,7 @@ export default function SignupPage() {
                 state: 'Not Set',
                 languages: ['English'],
                 sports: [],
-                willing_to_tutor: false,
+                willing_to_tutor: userRole === 'teacher',
                 coins: 100, // Welcome bonus
                 subscription_status: 'free',
                 transactions: [{
@@ -112,7 +121,7 @@ export default function SignupPage() {
               <span className="text-2xl font-headline">EduVerse</span>
             </Link>
             <h1 className="text-2xl font-bold">Create an Account</h1>
-            <p className="text-muted-foreground">Join our community of learners.</p>
+            <p className="text-muted-foreground">Join our community of learners and educators.</p>
         </div>
         <Card>
           <CardContent className="pt-6">
@@ -120,10 +129,9 @@ export default function SignupPage() {
               <div className="space-y-2">
                 <Label>I am a...</Label>
                 <RadioGroup
-                  defaultValue="student"
-                  className="grid grid-cols-2 gap-4"
+                  className="grid grid-cols-3 gap-2"
                   value={role}
-                  onValueChange={(value: 'student' | 'parent') => setRole(value)}
+                  onValueChange={(value: 'student' | 'parent' | 'teacher') => setRole(value)}
                 >
                   <div>
                     <RadioGroupItem value="student" id="student" className="peer sr-only" />
@@ -131,6 +139,7 @@ export default function SignupPage() {
                       htmlFor="student"
                       className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                     >
+                      <User className="mb-1 h-5 w-5" />
                       Student
                     </Label>
                   </div>
@@ -140,7 +149,18 @@ export default function SignupPage() {
                       htmlFor="parent"
                       className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                     >
+                       <User className="mb-1 h-5 w-5" />
                       Parent
+                    </Label>
+                  </div>
+                  <div>
+                    <RadioGroupItem value="teacher" id="teacher" className="peer sr-only" />
+                    <Label
+                      htmlFor="teacher"
+                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    >
+                      <GraduationCap className="mb-1 h-5 w-5" />
+                      Teacher
                     </Label>
                   </div>
                 </RadioGroup>
@@ -173,4 +193,12 @@ export default function SignupPage() {
       </div>
     </main>
   );
+}
+
+export default function SignupPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <SignupFormComponent />
+        </Suspense>
+    )
 }
