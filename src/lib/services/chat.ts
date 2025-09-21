@@ -161,19 +161,26 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
     }
 
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
-    // Query for messages not sent by the current user and not yet read by them.
-    const unreadQuery = query(messagesCollection, where('senderId', '!=', userId), where('readBy', 'array-contains-any', [userId]) == false);
+    // Query for messages not sent by the current user that are not yet marked as read by them.
+    const unreadQuery = query(
+        messagesCollection,
+        where('senderId', '!=', userId),
+        where('status', '!=', 'read')
+    );
     const unreadSnapshot = await getDocs(unreadQuery);
 
     if (unreadSnapshot.empty) return;
 
     const batch = writeBatch(db);
-    unreadSnapshot.docs.forEach(doc => {
-        const docRef = doc.ref;
-        batch.update(docRef, { 
-            readBy: arrayUnion(userId),
-            status: 'read' 
-        });
+    unreadSnapshot.docs.forEach(docSnap => {
+        const docRef = docSnap.ref;
+        // Check if the user is not already in readBy before updating
+        if (!docSnap.data().readBy?.includes(userId)) {
+            batch.update(docRef, { 
+                readBy: arrayUnion(userId),
+                status: 'read' 
+            });
+        }
     });
 
     await batch.commit();
