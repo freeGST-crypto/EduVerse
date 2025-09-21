@@ -23,6 +23,7 @@ import { users as allUsers } from '@/lib/data';
 import { UserListDialog } from '@/components/user-list-dialog';
 import TrendingPosts from '@/components/trending-posts';
 import { ForYouFeed } from '@/components/for-you-feed';
+import { PeopleYouMayKnow } from '@/components/people-you-may-know';
 
 const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
@@ -163,6 +164,9 @@ export default function HomePage() {
               </CardContent>
             </Card>
           ) : null}
+          
+          <PeopleYouMayKnow />
+
           <Card>
               <CardContent className="p-2">
                 <h3 className="p-2 text-lg font-semibold flex items-center gap-2">

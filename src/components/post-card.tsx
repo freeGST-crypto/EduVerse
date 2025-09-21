@@ -73,9 +73,25 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
         }
     };
 
-    const handleShare = () => {
-        if (onShare) {
-            onShare(post);
+    const handleShare = async () => {
+        const shareData = {
+            title: `Check out this post on EduVerse!`,
+            text: `"${post.content.substring(0, 100)}..." by ${post.authorInfo.sudoName}`,
+            url: window.location.origin + `/dashboard/posts/${post.id}` // Assuming a post detail page exists
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                toast({ title: 'Shared successfully!' });
+            } catch (err) {
+                console.error('Share failed:', err);
+            }
+        } else {
+            // Fallback for browsers that don't support Web Share API
+            if (onShare) {
+                onShare(post);
+            }
         }
     };
 
@@ -158,7 +174,7 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                     <p className="whitespace-pre-wrap">{post.content}</p>
                      {post.type === 'video' && post.videoUrl ? (
                          <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black flex items-center justify-center text-center">
-                            <Image src={post.videoUrl.includes('placehold.co') ? post.videoUrl : "https://placehold.co/600x400/000000/FFFFFF/png?text=Video+Upload"} alt="Video placeholder" fill className="object-cover opacity-50" />
+                            <Image src={"https://placehold.co/600x400/000000/FFFFFF/png?text=Video+Upload"} alt="Video placeholder" fill className="object-cover opacity-50" />
                             <div className="z-10 p-4 bg-black/50 rounded-lg">
                                 <h3 className="font-bold text-white">Video Upload Placeholder</h3>
                                 <p className="text-sm text-white/80">This is a placeholder. Full video upload requires Firebase Storage.</p>

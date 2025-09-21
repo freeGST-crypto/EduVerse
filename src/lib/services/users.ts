@@ -80,6 +80,16 @@ export async function getUserProfile(uid: string): Promise<User | null> {
     }
 }
 
+export async function getAllUsers(): Promise<User[]> {
+    const q = query(usersCollection);
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+    })) as User[];
+}
+
+
 export async function updateUserProfile(userId: string, data: Partial<User>): Promise<User> {
     const userDocRef = doc(db, 'users', userId);
     await updateDoc(userDocRef, data);
