@@ -114,7 +114,7 @@ export function ChatList({ currentUser }: ChatListProps) {
                                             </p>
                                         </div>
                                         <div className="flex justify-between items-center">
-                                            <p className="text-sm text-muted-foreground truncate">{chat.lastMessage}</p>
+                                            <p className={cn("text-sm truncate", unreadCount > 0 ? "text-foreground font-bold" : "text-muted-foreground")}>{chat.lastMessage}</p>
                                             {unreadCount > 0 && (
                                                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                                                     {unreadCount}
