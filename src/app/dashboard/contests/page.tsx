@@ -5,6 +5,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -14,8 +15,15 @@ import {
   Clapperboard,
   Mic,
   FlaskConical,
+  LocateIcon,
+  Calendar,
+  Info,
 } from 'lucide-react';
 import Link from 'next/link';
+import { contests as allContests } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { format } from 'date-fns';
 
 const annualAwards = [
     { title: 'Brilliant of the Year', icon: Trophy, href: '/dashboard/leaderboard', description: 'Highest score across all quizzes.' },
@@ -26,16 +34,20 @@ const annualAwards = [
 ];
 
 export default function ContestsPage() {
+    const offlineEvents = allContests.filter(c => c.isOfflineEvent);
+    const onlineContests = allContests.filter(c => !c.isOfflineEvent);
+    
     return (
         <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold">Contests & Awards</h1>
                 <p className="text-muted-foreground">
-                    Compete for prestigious annual awards and showcase your excellence.
+                    Compete for prestigious awards and showcase your excellence.
                 </p>
             </div>
+            
             <section>
-                <h2 className="text-2xl font-bold mb-4">Student of the Year - Annual Awards</h2>
+                <h2 className="text-2xl font-bold mb-4">Annual Awards</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                     {annualAwards.map(award => (
                     <Link href={award.href} key={award.title}>
@@ -50,6 +62,42 @@ export default function ContestsPage() {
                     ))}
                 </div>
             </section>
+            
+            {offlineEvents.length > 0 && (
+                <section>
+                    <h2 className="text-2xl font-bold mb-4">Offline Sports & Events</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {offlineEvents.map(event => (
+                            <Card key={event.id}>
+                                <CardHeader>
+                                    <div className="flex justify-between items-start">
+                                        <CardTitle>{event.title}</CardTitle>
+                                        <Badge variant={event.status === 'Upcoming' ? 'default' : 'secondary'}>{event.status}</Badge>
+                                    </div>
+                                    <CardDescription>{event.description}</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3 text-sm">
+                                    <div className="flex items-center gap-2">
+                                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                                        <span>{format(new Date(event.startDate), 'PP')} - {format(new Date(event.endDate), 'PP')}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <LocateIcon className="h-4 w-4 text-muted-foreground" />
+                                        <span>{event.venue}, {event.location}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Info className="h-4 w-4 text-muted-foreground" />
+                                        <span>Eligibility: {event.eligibility}</span>
+                                    </div>
+                                </CardContent>
+                                <CardFooter>
+                                    <Button className="w-full">Register Now</Button>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            )}
 
              <Card>
                 <CardHeader>

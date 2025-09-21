@@ -147,6 +147,7 @@ export let users: User[] = [
     age: 16,
     subjects: ['Computer Science', 'Physics'],
     bio: 'Future software engineer. I enjoy building cool projects and helping others with Physics problems.',
+    isVerified: true,
   },
   {
     id: 'teacher01',
@@ -183,6 +184,7 @@ export let users: User[] = [
     age: 34,
     subjects: ['Mathematics', 'Science'],
     bio: 'Passionate math and science teacher with over 10 years of experience. I believe in making learning fun and interactive.',
+    isVerified: true,
   },
     {
     id: 'teacher02',
@@ -219,6 +221,7 @@ export let users: User[] = [
     age: 42,
     subjects: ['History', 'Civics'],
     bio: 'History enthusiast dedicated to bringing the past to life for students.',
+    isVerified: false,
   },
   {
     id: 'admin01',
@@ -874,11 +877,39 @@ export const contests: Contest[] = [
         eligibility: 'All students from Class 6 to 12.',
         prizes: '1st Prize: 10,000 Coins, 2nd Prize: 5,000 Coins, 3rd Prize: 2,500 Coins.',
         terms: 'Projects must be original and submitted with a video demonstration.'
+    },
+    {
+        id: 'contest-chess-championship',
+        title: 'Online Chess Championship',
+        description: 'Compete with the brightest minds in the ultimate game of strategy.',
+        icon: 'Brain',
+        status: 'Upcoming',
+        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7),
+        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 9),
+        eligibility: 'All students.',
+        prizes: 'Winner gets 2,000 Coins and the "Chess Master" badge.',
+        terms: 'All games will be timed (10 minutes per player). Fair play is required.'
+    },
+    {
+        id: 'contest-local-cricket-meet',
+        title: 'Local Cricket Meetup - Mumbai',
+        description: 'An friendly offline cricket tournament for students in the Mumbai area.',
+        icon: 'Trophy',
+        status: 'Upcoming',
+        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14),
+        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14),
+        eligibility: 'Students in Mumbai area, Class 8-12.',
+        prizes: 'Winning team gets team jerseys and 500 coins each.',
+        terms: 'Teams of 8. Register your team by [Date]. Parental consent form required.',
+        isOfflineEvent: true,
+        venue: 'Shivaji Park',
+        location: 'Mumbai'
     }
 ];
     
 
     
+
 
 
 

@@ -62,6 +62,7 @@ export type User = {
   gender?: string;
   age?: number;
   subjects?: string[];
+  isVerified?: boolean;
 };
 
 // ==============================
@@ -381,6 +382,7 @@ export type Tutor = {
   avatar: string;
   role: User['role'];
   class: string;
+  isVerified?: boolean;
 };
 
 // ==============================
@@ -541,4 +543,7 @@ export type Contest = {
     eligibility: string;
     prizes: string;
     terms: string;
+    isOfflineEvent?: boolean;
+    venue?: string;
+    location?: string;
 }

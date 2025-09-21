@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Star, GraduationCap, BookOpen, Search, PlusCircle, Database, IndianRupee } from 'lucide-react';
+import { Star, GraduationCap, BookOpen, Search, PlusCircle, Database, IndianRupee, ShieldCheck } from 'lucide-react';
 import { useSearch } from '@/hooks/use-search';
 import { useToast } from '@/hooks/use-toast';
 import type { Tutor, User } from '@/lib/types';
@@ -203,7 +203,7 @@ export default function TutorsPage() {
           <div className='flex gap-4 items-center'>
               <div className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold">
                   <Database className="h-5 w-5 text-primary" />
-                  <span>{authUser.coins} Coins</span>
+                  <span>{authUser.coins}</span>
               </div>
               {!isAlreadyTutor && (
                   <DialogTrigger asChild>
@@ -252,14 +252,14 @@ export default function TutorsPage() {
               return (
                 <Card key={tutor.userId} className="flex flex-col transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
                   <CardHeader>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-start gap-4">
                       <Avatar className="h-16 w-16">
                         <AvatarImage src={tutor.avatar} />
                         <AvatarFallback>
                           {tutor.name.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
+                      <div className='flex-1'>
                         <CardTitle>{tutor.sudoName}</CardTitle>
                         <CardDescription>
                           {tutor.role === 'teacher'
@@ -272,6 +272,11 @@ export default function TutorsPage() {
                             <span className="text-xs text-muted-foreground">({tutor.reviews} reviews)</span>
                         </div>
                       </div>
+                       {tutor.isVerified && (
+                          <div className='flex items-center gap-1.5 text-green-600' title="EduVerse Safe Verified">
+                              <ShieldCheck className="h-5 w-5"/>
+                          </div>
+                       )}
                     </div>
                   </CardHeader>
                   <CardContent className="flex-grow space-y-4">
