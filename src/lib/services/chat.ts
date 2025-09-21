@@ -1,3 +1,4 @@
+
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -15,7 +16,7 @@ import {
   writeBatch,
   arrayUnion,
   increment,
-  arrayRemove
+  onSnapshot
 } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Chat, User, ChatMessage, ChatParticipantInfo } from '@/lib/types';
@@ -82,6 +83,20 @@ export async function getChat(chatId: string): Promise<Chat | null> {
     return chat as Chat;
 }
 
+export function streamMessages(chatId: string, callback: (messages: ChatMessage[]) => void) {
+    const messagesCollection = collection(db, `chats/${chatId}/messages`);
+    const q = query(messagesCollection, orderBy('timestamp', 'asc'));
+    
+    return onSnapshot(q, (querySnapshot) => {
+        const messages = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        } as ChatMessage));
+        callback(messages);
+    });
+}
+
+
 export async function getMessages(chatId: string): Promise<ChatMessage[]> {
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
     const q = query(messagesCollection, orderBy('timestamp', 'asc'));
@@ -93,7 +108,7 @@ export async function getMessages(chatId: string): Promise<ChatMessage[]> {
     return messages;
 }
 
-export async function sendMessage(chatId: string, senderId: string, text: string): Promise<ChatMessage> {
+export async function sendMessage(chatId: string, senderId: string, text: string): Promise<void> {
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
     const chatDocRef = doc(db, 'chats', chatId);
 
@@ -126,11 +141,14 @@ export async function sendMessage(chatId: string, senderId: string, text: string
     });
     
     // Simulate delivery
-    setTimeout(() => { 
-        updateDoc(doc(messagesCollection, docRef.id), { status: 'delivered' });
+    setTimeout(async () => { 
+        const msgDocRef = doc(messagesCollection, docRef.id);
+        const msgSnap = await getDoc(msgDocRef);
+        // Only update to delivered if it's still sent (i.e., not read yet)
+        if (msgSnap.exists() && msgSnap.data().status === 'sent') {
+            await updateDoc(msgDocRef, { status: 'delivered' });
+        }
      }, 1000);
-
-    return { id: docRef.id, ...newMsgData } as ChatMessage;
 }
 
 export async function markAsRead(chatId: string, userId: string): Promise<void> {
@@ -143,15 +161,19 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
     }
 
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
-    const unreadQuery = query(messagesCollection, where('readBy', 'not-in', [userId]));
+    // Query for messages not sent by the current user and not yet read by them.
+    const unreadQuery = query(messagesCollection, where('senderId', '!=', userId), where('readBy', 'array-contains-any', [userId]) == false);
     const unreadSnapshot = await getDocs(unreadQuery);
+
+    if (unreadSnapshot.empty) return;
 
     const batch = writeBatch(db);
     unreadSnapshot.docs.forEach(doc => {
-        if(doc.data().senderId !== userId) {
-            const docRef = doc.ref;
-            batch.update(docRef, { readBy: arrayUnion(userId), status: 'read' });
-        }
+        const docRef = doc.ref;
+        batch.update(docRef, { 
+            readBy: arrayUnion(userId),
+            status: 'read' 
+        });
     });
 
     await batch.commit();
@@ -167,20 +189,15 @@ export async function getChatRecipients(): Promise<Pick<User, 'id' | 'name' | 's
 }
 
 export async function createChat(participants: string[], currentUser: User): Promise<Chat> {
-    const existingChatQuery = query(
-        chatsCollection, 
-        where('participants', 'array-contains', currentUser.id)
-    );
-    const querySnapshot = await getDocs(existingChatQuery);
-    const existingChat = querySnapshot.docs.find(doc => {
-        const data = doc.data();
-        const chatParticipants = data.participants as string[];
-        return chatParticipants.length === participants.length && chatParticipants.every(p => participants.includes(p));
-    });
+    // Check if a chat between these exact participants already exists
+    const q = query(chatsCollection, where('participants', '==', participants.sort()));
+    const querySnapshot = await getDocs(q);
 
-    if (existingChat) {
-        return getChat(existingChat.id) as Promise<Chat>;
+    if (!querySnapshot.empty) {
+        const doc = querySnapshot.docs[0];
+        return getChat(doc.id) as Promise<Chat>;
     }
+
 
     const unreadCounts: { [key: string]: number } = {};
     const participantInfo: { [key: string]: ChatParticipantInfo } = {};
@@ -192,7 +209,7 @@ export async function createChat(participants: string[], currentUser: User): Pro
     }
 
     const newChatData = {
-        participants,
+        participants: participants.sort(),
         participantInfo,
         lastMessage: 'Chat created',
         lastSenderId: currentUser.id,

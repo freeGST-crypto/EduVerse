@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import type { Chat, ChatMessage, User } from '@/lib/types';
-import { getChat, getMessages, sendMessage, markAsRead } from '@/lib/services/chat';
+import { getChat, sendMessage, markAsRead, streamMessages } from '@/lib/services/chat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,33 +36,36 @@ export default function ChatRoomPage() {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(true);
-    const scrollAreaRef = useRef<HTMLDivElement>(null);
     const scrollViewportRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (user && chatId) {
-            const fetchChatData = async () => {
-                setLoading(true);
-                try {
-                    const [chatData, messagesData] = await Promise.all([
-                        getChat(chatId),
-                        getMessages(chatId),
-                    ]);
-                    setChat(chatData);
-                    setMessages(messagesData);
-                    
-                    if (chatData?.unreadCounts[user.id] > 0) {
-                        await markAsRead(chatId, user.id);
-                    }
+        if (!user || !chatId) return;
 
-                } catch (error) {
-                    console.error("Failed to fetch chat data", error);
-                } finally {
-                    setLoading(false);
+        const fetchChatData = async () => {
+            setLoading(true);
+            try {
+                const chatData = await getChat(chatId);
+                setChat(chatData);
+                if (chatData?.unreadCounts[user.id] > 0) {
+                    await markAsRead(chatId, user.id);
                 }
-            };
-            fetchChatData();
-        }
+            } catch (error) {
+                console.error("Failed to fetch chat data", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchChatData();
+
+        const unsubscribe = streamMessages(chatId, (newMessages) => {
+            setMessages(newMessages);
+            if (user) {
+                markAsRead(chatId, user.id);
+            }
+        });
+
+        return () => unsubscribe();
+        
     }, [user, chatId]);
 
      useEffect(() => {
@@ -77,8 +80,8 @@ export default function ChatRoomPage() {
             const text = newMessage;
             setNewMessage('');
             
-            const sentMessage = await sendMessage(chat.id, user.id, text);
-            setMessages(prev => [...prev, sentMessage]);
+            // The real-time listener will add the message to the UI.
+            await sendMessage(chat.id, user.id, text);
         }
     };
     
@@ -128,17 +131,17 @@ export default function ChatRoomPage() {
                         </div>
                     </CardHeader>
                      <CardContent className="flex-grow p-0">
-                        <ScrollArea className="h-[calc(100vh-22rem)]" ref={scrollAreaRef} viewportRef={scrollViewportRef}>
+                        <ScrollArea className="h-[calc(100vh-22rem)]" viewportRef={scrollViewportRef}>
                             <div className="p-4 space-y-4">
                                 {messages.map((msg) => {
                                      const isCurrentUser = msg.senderId === user.id;
                                      const senderInfo = chat.participantInfo[msg.senderId];
                                      return (
                                         <div key={msg.id} className={cn("flex items-end gap-2", isCurrentUser && "justify-end")}>
-                                             {!isCurrentUser && (
+                                             {!isCurrentUser && senderInfo && (
                                                 <Avatar className="h-8 w-8">
-                                                    <AvatarImage src={senderInfo?.avatar} alt={senderInfo?.name} />
-                                                    <AvatarFallback>{senderInfo?.name.charAt(0)}</AvatarFallback>
+                                                    <AvatarImage src={senderInfo.avatar} alt={senderInfo.name} />
+                                                    <AvatarFallback>{senderInfo.name.charAt(0)}</AvatarFallback>
                                                 </Avatar>
                                             )}
                                             <div className={cn("max-w-[70%] rounded-lg px-3 py-2", isCurrentUser ? "bg-primary text-primary-foreground" : "bg-muted")}>
@@ -150,6 +153,12 @@ export default function ChatRoomPage() {
                                                     {isCurrentUser && <MessageStatus status={msg.status} />}
                                                 </div>
                                             </div>
+                                             {isCurrentUser && (
+                                                <Avatar className="h-8 w-8">
+                                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                            )}
                                         </div>
                                      )
                                 })}
