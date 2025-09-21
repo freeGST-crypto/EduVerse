@@ -4,7 +4,9 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import DashboardLayout from "../dashboard/layout";
+import DashboardSidebar from "@/components/dashboard-sidebar";
+import DashboardHeader from "@/components/dashboard-header";
+import { Loader2 } from "lucide-react";
 
 export default function AdminLayout({
   children,
@@ -23,10 +25,21 @@ export default function AdminLayout({
   if (loading || !currentUser || currentUser.role !== 'admin') {
     return (
       <div className="flex h-screen items-center justify-center">
-        <p>Loading or unauthorized...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-4">Loading or unauthorized...</p>
       </div>
     );
   }
 
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return (
+    <div className="flex min-h-screen w-full">
+      <DashboardSidebar user={currentUser} />
+      <div className="flex flex-1 flex-col">
+        <DashboardHeader user={currentUser} />
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
 }
