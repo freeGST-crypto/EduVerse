@@ -151,6 +151,29 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
   return Promise.resolve(getFullPostDetails(newPost));
 }
 
+export async function updatePost(postData: Post): Promise<Post> {
+    const postIndex = mockPosts.findIndex(p => p.id === postData.id);
+    if (postIndex === -1) {
+        throw new Error("Post not found");
+    }
+    const updatedPost = {
+        ...mockPosts[postIndex],
+        ...postData,
+        updatedAt: Timestamp.now()
+    }
+    mockPosts[postIndex] = updatedPost;
+    return Promise.resolve(getFullPostDetails(updatedPost));
+}
+
+export async function deletePost(postId: string): Promise<boolean> {
+    const postIndex = mockPosts.findIndex(p => p.id === postId);
+    if (postIndex > -1) {
+        mockPosts.splice(postIndex, 1);
+        return true;
+    }
+    return false;
+}
+
 export async function likePost(postId: string, userId: string): Promise<boolean> {
     const post = mockPosts.find(p => p.id === postId);
     if (post) {

@@ -8,15 +8,26 @@ import { products as allProducts, users } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ShoppingCart, Star, Database, PlusCircle, User } from 'lucide-react';
+import { ShoppingCart, Star, Database, PlusCircle, User, Edit, Trash2 } from 'lucide-react';
 import { useSearch } from '@/hooks/use-search';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SellItemDialog } from '@/components/sell-item-dialog';
 import { Product } from '@/lib/types';
-import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const categories = [
   'All', 'Stationery', 'Books', 'Study Materials', 'Notes'
@@ -29,6 +40,7 @@ export default function ShopPage() {
   const [products, setProducts] = useState(allProducts);
   const { toast } = useToast();
   const [isSellItemDialogOpen, setSellItemDialogOpen] = useState(false);
+  const [itemToEdit, setItemToEdit] = useState<Product | undefined>(undefined);
 
   const filteredProducts = products.filter(product => {
     const categoryMatch = categoryFilter === 'All' || product.category.toLowerCase() === categoryFilter.toLowerCase();
@@ -55,27 +67,56 @@ export default function ShopPage() {
   
   const handleSellItem = (item: Omit<Product, 'id' | 'seller' | 'created_at' | 'updated_at' | 'image_url'>) => {
      if (!currentUser) return;
-     const newProduct: Product = {
-        ...item,
-        id: `prod-${Date.now()}`,
-        seller: {
-            id: currentUser.id,
-            name: currentUser.name,
-            sudoName: currentUser.sudoName,
-            avatar: currentUser.avatar,
-        },
-        image_url: `https://picsum.photos/seed/new${Date.now()}/400/400`,
-        created_at: new Date(),
-        updated_at: new Date(),
-        stock: 1, // Assume user sells one item at a time
-     }
-    setProducts(prev => [newProduct, ...prev]);
-    toast({
-        title: "Item Listed!",
-        description: `${item.name} has been listed for sale in the marketplace.`
-    });
+
+     if (itemToEdit) {
+        // Update existing item
+        setProducts(prev => prev.map(p => p.id === itemToEdit.id ? { ...p, ...item } : p));
+        toast({ title: "Item Updated!", description: `${item.name} has been updated.`});
+     } else {
+        // Add new item
+        const newProduct: Product = {
+            ...item,
+            id: `prod-${Date.now()}`,
+            seller: {
+                id: currentUser.id,
+                name: currentUser.name,
+                sudoName: currentUser.sudoName,
+                avatar: currentUser.avatar,
+            },
+            image_url: `https://picsum.photos/seed/new${Date.now()}/400/400`,
+            created_at: new Date(),
+            updated_at: new Date(),
+            stock: 1, // Assume user sells one item at a time
+        }
+        setProducts(prev => [newProduct, ...prev]);
+        toast({
+            title: "Item Listed!",
+            description: `${item.name} has been listed for sale in the marketplace.`
+        });
+    }
     setSellItemDialogOpen(false);
+    setItemToEdit(undefined);
   }
+
+  const handleDeleteItem = (productId: string) => {
+      setProducts(prev => prev.filter(p => p.id !== productId));
+      toast({
+          variant: 'destructive',
+          title: "Item Removed",
+          description: "Your item has been removed from the marketplace."
+      });
+  }
+  
+  const openEditDialog = (product: Product) => {
+      setItemToEdit(product);
+      setSellItemDialogOpen(true);
+  }
+
+  const openCreateDialog = () => {
+      setItemToEdit(undefined);
+      setSellItemDialogOpen(true);
+  }
+
 
   const getProductImageHint = (category: string) => {
     switch (category) {
@@ -105,7 +146,7 @@ export default function ShopPage() {
                 <span>{currentUser.coins} Coins</span>
             </div>
              <DialogTrigger asChild>
-                <Button>
+                <Button onClick={openCreateDialog}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Sell an Item
                 </Button>
@@ -137,7 +178,33 @@ export default function ShopPage() {
       {filteredProducts.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product) => (
-            <Card key={product.id} className="flex flex-col overflow-hidden transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
+            <Card key={product.id} className="flex flex-col overflow-hidden transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-lg relative group">
+               {product.seller.id === currentUser.id && (
+                  <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                     <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => openEditDialog(product)}>
+                        <Edit className="h-4 w-4"/>
+                     </Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" variant="destructive" className="h-8 w-8">
+                                <Trash2 className="h-4 w-4"/>
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete your listing for "{product.name}".
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteItem(product.id)}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                     </AlertDialog>
+                  </div>
+              )}
               <CardContent className="p-0">
                  <div className="relative aspect-square w-full">
                     <Image 
@@ -169,9 +236,9 @@ export default function ShopPage() {
                     </div>
                     <span className="text-xs text-muted-foreground -mt-1">approx. ₹{product.price/10}</span>
                 </div>
-                <Button size="sm" onClick={() => handleBuy(product.name, product.price)}>
+                <Button size="sm" onClick={() => handleBuy(product.name, product.price)} disabled={product.seller.id === currentUser.id}>
                   <ShoppingCart className="mr-2 h-4 w-4" />
-                  Buy Now
+                  {product.seller.id === currentUser.id ? 'Your Item' : 'Buy Now'}
                 </Button>
               </CardFooter>
             </Card>
@@ -186,6 +253,7 @@ export default function ShopPage() {
     </div>
     <SellItemDialog 
         onSellItem={handleSellItem}
+        item={itemToEdit}
     />
     </Dialog>
   );

@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Post } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { PostCard } from "./post-card";
-import { getPosts, likePost, addComment, reportPost } from "@/lib/services/posts";
+import { getPosts, likePost, addComment, reportPost, deletePost, updatePost } from "@/lib/services/posts";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "./ui/skeleton";
 import { awardPoints } from "@/lib/points";
@@ -114,6 +114,17 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
         }
     };
 
+    const handleDeletePost = async (postId: string) => {
+        await deletePost(postId);
+        setPosts(prevPosts => prevPosts.filter(p => p.id !== postId));
+    };
+
+    const handleUpdatePost = async (updatedPost: Post) => {
+        const result = await updatePost(updatedPost);
+        setPosts(prevPosts => prevPosts.map(p => p.id === result.id ? result : p));
+    };
+
+
     if (loading || authLoading) {
       return (
         <div className="space-y-4">
@@ -142,6 +153,8 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
                             onLike={handleLikePost}
                             onComment={handleAddComment}
                             onReport={handleReportPost}
+                            onDelete={handleDeletePost}
+                            onUpdate={handleUpdatePost}
                         />
                     </motion.div>
                 ))}

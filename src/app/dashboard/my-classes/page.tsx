@@ -21,6 +21,17 @@ import { PlusCircle, Users, Eye, Edit, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { TeacherClass } from '@/lib/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function MyClassesPage() {
     const { toast } = useToast();
@@ -32,6 +43,15 @@ export default function MyClassesPage() {
             title: `${action} Class`,
             description: `This action for "${className}" is a placeholder for a real implementation.`
         })
+    }
+
+    const handleDelete = (classId: string) => {
+        setTeacherClasses(prev => prev.filter(c => c.id !== classId));
+        toast({
+            variant: "destructive",
+            title: "Class Deleted",
+            description: "The class has been removed from your list."
+        });
     }
 
     return (
@@ -59,7 +79,7 @@ export default function MyClassesPage() {
                                 <TableHead>Subject</TableHead>
                                 <TableHead>Students Enrolled</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -78,11 +98,27 @@ export default function MyClassesPage() {
                                             : 'outline'
                                         }>{tClass.status}</Badge>
                                     </TableCell>
-                                    <TableCell>
-                                        <div className="flex gap-2">
-                                            <Button variant="outline" size="sm" onClick={() => handleAction('View', tClass.className)}><Eye className="mr-2 h-4 w-4"/>View</Button>
-                                            <Button variant="outline" size="sm" onClick={() => handleAction('Edit', tClass.className)}><Edit className="mr-2 h-4 w-4"/>Edit</Button>
-                                            <Button variant="destructive" size="sm" onClick={() => handleAction('Delete', tClass.className)}><Trash2 className="mr-2 h-4 w-4"/>Delete</Button>
+                                    <TableCell className="text-right">
+                                        <div className="flex gap-2 justify-end">
+                                            <Button variant="outline" size="icon" onClick={() => handleAction('View', tClass.className)}><Eye className="h-4 w-4"/></Button>
+                                            <Button variant="outline" size="icon" onClick={() => handleAction('Edit', tClass.className)}><Edit className="h-4 w-4"/></Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4"/></Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete the class "{tClass.className}".
+                                                    </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDelete(tClass.id)}>Delete</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </div>
                                     </TableCell>
                                 </TableRow>

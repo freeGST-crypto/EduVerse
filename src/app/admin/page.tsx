@@ -487,11 +487,15 @@ export default function AdminPage() {
                         {game.creator.name}
                       </TableCell>
                       <TableCell>
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/dashboard/games/${game.slug}`}>
-                            <Eye className="mr-2 h-4 w-4"/>View Content
-                          </Link>
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button asChild variant="outline" size="sm">
+                              <Link href={`/dashboard/games/${game.slug}`}>
+                                <Eye className="mr-2 h-4 w-4"/>View
+                              </Link>
+                            </Button>
+                             <Button variant="outline" size="sm"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+                            <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4" /> Delete</Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

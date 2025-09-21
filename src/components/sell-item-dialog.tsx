@@ -23,6 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Product } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { useEffect } from 'react';
 
 const sellItemSchema = z.object({
   name: z.string().min(3, { message: 'Item name must be at least 3 characters long.' }),
@@ -38,11 +39,12 @@ type SellItemFormValues = z.infer<typeof sellItemSchema>;
 
 interface SellItemDialogProps {
   onSellItem: (data: Omit<Product, 'id' | 'seller' | 'created_at' | 'updated_at' | 'image_url'>) => void;
+  item?: Product;
 }
 
 const categories = ['Stationery', 'Books', 'Study Materials', 'Notes'];
 
-export function SellItemDialog({ onSellItem }: SellItemDialogProps) {
+export function SellItemDialog({ onSellItem, item }: SellItemDialogProps) {
   const form = useForm<SellItemFormValues>({
     resolver: zodResolver(sellItemSchema),
     defaultValues: {
@@ -53,6 +55,25 @@ export function SellItemDialog({ onSellItem }: SellItemDialogProps) {
     },
   });
 
+  useEffect(() => {
+    if (item) {
+        form.reset({
+            name: item.name,
+            description: item.description,
+            price: item.price,
+            category: item.category,
+        });
+    } else {
+        form.reset({
+            name: '',
+            description: '',
+            price: 10,
+            category: 'Stationery',
+        });
+    }
+  }, [item, form]);
+
+
   const onSubmit = (data: SellItemFormValues) => {
     onSellItem(data);
   };
@@ -60,9 +81,9 @@ export function SellItemDialog({ onSellItem }: SellItemDialogProps) {
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Sell an Item</DialogTitle>
+        <DialogTitle>{item ? 'Edit Item' : 'Sell an Item'}</DialogTitle>
         <DialogDescription>
-          List your educational item on the marketplace for others to buy using their Knowledge Coins.
+          {item ? 'Update the details of your item.' : 'List your educational item on the marketplace for others to buy using their Knowledge Coins.'}
         </DialogDescription>
       </DialogHeader>
       <Form {...form}>
@@ -132,7 +153,7 @@ export function SellItemDialog({ onSellItem }: SellItemDialogProps) {
             )}
           />
           <DialogFooter>
-            <Button type="submit">List Item</Button>
+            <Button type="submit">{item ? 'Save Changes' : 'List Item'}</Button>
           </DialogFooter>
         </form>
       </Form>
