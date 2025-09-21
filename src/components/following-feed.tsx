@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { PostCard } from "./post-card";
+import { PostCard, PostCardSkeleton } from "./post-card";
 import PostsFeed from "./posts-feed";
 import { getPosts } from "@/lib/services/posts";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,8 +38,8 @@ export function FollowingFeed() {
     if (loading) {
         return (
             <div className="space-y-4">
-                <PostCard.Skeleton />
-                <PostCard.Skeleton />
+                <PostCardSkeleton />
+                <PostCardSkeleton />
             </div>
         );
     }
