@@ -1,3 +1,4 @@
+firebase deploy --only functions
 # Firebase Studio
 
 This is a NextJS starter in Firebase Studio.
