@@ -7,8 +7,6 @@ import { useEffect, useState } from "react";
 import DashboardSidebar from "@/components/dashboard-sidebar";
 import { Loader2 } from "lucide-react";
 import DashboardHeader from "@/components/dashboard-header";
-import ParentDashboardPage from "./parent/page";
-import MyClassesPage from "./my-classes/page";
 
 export default function DashboardLayout({
   children,
@@ -33,10 +31,10 @@ export default function DashboardLayout({
     }
     
     // Redirect logic based on role
-    if (currentUser.role === 'parent' && pathname !== '/dashboard/parental-controls' && pathname !== '/dashboard/wallet' && pathname !== '/dashboard/profile') {
-        if (pathname !== '/dashboard/parent') router.push('/dashboard/parent');
+    if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
+        router.push('/dashboard/parent');
     } else if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
-         if (pathname !== '/dashboard/my-classes') router.push('/dashboard/my-classes');
+         router.push('/dashboard/my-classes');
     }
     
   }, [currentUser, loading, router, isClient, pathname]);
@@ -53,22 +51,9 @@ export default function DashboardLayout({
       </div>
     );
   }
-
-  // Render dedicated portal based on role
-  let portalContent;
-  if (currentUser.role === 'parent') {
-    portalContent = <ParentDashboardPage />;
-  } else if (currentUser.role === 'teacher' && pathname.startsWith('/dashboard/my-classes')) {
-    portalContent = <MyClassesPage />;
-  } else {
-    portalContent = children;
-  }
   
-  const isTeacherOnTeacherPage = currentUser.role === 'teacher' && pathname.startsWith('/dashboard/my-classes');
-  const isParentOnParentPage = currentUser.role === 'parent' && pathname.startsWith('/dashboard/parent');
-  
-  // To avoid showing the student dashboard while redirecting for teacher
-  if (currentUser.role === 'teacher' && !isTeacherOnTeacherPage) {
+  // Specific checks to show a loading state during redirection for non-student roles on the wrong page.
+  if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -77,8 +62,7 @@ export default function DashboardLayout({
     );
   }
   
-   // To avoid showing the student dashboard while redirecting for parent
-  if (currentUser.role === 'parent' && !isParentOnParentPage && !pathname.startsWith('/dashboard/parental-controls')) {
+  if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -93,7 +77,7 @@ export default function DashboardLayout({
       <div className="flex flex-1 flex-col">
         <DashboardHeader user={currentUser} />
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
-          {portalContent}
+          {children}
         </main>
       </div>
     </div>
