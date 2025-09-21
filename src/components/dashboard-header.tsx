@@ -75,17 +75,17 @@ const parentNavItems = [
 
 const languages = [
     { value: 'en', label: 'English' },
-    { value: 'hi', label: 'Hindi' },
-    { value: 'bn', label: 'Bengali' },
-    { value: 'te', label: 'Telugu' },
-    { value: 'mr', label: 'Marathi' },
-    { value: 'ta', label: 'Tamil' },
-    { value: 'ur', label: 'Urdu' },
-    { value: 'gu', label: 'Gujarati' },
-    { value: 'kn', label: 'Kannada' },
-    { value: 'or', label: 'Odia' },
-    { value: 'ml', label: 'Malayalam' },
-    { value: 'pa', label: 'Punjabi' },
+    { value: 'hi', label: 'हिन्दी' },
+    { value: 'bn', label: 'বাংলা' },
+    { value: 'te', label: 'తెలుగు' },
+    { value: 'mr', label: 'मराठी' },
+    { value: 'ta', label: 'தமிழ்' },
+    { value: 'ur', label: 'اردو' },
+    { value: 'gu', label: 'ગુજરાતી' },
+    { value: 'kn', label: 'ಕನ್ನಡ' },
+    { value: 'or', label: 'ଓଡ଼ିଆ' },
+    { value: 'ml', label: 'മലയാളം' },
+    { value: 'pa', label: 'ਪੰਜਾਬੀ' },
 ];
 
 
