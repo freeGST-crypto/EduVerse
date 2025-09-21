@@ -4,7 +4,7 @@ import { CreatePost } from '@/components/create-post';
 import { ForYouFeed } from '@/components/for-you-feed';
 import { PostCard } from '@/components/post-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearch } from '@/hooks/use-search';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,6 +22,7 @@ import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
 import { users as allUsers } from '@/lib/data';
 import { UserListDialog } from '@/components/user-list-dialog';
+import PostsFeed from '@/components/posts-feed';
 
 const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
@@ -51,18 +52,15 @@ export default function HomePage() {
     const fetchInitialData = async () => {
         try {
             setPostsLoading(true);
-            const [fetchedPosts, fetchedTutors] = await Promise.all([
-                getPosts({ feedType: 'trending' }), // Fetch all for trending and filtering
-                getTutors(),
-            ]);
-            setPosts(fetchedPosts);
+            // We only need tutors on the client now. Posts are handled by the Server Component.
+            const fetchedTutors = await getTutors();
             setTutors(fetchedTutors as Tutor[]);
         } catch (error) {
             console.error("Failed to fetch initial data", error);
             toast({
                 variant: 'destructive',
                 title: 'Error loading data',
-                description: 'Could not load posts and tutors from the database.'
+                description: 'Could not load tutors from the database.'
             });
         } finally {
             setPostsLoading(false);
@@ -91,18 +89,6 @@ export default function HomePage() {
     }
   }
 
-  const trendingPosts = [...posts].sort((a, b) => ((b.likes.length || 0) + (b.shares || 0)) - ((a.likes.length || 0) + (a.shares || 0)));
-
-  const filterPosts = (postsToFilter: Post[]) => {
-    return postsToFilter.filter(post => {
-      const subjectMatch = subjectFilter === 'All' || (post.subject && post.subject.toLowerCase() === subjectFilter.toLowerCase());
-      const searchMatch = !searchQuery || post.content.toLowerCase().includes(searchQuery.toLowerCase()) || post.authorInfo.name.toLowerCase().includes(searchQuery.toLowerCase());
-      return subjectMatch && searchMatch;
-    });
-  };
-
-  const filteredTrendingPosts = filterPosts(trendingPosts);
-  
   const featuredTutors = tutors.slice(0, 3);
   
   return (
@@ -131,23 +117,34 @@ export default function HomePage() {
             <TabsTrigger value="following">Following</TabsTrigger>
           </TabsList>
           <TabsContent value="foryou" className="mt-4 space-y-4">
-             <ForYouFeed />
+             <Suspense fallback={
+                <div className="space-y-4">
+                  <PostCard.Skeleton />
+                  <PostCard.Skeleton />
+                </div>
+              }>
+                <ForYouFeed />
+             </Suspense>
           </TabsContent>
           <TabsContent value="trending" className="mt-4 space-y-4">
-              {(postsLoading || authLoading) ? (
-                [...Array(3)].map((_, i) => <PostCard.Skeleton key={i} />)
-              ) : filteredTrendingPosts.length > 0 ? (
-                filteredTrendingPosts.map((post) => (
-                  <PostCard key={post.id} post={post} />
-                ))
-              ) : (
-                  <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
-                      <p className="text-muted-foreground">No trending posts match your filters.</p>
+              <Suspense fallback={
+                  <div className="space-y-4">
+                    <PostCard.Skeleton />
+                    <PostCard.Skeleton />
                   </div>
-              )}
+              }>
+                <PostsFeed feedType='trending' subject={subjectFilter === 'All' ? undefined : subjectFilter} />
+              </Suspense>
             </TabsContent>
           <TabsContent value="following" className="mt-4">
-             <FollowingFeed />
+             <Suspense fallback={
+                 <div className="space-y-4">
+                    <PostCard.Skeleton />
+                    <PostCard.Skeleton />
+                 </div>
+             }>
+                <FollowingFeed />
+            </Suspense>
           </TabsContent>
         </Tabs>
       </div>
@@ -193,7 +190,7 @@ export default function HomePage() {
                     Featured Tutors
                 </h3>
                   <div className="space-y-2">
-                      {featuredTutors.map(tutor => (
+                      {tutors.map(tutor => (
                            <Link key={tutor.userId} href={`/dashboard/tutors`} className="block rounded-md p-2 hover:bg-muted">
                             <div className="flex items-center gap-3">
                                 <Avatar>

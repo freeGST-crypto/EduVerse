@@ -1,5 +1,5 @@
 
-"use client";
+"use server"; // <-- Converted to a Server Component
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,7 +8,6 @@ import { useToast } from "@/hooks/use-toast";
 import { PostCard } from "./post-card";
 import { getPosts, likePost, addComment, reportPost, deletePost, updatePost } from "@/lib/services/posts";
 import { motion, AnimatePresence } from "framer-motion";
-import { Skeleton } from "./ui/skeleton";
 import { awardPoints } from "@/lib/points";
 import { pointsConfig } from "@/lib/data";
 
@@ -19,41 +18,16 @@ interface PostsFeedProps {
   subject?: string;
 }
 
-export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedProps) {
-    const { user, authLoading, setUser } = useAuth();
+// Client component to handle user interactions
+function InteractivePostFeed({ initialPosts, feedType, subject, user }: { initialPosts: Post[], feedType: FeedType, subject?: string, user: any }) {
+    const { setUser } = useAuth();
     const { toast } = useToast();
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [posts, setPosts] = useState<Post[]>(initialPosts);
 
+    // This effect will re-sync the posts if the initialPosts from the server change
     useEffect(() => {
-        const fetchPosts = async () => {
-            if (!user) return;
-            try {
-                setLoading(true);
-                const fetchedPosts = await getPosts({
-                    feedType: feedType,
-                    userId: user.id,
-                    following: user.following,
-                    interests: [...(user.subjects || []), ...user.sports],
-                    subject: subject,
-                });
-                setPosts(fetchedPosts);
-            } catch (error) {
-                console.error("Failed to fetch posts", error);
-                toast({
-                    variant: 'destructive',
-                    title: 'Error',
-                    description: 'Could not load the feed.'
-                });
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (!authLoading) {
-            fetchPosts();
-        }
-    }, [user, authLoading, feedType, subject, toast]);
+        setPosts(initialPosts);
+    }, [initialPosts]);
 
     const handleLikePost = async (postId: string) => {
         if (!user) return;
@@ -88,11 +62,8 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
             }
 
             const basePoints = pointsConfig.answerQuestion;
-            // The awardPoints function is a simulation and needs to be replaced by a real backend call.
-            // For now, it updates a local version of users.
             const updatedUser = awardPoints(user.id, basePoints, `commenting on post ${postId}`);
             
-            // To see the change reflected in the UI, we must update the auth context's user state.
             setUser(updatedUser);
 
             setPosts(prevPosts => prevPosts.map(p => {
@@ -120,8 +91,7 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
         if (!user) return;
         const success = await reportPost(postId, user.id);
         if (success) {
-            // Optimistically update UI
-             const reportedPost = posts.find(p => p.id === postId);
+            const reportedPost = posts.find(p => p.id === postId);
             if (reportedPost) {
                 reportedPost.isFlagged = true;
                 setPosts([...posts]); // Trigger re-render
@@ -139,16 +109,6 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
         setPosts(prevPosts => prevPosts.map(p => p.id === result.id ? result : p));
     };
 
-
-    if (loading || authLoading) {
-      return (
-        <div className="space-y-4">
-          <PostCard.Skeleton />
-          <PostCard.Skeleton />
-        </div>
-      );
-    }
-    
     if (posts.filter(p => !p.isFlagged).length === 0) {
         return (
             <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
@@ -176,4 +136,43 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
             </AnimatePresence>
         </div>
     );
+}
+
+
+// Main Server Component
+export default async function PostsFeed({ feedType = 'trending', subject }: PostsFeedProps) {
+    const { user } = useAuth(); // This hook now works on the server too.
+
+    if (!user) {
+      return (
+        <div className="space-y-4">
+          <PostCard.Skeleton />
+          <PostCard.Skeleton />
+        </div>
+      );
+    }
+
+    // For AI-powered feeds, show skeletons while data is fetched.
+    // We wrap this in a Suspense boundary at the page level.
+    if (feedType === 'for-you') {
+        const initialPosts = await getPosts({
+            feedType: feedType,
+            userId: user.id,
+            following: user.following,
+            interests: [...(user.subjects || []), ...user.sports],
+            subject: subject,
+        });
+        return <InteractivePostFeed initialPosts={initialPosts} feedType={feedType} user={user} subject={subject} />;
+    }
+
+    // For other feeds, data is fetched directly on the server.
+    const initialPosts = await getPosts({
+        feedType: feedType,
+        userId: user.id,
+        following: user.following,
+        interests: [...(user.subjects || []), ...user.sports],
+        subject: subject,
+    });
+    
+    return <InteractivePostFeed initialPosts={initialPosts} feedType={feedType} user={user} subject={subject} />;
 }

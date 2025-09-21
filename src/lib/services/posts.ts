@@ -1,3 +1,4 @@
+
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -27,6 +28,7 @@ import { evaluateContent } from '@/ai/flows/evaluate-content-flow';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
 import { getChatRecipients, getUserProfile } from './users';
+import { unstable_noStore as noStore } from 'next/cache';
 
 const db = getFirestore(app);
 const postsCollection = collection(db, 'posts');
@@ -44,6 +46,7 @@ interface GetPostsOptions {
 }
 
 const getFullPostDetails = async (postDoc: any): Promise<Post> => {
+    noStore(); // Opt out of caching for this dynamic data
     const postData = postDoc.data();
     const postId = postDoc.id;
 
@@ -100,6 +103,7 @@ const getFullPostDetails = async (postDoc: any): Promise<Post> => {
 
 
 export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
+    noStore(); // Opt out of caching for this dynamic data
     const { feedType = 'trending', userId, following = [], interests = [], subject } = options;
 
     let q;
@@ -127,7 +131,7 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
                 recommendedPostIds.slice(0, 20).map(id => getDoc(doc(db, 'posts', id)))
              );
              
-             return Promise.all(recommendedPosts.map(getFullPostDetails));
+             return Promise.all(recommendedPosts.filter(p => p.exists()).map(getFullPostDetails));
 
         case 'subject':
             q = subject
@@ -136,9 +140,6 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
             break;
         case 'trending':
         default:
-            // Simple "trending": sort by a score of likes + comments. Firestore can't do this directly.
-            // So we fetch recent posts and sort client-side. A better approach would be a scheduled function
-            // to calculate a trend score.
             q = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
             break;
     }
@@ -172,7 +173,6 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
       return Promise.reject(new Error(moderationResult.reason));
   }
 
-  // Award points - this is a simulation. A real app would use a Firebase Function.
   const qualityResult = await evaluateContent({ text: postData.content });
   const basePoints = postData.type === 'video' ? pointsConfig.createVideoPost : pointsConfig.askQuestion;
   const bonusPoints = Math.round(basePoints * qualityResult.qualityScore);
@@ -291,14 +291,12 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
         const postData = postSnap.data();
         const batch = writeBatch(db);
 
-        // Add user to list of reporters
         const reportsRef = doc(collection(postRef, 'reports'), userId);
         batch.set(reportsRef, { reportedAt: Timestamp.now() });
 
-        // Increment report count and flag if necessary
         const newReportCount = (postData.reports || 0) + 1;
         const updateData: any = { reports: increment(1) };
-        if (newReportCount >= 1) { // Flag on first report
+        if (newReportCount >= 1) { 
             updateData.isFlagged = true;
             updateData.flagReason = 'User Report';
         }

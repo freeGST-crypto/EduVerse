@@ -5,6 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import PostsFeed from '@/components/posts-feed';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { Suspense } from 'react';
+import { PostCard } from '@/components/post-card';
 
 export default function SubjectFeedPage() {
     const params = useParams();
@@ -22,7 +24,14 @@ export default function SubjectFeedPage() {
                 <p className="text-muted-foreground">Posts and Q&A related to {subject}.</p>
             </div>
             <div className="max-w-2xl mx-auto w-full">
-                <PostsFeed feedType="subject" subject={subject} />
+                <Suspense fallback={
+                    <div className="space-y-4">
+                        <PostCard.Skeleton />
+                        <PostCard.Skeleton />
+                    </div>
+                }>
+                    <PostsFeed feedType="subject" subject={subject} />
+                </Suspense>
             </div>
         </div>
     );
