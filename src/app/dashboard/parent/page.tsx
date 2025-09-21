@@ -23,29 +23,36 @@ export default function ParentDashboardPage() {
     const [loadingChildren, setLoadingChildren] = useState(true);
 
     useEffect(() => {
-        if (!authLoading && user && user.role === 'parent') {
-            const fetchChildren = async () => {
-                setLoadingChildren(true);
-                if (user.following && user.following.length > 0) {
+        const fetchChildren = async () => {
+            if (user && user.role === 'parent' && user.following && user.following.length > 0) {
+                try {
                     const childrenPromises = user.following.map(id => getUserProfile(id));
                     const fetchedChildren = (await Promise.all(childrenPromises)).filter(Boolean) as User[];
                     setChildrenData(fetchedChildren);
+                } catch (error) {
+                    console.error("Failed to fetch children data", error);
                 }
-                setLoadingChildren(false);
-            };
-            fetchChildren();
-        } else if (!authLoading) {
+            }
             setLoadingChildren(false);
+        };
+
+        if (!authLoading) {
+            fetchChildren();
         }
     }, [user, authLoading]);
 
-    if (authLoading || !user || loadingChildren) {
+    if (authLoading || loadingChildren) {
         return (
             <div className="flex h-64 items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
+    
+    if (!user) {
+        return null; // Should be handled by layout, but as a safeguard
+    }
+
 
     return (
         <div className="space-y-8">
