@@ -81,6 +81,7 @@ const parentNavItems = [
     { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
     { href: "/dashboard/parental-controls", icon: Shield, label: "Parental Controls" },
+    { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
 ];
 
 const languages = [
