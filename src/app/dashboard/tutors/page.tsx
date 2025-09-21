@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -25,7 +26,6 @@ import { useSearch } from '@/hooks/use-search';
 import { useToast } from '@/hooks/use-toast';
 import type { Tutor, User } from '@/lib/types';
 import { BecomeTutorDialog } from '@/components/become-tutor-dialog';
-import { format } from 'date-fns';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { getTutors, createTutor } from '@/lib/services/users';
@@ -144,7 +144,7 @@ export default function TutorsPage() {
                         type: 'spend' as const,
                         description: `Booked session with ${tutor.sudoName}`,
                         amount: tutor.price_per_hour,
-                        date: format(new Date(), 'PPp'),
+                        date: new Date().toISOString(),
                         paymentMethod: 'coins' as const,
                     },
                     ...prevUser.transactions
@@ -331,3 +331,5 @@ export default function TutorsPage() {
     </Dialog>
   );
 }
+
+    
