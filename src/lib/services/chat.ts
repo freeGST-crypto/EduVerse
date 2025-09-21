@@ -162,9 +162,6 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
 
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
     // Find messages not sent by the current user that are not yet read by them.
-    // This is the corrected query. It finds messages where the sender is not the current user.
-    // The client-side logic or another process would then filter which of these haven't been read.
-    // For this implementation, we will update all messages not sent by the user to 'read'.
     const unreadQuery = query(
         messagesCollection,
         where('senderId', '!=', userId)
