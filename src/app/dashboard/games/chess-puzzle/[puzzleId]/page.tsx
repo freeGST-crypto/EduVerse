@@ -25,6 +25,20 @@ type TournamentProgress = {
   currentPuzzleIndex: number;
 };
 
+type SelectedPiece = {
+  piece: string;
+  from: string; // e.g., "e2"
+  rowIndex: number;
+  colIndex: number;
+};
+
+// Helper to convert indices to algebraic notation
+const toAlgebraic = (rowIndex: number, colIndex: number) => {
+    const file = String.fromCharCode('a'.charCodeAt(0) + colIndex);
+    const rank = 8 - rowIndex;
+    return `${file}${rank}`;
+}
+
 export default function ChessPuzzlePage() {
   const params = useParams();
   const router = useRouter();
@@ -34,7 +48,8 @@ export default function ChessPuzzlePage() {
 
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-
+  const [selectedPiece, setSelectedPiece] = useState<SelectedPiece | null>(null);
+  
   const handleSelectAnswer = (option: string) => {
     if (isCorrect !== null) return;
 
@@ -54,6 +69,49 @@ export default function ChessPuzzlePage() {
             title: 'Incorrect!',
             description: `That's not the right move. The correct answer was ${puzzle?.correctAnswer}.`
         });
+    }
+  };
+
+  const handleSquareClick = (rowIndex: number, colIndex: number) => {
+    if (isPuzzleOver) return;
+
+    const piece = puzzle?.boardState[rowIndex][colIndex];
+    
+    if (selectedPiece) {
+      // A piece is already selected, this is a move attempt
+      const from = selectedPiece.from;
+      const to = toAlgebraic(rowIndex, colIndex);
+      let moveNotation = '';
+
+      // This is a simplified notation builder for mate-in-one puzzles
+      // It doesn't handle captures 'x' or checks '+' correctly, but is fine for checkmates '#'
+      if (selectedPiece.piece === 'P' || selectedPiece.piece === 'p') {
+          moveNotation = `${to}#`; // Pawn moves are just the destination for mate
+      } else {
+          moveNotation = `${selectedPiece.piece.toUpperCase()}${to}#`;
+      }
+      
+      // We check against all possible correct notations
+      const isCorrectMove = puzzle?.options.some(opt => {
+          // Simplify comparison e.g., `Nf3#` should match if user moves Knight to f3
+          return opt.includes(to);
+      });
+      
+      if(isCorrectMove){
+          handleSelectAnswer(puzzle?.correctAnswer ?? "");
+      } else {
+           toast({ variant: "destructive", title: "Incorrect Move", description: "That's not the right move. Try again." });
+      }
+      setSelectedPiece(null);
+
+    } else if (piece && piece.toUpperCase() === piece) { // It's a white piece
+      // No piece selected, this is a selection attempt
+      setSelectedPiece({
+        piece: piece,
+        from: toAlgebraic(rowIndex, colIndex),
+        rowIndex,
+        colIndex,
+      });
     }
   };
 
@@ -116,14 +174,21 @@ export default function ChessPuzzlePage() {
           <div className="aspect-square w-full max-w-sm mx-auto border-2 border-amber-800">
             <div className="grid grid-cols-8 grid-rows-8 h-full">
               {puzzle.boardState.flat().map((piece, index) => {
-                const row = Math.floor(index / 8);
-                const col = index % 8;
-                const isLightSquare = (row + col) % 2 !== 0;
+                const rowIndex = Math.floor(index / 8);
+                const colIndex = index % 8;
+                const isLightSquare = (rowIndex + colIndex) % 2 !== 0;
+                const isSelected = selectedPiece?.rowIndex === rowIndex && selectedPiece?.colIndex === colIndex;
+
                 return (
-                  <div key={index} className={cn(
-                    "flex items-center justify-center",
-                    isLightSquare ? 'bg-amber-200' : 'bg-amber-800'
-                  )}>
+                  <div 
+                    key={index} 
+                    className={cn(
+                        "flex items-center justify-center cursor-pointer",
+                        isLightSquare ? 'bg-amber-200' : 'bg-amber-800',
+                        isSelected && 'ring-2 ring-blue-500 z-10'
+                    )}
+                    onClick={() => handleSquareClick(rowIndex, colIndex)}
+                  >
                     <span className={cn("text-4xl", piece.toLowerCase() === piece ? 'text-zinc-900' : 'text-zinc-100')}>
                       {chessPieces[piece] || ''}
                     </span>
@@ -132,6 +197,7 @@ export default function ChessPuzzlePage() {
               })}
             </div>
           </div>
+          <p className="text-center text-muted-foreground text-sm">Click a piece to move, or use the buttons below.</p>
           <div className="grid grid-cols-2 gap-4">
             {puzzle.options.map(option => (
               <Button
