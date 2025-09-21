@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Heart, MessageCircle, Share, MoreHorizontal, Flag, Send, Edit, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Share, MoreHorizontal, Flag, Send, Edit, Trash2, Info } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Post, Comment as CommentType, User } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
@@ -16,8 +16,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { Skeleton } from './ui/skeleton';
 import { CreatePostDialog } from './create-post-dialog';
-import { Dialog, DialogTrigger, DialogContent } from './ui/dialog';
-import { deletePost, updatePost } from '@/lib/services/posts';
+import { Dialog } from './ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,9 +76,6 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
     const handleShare = () => {
         if (onShare) {
             onShare(post);
-        } else {
-            navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`);
-            toast({ title: 'Link copied to clipboard!' });
         }
     };
 
@@ -162,7 +158,17 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                     <p className="whitespace-pre-wrap">{post.content}</p>
                      {post.type === 'video' && post.videoUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
-                            <video src={post.videoUrl} className="h-full w-full" controls />
+                            {post.videoUrl.includes('placehold.co') ? (
+                                <div className="w-full h-full flex flex-col items-center justify-center bg-secondary text-secondary-foreground">
+                                    <Image src={post.videoUrl} alt="Video placeholder" width={600} height={400} className="w-full h-auto" />
+                                    <div className="absolute bottom-2 left-2 right-2 bg-black/50 text-white text-xs p-2 rounded-md flex items-center gap-2">
+                                        <Info className="h-4 w-4"/>
+                                        <span>This is a placeholder. Full video upload requires Firebase Storage.</span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <video src={post.videoUrl} className="h-full w-full" controls />
+                            )}
                         </div>
                     ) : post.type === 'qa' && post.imageUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg">
