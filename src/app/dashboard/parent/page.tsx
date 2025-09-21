@@ -24,15 +24,20 @@ export default function ParentDashboardPage() {
     const [loadingChildren, setLoadingChildren] = useState(true);
 
     useEffect(() => {
-        if (!authLoading && user) {
+        if (!authLoading && user && user.role === 'parent') {
             const fetchChildren = async () => {
                 setLoadingChildren(true);
-                const childrenPromises = user.following.map(id => getUserProfile(id));
-                const fetchedChildren = (await Promise.all(childrenPromises)).filter(Boolean) as User[];
-                setChildrenData(fetchedChildren);
+                if (user.following && user.following.length > 0) {
+                    const childrenPromises = user.following.map(id => getUserProfile(id));
+                    const fetchedChildren = (await Promise.all(childrenPromises)).filter(Boolean) as User[];
+                    setChildrenData(fetchedChildren);
+                }
                 setLoadingChildren(false);
             };
             fetchChildren();
+        } else if (!authLoading && user && user.role !== 'parent') {
+            // This is a safeguard, but routing should prevent this.
+            setLoadingChildren(false);
         }
     }, [user, authLoading]);
 

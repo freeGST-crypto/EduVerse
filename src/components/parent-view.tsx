@@ -16,9 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, ShieldAlert, Wallet } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
+import { updateUserProfile } from "@/lib/services/users";
 
 interface ParentViewProps {
   parent: User;
@@ -29,17 +30,29 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
   const [children, setChildren] = useState(childrenData);
   const { toast } = useToast();
 
-  const handleVerification = (childId: string) => {
-    setChildren(
-      children.map((child) =>
-        child.id === childId ? { ...child, parental_controls: { ...child.parental_controls, history_enabled: true } } : child
-      )
-    );
-    const child = children.find(c => c.id === childId);
-    toast({
-      title: "Verification Successful",
-      description: `${child?.name || 'Child'}'s account has been verified.`,
-    });
+  const handleVerification = async (childId: string) => {
+    const childToVerify = children.find(c => c.id === childId);
+    if (!childToVerify) return;
+
+    try {
+        const updatedChild = await updateUserProfile(childId, { isParentalVerified: true });
+        setChildren(
+          children.map((child) =>
+            child.id === childId ? updatedChild : child
+          )
+        );
+        toast({
+          title: "Verification Successful",
+          description: `${childToVerify.name}'s account has been verified.`,
+        });
+
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Verification Failed",
+            description: "Could not update the user profile.",
+        });
+    }
   };
 
   if (children.length === 0) {
@@ -47,6 +60,7 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
           <Card>
               <CardContent className="p-6 text-center">
                   <p className="text-muted-foreground">You don't have any children linked to your account yet.</p>
+                  <p className="text-sm text-muted-foreground mt-2">To link a child, have them sign up and follow you, or follow them using their username.</p>
               </CardContent>
           </Card>
       )
