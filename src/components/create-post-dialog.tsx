@@ -31,7 +31,7 @@ import Image from 'next/image';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Post } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
-import { useToast } from './ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 const postFormSchema = z.object({
   content: z.string().min(10, 'Content must be at least 10 characters long.'),
@@ -362,3 +362,5 @@ export function CreatePostDialog({
       </DialogContent>
   );
 }
+
+    
