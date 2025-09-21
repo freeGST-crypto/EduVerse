@@ -33,7 +33,7 @@ export default function DashboardLayout({
     
     // Redirect parents to their specific dashboard if they are on a non-parent page
     const isParent = currentUser.role === 'parent';
-    const isAllowedParentPage = pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet' || pathname.startsWith('/dashboard/parental-controls');
+    const isAllowedParentPage = pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet';
 
     if (isParent && !isAllowedParentPage) {
         router.push('/dashboard/parent');
@@ -55,7 +55,7 @@ export default function DashboardLayout({
   }
   
   // Prevent rendering student layout for parents while redirecting
-  if (currentUser.role === 'parent' && !(pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet' || pathname.startsWith('/dashboard/parental-controls'))) {
+  if (currentUser.role === 'parent' && !(pathname.startsWith('/dashboard/parent') || pathname === '/dashboard/wallet')) {
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -14,7 +14,6 @@ import {
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { products } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Clock, Eye, BarChart2, Bell, Ban, ShoppingCart, Users as UsersIcon, CheckCircle, XCircle, Loader2 } from 'lucide-react';
@@ -27,6 +26,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { getUserProfile, updateUserProfile } from '@/lib/services/users';
+import { getProducts } from '@/lib/services/products';
 
 
 const availableSubjects = [
@@ -43,11 +43,6 @@ type PurchaseRequest = {
     product: Product;
     status: 'pending';
 }
-
-const initialPurchaseRequests: PurchaseRequest[] = [
-    { id: 'pr1', childId: 'child01', product: products[0], status: 'pending' },
-    { id: 'pr2', childId: 'child02', product: products[2], status: 'pending' },
-]
 
 export default function ParentalControlsPage() {
   const router = useRouter();
@@ -69,21 +64,40 @@ export default function ParentalControlsPage() {
   const [restrictedSubjects, setRestrictedSubjects] = useState<Record<string, boolean>>({});
   const [restrictedFeatures, setRestrictedFeatures] = useState<Record<string, boolean>>({});
   const [realtimeNotifications, setRealtimeNotifications] = useState(true);
-  const [purchaseRequests, setPurchaseRequests] = useState(initialPurchaseRequests);
+  
+  const [purchaseRequests, setPurchaseRequests] = useState<PurchaseRequest[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
 
  useEffect(() => {
     if (!authLoading && parentUser) {
-        const fetchChildren = async () => {
+        const fetchChildrenAndProducts = async () => {
             setIsFetchingChildren(true);
-            const childPromises = parentUser.following.map(id => getUserProfile(id));
-            const childData = (await Promise.all(childPromises)).filter(Boolean) as User[];
-            setChildren(childData);
-            if (childData.length > 0 && !selectedChildId) {
-                setSelectedChildId(childData[0].id);
+            const [childData, products] = await Promise.all([
+                Promise.all(parentUser.following.map(id => getUserProfile(id))),
+                getProducts()
+            ]);
+
+            const validChildren = childData.filter(Boolean) as User[];
+            setChildren(validChildren);
+            setAllProducts(products);
+
+            // Mock purchase requests
+            if (validChildren.length > 0 && products.length > 0) {
+                 const mockRequests: PurchaseRequest[] = [
+                    { id: 'pr1', childId: validChildren[0].id, product: products[0], status: 'pending' },
+                    ...(validChildren.length > 1 && products.length > 2 
+                        ? [{ id: 'pr2', childId: validChildren[1].id, product: products[2], status: 'pending' as const }] 
+                        : [])
+                 ];
+                 setPurchaseRequests(mockRequests);
+            }
+
+            if (validChildren.length > 0 && !selectedChildId) {
+                setSelectedChildId(validChildren[0].id);
             }
             setIsFetchingChildren(false);
         };
-        fetchChildren();
+        fetchChildrenAndProducts();
     }
   }, [parentUser, authLoading, selectedChildId]);
   
