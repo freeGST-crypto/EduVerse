@@ -10,7 +10,7 @@ import {
 } from '@/lib/services/chess';
 import type { RealtimeChessGame } from '@/lib/types';
 import { Chess } from 'chess.js';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import {
   Card,
   CardHeader,
