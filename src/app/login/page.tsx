@@ -46,12 +46,11 @@ export default function LoginPage() {
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const checkRedirect = async () => {
             try {
-                setLoading(true);
                 const result = await getRedirectResult(auth);
                 if (result) {
                     handleSuccess(result.user);
@@ -98,9 +97,7 @@ export default function LoginPage() {
     const handleGoogleLogin = async () => {
         setLoading(true);
         const provider = new GoogleAuthProvider();
-        // We use signInWithRedirect instead of signInWithPopup to avoid popup blockers.
         await signInWithRedirect(auth, provider);
-        // The result is handled by the useEffect hook after the redirect.
     }
 
   return (
@@ -154,7 +151,7 @@ export default function LoginPage() {
           </CardContent>
            <CardFooter className="text-center text-sm">
             Don't have an account?{" "}
-            <Link href="#" className="underline ml-1">
+            <Link href="/signup" className="underline ml-1">
                 Sign up
             </Link>
           </CardFooter>
