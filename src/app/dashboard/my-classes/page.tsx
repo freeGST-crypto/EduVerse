@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from '@/components/ui/button';
 import {
@@ -130,3 +131,5 @@ export default function MyClassesPage() {
         </div>
     )
 }
+
+    

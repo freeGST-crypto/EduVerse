@@ -687,35 +687,35 @@ export const gameScores: GameScore[] = [
     {
         id: 'gs001',
         gameId: 'game01',
-        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9' },
+        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9', school: 'Mumbai Public School' },
         score: 85,
         date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     },
     {
         id: 'gs002',
         gameId: 'game01',
-        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11' },
+        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11', school: 'Delhi International School' },
         score: 95,
         date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     },
     {
         id: 'gs003',
         gameId: 'game02',
-        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9' },
+        user: { id: 'child01', name: 'Rohan Sharma', avatar: 'https://picsum.photos/seed/child01/200/200', sudoName: 'Rohan_Rocks', class: '9', school: 'Mumbai Public School' },
         score: 70,
         date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
     },
     {
         id: 'gs004',
         gameId: 'game03',
-        user: { id: 'child02', name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/child02/200/200', sudoName: 'Priya_Learns', class: '6' },
+        user: { id: 'child02', name: 'Priya Sharma', avatar: 'https://picsum.photos/seed/child02/200/200', sudoName: 'Priya_Learns', class: '6', school: 'Mumbai Public School' },
         score: 120,
         date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     },
      {
         id: 'gs005',
         gameId: 'game01',
-        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11' },
+        user: { id: 'child03', name: 'Arjun Verma', avatar: 'https://picsum.photos/seed/child03/200/200', sudoName: 'Arjun_Codes', class: '11', school: 'Delhi International School' },
         score: 110,
         date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     },
@@ -955,5 +955,7 @@ export const contests: Contest[] = [
 
 
 
+
+    
 
     

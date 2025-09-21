@@ -374,7 +374,7 @@ export type TeacherClass = {
 export type GameScore = {
   id: string;
   gameId: string;
-  user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'class'>;
+  user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'class' | 'school'>;
   score: number;
   date: string;
 };
@@ -557,3 +557,5 @@ export type Contest = {
     venue?: string;
     location?: string;
 }
+
+    

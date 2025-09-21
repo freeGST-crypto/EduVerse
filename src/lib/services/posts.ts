@@ -114,6 +114,10 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
 
   const moderationResult = await moderateContent({ text: postData.content });
 
+  if (moderationResult.isFlagged) {
+      return Promise.reject(new Error(moderationResult.reason));
+  }
+
   // Evaluate content quality for bonus points
   const qualityResult = await evaluateContent({ text: postData.content });
   const basePoints = postData.type === 'video' ? pointsConfig.createVideoPost : pointsConfig.askQuestion;
@@ -197,6 +201,20 @@ export async function addComment(postId: string, userId: string, text: string): 
 
     const moderationResult = await moderateContent({ text });
 
+    if (moderationResult.isFlagged) {
+        return Promise.resolve({
+            id: `comment-flagged-${Date.now()}`,
+            commentId: `comment-flagged-${Date.now()}`,
+            postId,
+            authorId: userId,
+            text,
+            timestamp: new Date().toISOString(),
+            authorInfo: { id: user.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar },
+            isFlagged: true,
+            flagReason: moderationResult.reason,
+        });
+    }
+
     // Evaluate content quality for bonus points
     const qualityResult = await evaluateContent({ text });
     const bonusPoints = Math.round(pointsConfig.answerQuestion * qualityResult.qualityScore);
@@ -251,3 +269,5 @@ export async function reportPost(postId: string, userId: string): Promise<boolea
     }
     return false;
 }
+
+    

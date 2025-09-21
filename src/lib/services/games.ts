@@ -1,3 +1,4 @@
+
 // Placeholder for games service
 import { games as mockGames, gameScores as mockGameScores } from '@/lib/data';
 import type { Game, GameScore, User } from '@/lib/types';
@@ -10,7 +11,13 @@ export async function getGames(): Promise<Game[]> {
 
 export async function getGameScores(): Promise<GameScore[]> {
     // In a real app, this would fetch from a 'gameScores' collection in Firestore
-    return Promise.resolve(mockGameScores);
+    return Promise.resolve(mockGameScores.map(gs => ({
+        ...gs,
+        user: {
+            ...gs.user,
+            school: gs.user.school || 'Unknown School' // Fallback
+        }
+    })));
 }
 
 export async function createGame(gameData: Omit<Game, 'id'>, user: User): Promise<Game> {
@@ -30,3 +37,5 @@ export async function createGame(gameData: Omit<Game, 'id'>, user: User): Promis
     mockGames.push(newGame);
     return Promise.resolve(newGame);
 }
+
+    

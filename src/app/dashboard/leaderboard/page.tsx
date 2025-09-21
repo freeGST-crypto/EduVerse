@@ -12,13 +12,13 @@ import type { User, Post, GameScore } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getGameScores } from '@/lib/services/games';
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { CreatePostDialog } from '@/components/create-post-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 
 type LeaderboardUser = {
-    user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'class'>;
+    user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName' | 'class' | 'school'>;
     score: number;
     rank: number;
 };
@@ -53,7 +53,7 @@ const LeaderboardTable = ({ users, scoreLabel, onShare }: { users: LeaderboardUs
                             </Avatar>
                             <div>
                                 <p className="font-semibold">{leaderboardUser.user.sudoName}</p>
-                                <p className="text-xs text-muted-foreground">@{leaderboardUser.user.name} &middot; Class {leaderboardUser.user.class}</p>
+                                <p className="text-xs text-muted-foreground">@{leaderboardUser.user.name} &middot; Class {leaderboardUser.user.class} &middot; {leaderboardUser.user.school}</p>
                             </div>
                         </div>
                     </TableCell>
@@ -134,11 +134,12 @@ export default function LeaderboardsPage() {
     }, [gameScores]);
 
     const contributors = useMemo((): LeaderboardUser[] => {
-        const scores: Record<string, { user: Post['authorInfo'] & { class: string }, totalScore: number }> = {};
+        const scores: Record<string, { user: Post['authorInfo'] & { class: string; school: string }, totalScore: number }> = {};
         posts.forEach(p => {
              const user = {
                 ...p.authorInfo,
-                class: p.class
+                class: p.class,
+                school: 'Unknown School', // Replace with actual school if available
             };
 
             if (!scores[p.authorInfo.id]) {
@@ -153,13 +154,14 @@ export default function LeaderboardsPage() {
     }, [posts]);
 
     const communityHelpers = useMemo((): LeaderboardUser[] => {
-        const scores: Record<string, { user: Post['authorInfo'] & { class: string }, totalScore: number }> = {};
+        const scores: Record<string, { user: Post['authorInfo'] & { class: string, school: string }, totalScore: number }> = {};
         posts.forEach(p => {
             if (p.type === 'qa' && p.comments) {
                 p.comments.forEach(c => {
                     const user = {
                         ...c.authorInfo,
                         class: 'Unknown', // Ideally fetched from user profile
+                        school: 'Unknown School',
                     };
 
                     if (!scores[c.authorInfo.id]) {
@@ -279,4 +281,6 @@ export default function LeaderboardsPage() {
         </Dialog>
     );
 }
+    
+
     
