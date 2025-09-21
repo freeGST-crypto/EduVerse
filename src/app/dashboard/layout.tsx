@@ -29,6 +29,12 @@ export default function DashboardLayout({
     if (isClient && !loading && !currentUser) {
       router.push("/login");
     }
+    
+    // Redirect parents to their specific dashboard
+    if (isClient && !loading && currentUser?.role === 'parent' && !pathname.startsWith('/dashboard/parent') && pathname !== '/dashboard/wallet' && !pathname.startsWith('/dashboard/parental-controls')) {
+        router.push('/dashboard/parent');
+    }
+
   }, [currentUser, loading, router, isClient, pathname]);
 
   // Do not render this layout for the admin path

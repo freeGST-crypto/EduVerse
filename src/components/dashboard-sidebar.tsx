@@ -59,60 +59,34 @@ const adminNavItems = [
     { href: "/admin", icon: Shield, label: "Admin Dashboard" },
 ]
 
+const parentNavItems = [
+    { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
+    { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+    { href: "/dashboard/parental-controls", icon: Shield, label: "Parental Controls" },
+];
+
+
 export default function DashboardSidebar({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
 
-  const allNavItems = user.role === 'teacher' ? [...navItems, ...teacherNavItems] : user.role === 'admin' ? [...navItems, ...adminNavItems] : navItems;
+  let allNavItems;
   if(user.role === 'parent') {
-    // Parents only see their dashboard and wallet
-    const parentNav = [
-        { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
-        { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
-    ]
-    return (
-         <aside className="hidden w-64 flex-col border-r bg-background lg:flex">
-         <div className="flex h-16 items-center border-b px-6">
-            <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary">
-            <BookCopy className="h-6 w-6" />
-            <span>EduVerse Architect</span>
-            </Link>
-        </div>
-        <div className="flex flex-1 flex-col justify-between">
-            <nav className="flex-1 space-y-1 p-4">
-            {parentNav.map((item) => (
-                <Link
-                key={item.label}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground ${
-                    pathname.startsWith(item.href) && item.href !== "/dashboard" || pathname === item.href
-                    ? "bg-primary/10 font-bold text-primary"
-                    : ""
-                }`}
-                >
-                <item.icon className="h-4 w-4" />
-                {item.label}
-                </Link>
-            ))}
-            </nav>
-            <div className="mt-auto border-t p-4">
-               <Button variant="ghost" onClick={() => logout && logout()} className="w-full justify-start">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Logout
-                </Button>
-            </div>
-        </div>
-        </aside>
-    )
+    allNavItems = parentNavItems;
+  } else if (user.role === 'teacher') {
+    allNavItems = [...navItems, ...teacherNavItems];
+  } else if (user.role === 'admin') {
+    allNavItems = [...navItems, ...adminNavItems];
+  } else {
+    allNavItems = navItems;
   }
-
-
+  
   return (
     <aside className="hidden w-64 flex-col border-r bg-background lg:flex">
       <div className="flex h-16 items-center border-b px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary">
           <BookCopy className="h-6 w-6" />
-          <span>EduVerse Architect</span>
+          <span>EduVerse</span>
         </Link>
       </div>
       <div className="flex flex-1 flex-col justify-between">

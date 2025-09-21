@@ -80,6 +80,7 @@ const adminNavItems = [
 const parentNavItems = [
     { href: "/dashboard/parent", icon: Home, label: "Parent Dashboard" },
     { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+    { href: "/dashboard/parental-controls", icon: Shield, label: "Parental Controls" },
 ];
 
 const languages = [
