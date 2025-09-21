@@ -1,5 +1,5 @@
 // This service now uses real Firestore queries.
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, limit } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Tutor, User } from '@/lib/types';
 import { users as mockUsers } from '@/lib/data'; // for fallback
@@ -32,6 +32,15 @@ export async function getUserProfile(uid: string): Promise<User | null> {
         return fallbackUser;
     }
 }
+
+export async function updateUserProfile(userId: string, data: Partial<User>): Promise<User> {
+    const userDocRef = doc(db, 'users', userId);
+    await updateDoc(userDocRef, data);
+    const updatedUser = await getUserProfile(userId);
+    if (!updatedUser) throw new Error("Failed to retrieve updated user profile.");
+    return updatedUser;
+}
+
 
 export async function getTutors(): Promise<Tutor[]> {
   const q = query(usersCollection, where('willing_to_tutor', '==', true));

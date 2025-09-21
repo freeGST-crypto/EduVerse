@@ -25,6 +25,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { User } from '@/lib/types';
 import { useEffect } from 'react';
+import { updateUserProfile } from '@/lib/services/users';
 
 const profileSchema = z.object({
   sudoName: z.string().min(3, 'Pseudonym must be at least 3 characters long.'),
@@ -70,8 +71,13 @@ export function EditProfileDialog({ user, onUpdate, onClose }: EditProfileDialog
     });
   }, [user, form]);
 
-  const onSubmit = (data: ProfileFormValues) => {
-    onUpdate(data);
+  const onSubmit = async (data: ProfileFormValues) => {
+    try {
+      const updatedUser = await updateUserProfile(user.id, data);
+      onUpdate(updatedUser);
+    } catch(error) {
+        console.error("Failed to update profile", error);
+    }
   };
 
   return (

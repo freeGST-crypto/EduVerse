@@ -28,7 +28,7 @@ import type { Tutor, User } from '@/lib/types';
 import { BecomeTutorDialog } from '@/components/become-tutor-dialog';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
-import { getTutors, createTutor } from '@/lib/services/users';
+import { getTutors, createTutor, updateUserProfile } from '@/lib/services/users';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const subjects = [
@@ -106,7 +106,7 @@ export default function TutorsPage() {
     fetchTutors();
   }, [toast]);
   
-  if (!authUser) {
+  if (!authUser || !setAuthUser) {
       return <div>Loading...</div>;
   }
   const isAlreadyTutor = tutors.some(t => t.userId === authUser.id);
@@ -121,46 +121,47 @@ export default function TutorsPage() {
     return subjectMatch && searchMatch;
   });
 
-  const handleBookSession = (tutor: Tutor, method: 'coins' | 'cash') => {
+  const handleBookSession = async (tutor: Tutor) => {
     if (!authUser || !setAuthUser) return;
-    if (method === 'coins') {
-        if (authUser.coins < tutor.price_per_hour) {
-            toast({
-                variant: 'destructive',
-                title: "Not Enough Coins",
-                description: `You need ${tutor.price_per_hour} coins, but only have ${authUser.coins}.`,
-            });
-            return;
-        }
-
-        setAuthUser(prevUser => {
-            if (!prevUser) return null;
-            return {
-                ...prevUser,
-                coins: prevUser.coins - tutor.price_per_hour,
-                transactions: [
-                    {
-                        id: `tx-spend-${Date.now()}`,
-                        type: 'spend' as const,
-                        description: `Booked session with ${tutor.sudoName}`,
-                        amount: tutor.price_per_hour,
-                        date: new Date().toISOString(),
-                        paymentMethod: 'coins' as const,
-                    },
-                    ...prevUser.transactions
-                ]
-            };
+    
+    if (authUser.coins < tutor.price_per_hour) {
+        toast({
+            variant: 'destructive',
+            title: "Not Enough Coins",
+            description: `You need ${tutor.price_per_hour} coins, but only have ${authUser.coins}.`,
         });
+        return;
+    }
+    
+    try {
+        const updatedCoins = authUser.coins - tutor.price_per_hour;
+        const newTransaction = {
+            id: `tx-spend-${Date.now()}`,
+            type: 'spend' as const,
+            description: `Booked session with ${tutor.sudoName}`,
+            amount: tutor.price_per_hour,
+            date: new Date().toISOString(),
+            paymentMethod: 'coins' as const,
+        };
+        const updatedTransactions = [newTransaction, ...authUser.transactions];
+
+        await updateUserProfile(authUser.id, {
+            coins: updatedCoins,
+            transactions: updatedTransactions,
+        });
+
+        setAuthUser(prev => prev ? ({ ...prev, coins: updatedCoins, transactions: updatedTransactions }) : null);
         
         toast({
           title: 'Booking Confirmed!',
           description: `${tutor.price_per_hour} coins were debited for your session with ${tutor.sudoName}.`,
         });
 
-    } else { // Cash payment
-         toast({
-            title: 'Booking Confirmed!',
-            description: `Your session request with ${tutor.sudoName} has been sent.`,
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Booking Failed',
+            description: 'Could not complete the transaction.',
         });
     }
   };
@@ -170,6 +171,7 @@ export default function TutorsPage() {
     try {
         const newTutor = await createTutor(data, authUser);
         setTutors(prev => [newTutor, ...prev]);
+        setAuthUser(prev => prev ? ({ ...prev, willing_to_tutor: true, subjects: data.subjects, bio: data.bio }) : null);
         setBecomeTutorDialogOpen(false);
         toast({
             title: 'You are now a Tutor!',
@@ -304,7 +306,7 @@ export default function TutorsPage() {
                         <span className='text-sm text-muted-foreground font-normal'>(approx. ₹{tutor.price_per_hour / 10})</span>
                     </div>
                     <Button
-                      onClick={() => handleBookSession(tutor, canAffordWithCoins ? 'coins' : 'cash')}
+                      onClick={() => handleBookSession(tutor)}
                       className="w-full"
                       disabled={tutor.userId === authUser.id}
                     >
@@ -336,5 +338,3 @@ export default function TutorsPage() {
     </Dialog>
   );
 }
-
-    
