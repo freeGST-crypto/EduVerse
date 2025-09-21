@@ -54,13 +54,17 @@ export default function SignupPage() {
             // Step 3: Create user document in Firestore
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
+
+            // Check if the email is the special admin email
+            const userRole = email === 'admin@test.com' ? 'admin' : 'student';
+            
             const newUserProfile = {
                 id: firebaseUser.uid,
                 userId: firebaseUser.uid,
                 name: name,
                 sudoName: name.replace(/\s+/g, '_'),
                 email: firebaseUser.email,
-                role: 'student',
+                role: userRole,
                 avatar: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 class: '1', // Default value
