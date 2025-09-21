@@ -45,9 +45,9 @@ export default function PartnersPage() {
       <div className="flex items-center gap-4">
         <Handshake className="h-10 w-10 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold font-headline">Our Educational Partners</h1>
+          <h1 className="text-3xl font-bold font-headline">Schools & Partners</h1>
           <p className="text-muted-foreground">
-            Collaborating with leading organizations to bring you the best learning content.
+            Collaborating with leading schools and organizations to bring you the best learning content.
           </p>
         </div>
       </div>
