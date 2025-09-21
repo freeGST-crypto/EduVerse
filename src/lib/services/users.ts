@@ -1,3 +1,4 @@
+
 // This service now uses real Firestore queries.
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, limit } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
