@@ -6,14 +6,16 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Post } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { PostCard } from "./post-card";
-import { likePost, addComment, reportPost, deletePost, updatePost } from "@/lib/services/posts";
+import { likePost, addComment, reportPost, deletePost, updatePost, createPost } from "@/lib/services/posts";
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
 import { pointsConfig } from "@/lib/data";
+import { Dialog } from "./ui/dialog";
+import { CreatePostDialog } from "./create-post-dialog";
 
 interface PostsFeedProps {
   initialPosts: Post[];
-  feedType: 'for-you' | 'trending' | 'following' | 'subject';
+  feedType: 'for-you' | 'trending' | 'following' | 'subject' | 'user';
   subject?: string;
 }
 
@@ -21,6 +23,9 @@ export default function PostsFeed({ initialPosts, feedType, subject }: PostsFeed
     const { user, setUser } = useAuth();
     const { toast } = useToast();
     const [posts, setPosts] = useState<Post[]>(initialPosts);
+    const [isSharePostDialogOpen, setSharePostDialogOpen] = useState(false);
+    const [shareText, setShareText] = useState('');
+    const [initialShareSubject, setInitialShareSubject] = useState<string | undefined>(undefined);
 
     useEffect(() => {
         setPosts(initialPosts);
@@ -59,7 +64,7 @@ export default function PostsFeed({ initialPosts, feedType, subject }: PostsFeed
             }
 
             const basePoints = pointsConfig.answerQuestion;
-            const updatedUser = awardPoints(user.id, basePoints, `commenting on post ${postId}`);
+            const updatedUser = await awardPoints(user.id, basePoints, `commenting on post ${postId}`);
             
             setUser(updatedUser);
 
@@ -106,6 +111,33 @@ export default function PostsFeed({ initialPosts, feedType, subject }: PostsFeed
         setPosts(prevPosts => prevPosts.map(p => p.id === result.id ? result : p));
     };
 
+    const handleSharePost = (post: Post) => {
+        const text = `Check out this post from @${post.authorInfo.sudoName}: "${post.content.substring(0, 50)}..."\n\n#EduVerseShare`;
+        setShareText(text);
+        setInitialShareSubject(post.subject);
+        setSharePostDialogOpen(true);
+    };
+
+    const handleCreateSharePost = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
+        if (!user) return;
+        try {
+            const newPost = await createPost(postData, user);
+            setPosts(prev => [newPost, ...prev]);
+            toast({
+                title: 'Shared to Feed!',
+                description: 'Your post has been shared.',
+            });
+        } catch (e) {
+            toast({
+                variant: 'destructive',
+                title: 'Failed to share',
+                description: 'Could not share the post to the feed.',
+            });
+        }
+        setSharePostDialogOpen(false);
+    };
+
+
     if (posts.length === 0) {
         return (
             <div className="flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed">
@@ -116,21 +148,31 @@ export default function PostsFeed({ initialPosts, feedType, subject }: PostsFeed
     }
 
     return (
-        <div className="space-y-6">
-            <AnimatePresence>
-                {posts.map(post => (
-                    <motion.div key={post.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                       <PostCard 
-                            post={post}
-                            onLike={handleLikePost}
-                            onComment={handleAddComment}
-                            onReport={handleReportPost}
-                            onDelete={handleDeletePost}
-                            onUpdate={handleUpdatePost}
-                        />
-                    </motion.div>
-                ))}
-            </AnimatePresence>
-        </div>
+         <Dialog open={isSharePostDialogOpen} onOpenChange={setSharePostDialogOpen}>
+            <div className="space-y-6">
+                <AnimatePresence>
+                    {posts.map(post => (
+                        <motion.div key={post.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                           <PostCard 
+                                post={post}
+                                onLike={handleLikePost}
+                                onComment={handleAddComment}
+                                onReport={handleReportPost}
+                                onDelete={handleDeletePost}
+                                onUpdate={handleUpdatePost}
+                                onShare={handleSharePost}
+                            />
+                        </motion.div>
+                    ))}
+                </AnimatePresence>
+            </div>
+            <CreatePostDialog
+                postType="qa"
+                onCreatePost={handleCreateSharePost}
+                initialContent={shareText}
+                initialSubject={initialShareSubject}
+                onClose={() => setSharePostDialogOpen(false)}
+            />
+        </Dialog>
     );
 }

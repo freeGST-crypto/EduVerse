@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Heart, MessageCircle, Share, MoreHorizontal, Flag, Send, Edit, Trash2, Check, X } from "lucide-react";
+import { Heart, MessageCircle, Share, MoreHorizontal, Flag, Send, Edit, Trash2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Post, Comment as CommentType, User } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
@@ -37,9 +37,10 @@ type PostCardProps = {
     onReport?: (postId: string) => void;
     onDelete?: (postId: string) => void;
     onUpdate?: (post: Post) => void;
+    onShare?: (post: Post) => void;
 }
 
-export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate }: PostCardProps) {
+export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate, onShare }: PostCardProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [showComments, setShowComments] = useState(false);
@@ -74,8 +75,12 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
     };
 
     const handleShare = () => {
-        navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`);
-        toast({ title: 'Link copied to clipboard!' });
+        if (onShare) {
+            onShare(post);
+        } else {
+            navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`);
+            toast({ title: 'Link copied to clipboard!' });
+        }
     };
 
     const handleReport = () => {
@@ -155,16 +160,15 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="whitespace-pre-wrap">{post.content}</p>
-                    {post.imageUrl && (
-                        <div className="relative aspect-video w-full overflow-hidden rounded-lg">
-                            <Image src={post.imageUrl} alt="Post image" fill className="object-cover" />
-                        </div>
-                    )}
-                    {post.videoUrl && (
+                     {post.type === 'video' && post.videoUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                             <video src={post.videoUrl} className="h-full w-full" controls />
                         </div>
-                    )}
+                    ) : post.imageUrl ? (
+                        <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+                            <Image src={post.imageUrl} alt="Post image" fill className="object-cover" />
+                        </div>
+                    ) : null}
                     {post.tags && post.tags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
                             {post.tags.map(tag => (
