@@ -194,7 +194,7 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
       awardPoints(user.id, bonusPoints, `high-quality ${postData.type} bonus`);
   }
 
-  const newPostData = {
+  const newPostData: any = {
     ...postData,
     authorId: user.id,
     timestamp: now,
@@ -207,6 +207,14 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     reports: 0,
     isFlagged: false,
   };
+  
+  // Clean up empty URL fields before saving
+  if (!newPostData.videoUrl) {
+    delete newPostData.videoUrl;
+  }
+  if (!newPostData.imageUrl) {
+    delete newPostData.imageUrl;
+  }
 
   const docRef = await addDoc(postsCollection, newPostData);
   const newPostSnap = await getDoc(docRef);
