@@ -5,11 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BookCopy } from "lucide-react";
+import { BookCopy, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useCurrentUser } from "@/hooks/use-current-user";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { auth } from "@/lib/firebase/client-app";
+import { 
+  signInWithEmailAndPassword, 
+  GoogleAuthProvider, 
+  signInWithPopup,
+  User as FirebaseUser,
+} from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" {...props}>
@@ -34,30 +41,50 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function LoginPage() {
-    const { login } = useCurrentUser();
     const { toast } = useToast();
+    const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleLogin = (e: React.FormEvent) => {
-        e.preventDefault();
-        // In a real app, you would validate credentials here.
-        // For this demo, we'll just log in the first student user if any credentials are provided.
-        // The `login` function now has a second parameter to indicate it's not a direct user ID lookup.
-        login('rohan.sharma@example.com', false);
+    const handleSuccess = (user: FirebaseUser) => {
+        setLoading(false);
         toast({
             title: "Login Successful",
-            description: "Welcome back! Redirecting you to the dashboard.",
+            description: `Welcome back, ${user.displayName || user.email}!`,
+        });
+        router.push('/dashboard');
+    }
+
+    const handleError = (error: any) => {
+        setLoading(false);
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: error.message || "An unknown error occurred.",
         });
     }
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            handleSuccess(userCredential.user);
+        } catch (error) {
+            handleError(error);
+        }
+    }
     
-    const handleGoogleLogin = () => {
-        // Simulate Google login by logging in a default user
-        login('child01'); // 'child01' is Rohan Sharma
-         toast({
-            title: "Login Successful",
-            description: "Welcome back, Rohan! Redirecting you to the dashboard.",
-        });
+    const handleGoogleLogin = async () => {
+        setLoading(true);
+        const provider = new GoogleAuthProvider();
+        try {
+            const result = await signInWithPopup(auth, provider);
+            handleSuccess(result.user);
+        } catch (error) {
+            handleError(error);
+        }
     }
 
   return (
@@ -73,8 +100,8 @@ export default function LoginPage() {
         </div>
         <Card>
           <CardHeader>
-            <Button variant="outline" className="w-full" onClick={handleGoogleLogin}>
-                <GoogleIcon className="mr-2 h-4 w-4" />
+            <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <GoogleIcon className="mr-2 h-4 w-4" />}
                 Sign in with Google
             </Button>
             <div className="relative my-4">
@@ -92,7 +119,7 @@ export default function LoginPage() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+                <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} disabled={loading}/>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center">
@@ -101,9 +128,10 @@ export default function LoginPage() {
                     Forgot your password?
                   </Link>
                 </div>
-                <Input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+                <Input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} disabled={loading}/>
               </div>
-               <Button type="submit" className="w-full">
+               <Button type="submit" className="w-full" disabled={loading}>
+                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign in
                 </Button>
             </form>

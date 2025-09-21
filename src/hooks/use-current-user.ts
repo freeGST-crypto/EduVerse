@@ -7,7 +7,7 @@ import type { Dispatch, SetStateAction } from "react";
 
 export interface CurrentUserContextType {
     currentUser: User | null;
-    login: (userId: string) => void;
+    login: (userId: string, isSimulated?: boolean) => void;
     logout: () => void;
     loading: boolean;
     setUser: Dispatch<SetStateAction<User | null>>;

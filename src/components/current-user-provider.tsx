@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import type { User } from "@/lib/types";
 import { users as initialUsers } from "@/lib/data";
 import { CurrentUserContext } from "@/hooks/use-current-user";
-
-const USER_STORAGE_KEY = "eduverse-current-user-id";
+import { auth } from "@/lib/firebase/client-app";
+import { onAuthStateChanged, User as FirebaseUser, signOut } from "firebase/auth";
+import { getUserProfile } from "@/lib/services/users";
 
 // In a real app, user data would be fetched from a database.
 // For this simulation, we're modifying a mutable array.
@@ -19,13 +20,22 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const storedUserId = localStorage.getItem(USER_STORAGE_KEY);
-    if (storedUserId) {
-        const user = users.find(u => u.id === storedUserId);
-        setCurrentUser(user || null);
-    }
-    setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
+      if (firebaseUser) {
+        // User is signed in, get our app-specific user profile
+        const userProfile = await getUserProfile(firebaseUser.uid);
+        setCurrentUser(userProfile);
+      } else {
+        // User is signed out
+        setCurrentUser(null);
+      }
+      setLoading(false);
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
+
 
   useEffect(() => {
     // This effect ensures that any state updates to a user (like from the wallet)
@@ -38,30 +48,28 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
     }
   }, [currentUser]);
 
+  // The login function is now handled by the login page using Firebase SDK directly
   const login = useCallback(
     (userIdOrEmail: string, isSimulated: boolean = true) => {
-      // Find user by ID for selection, or by email for form login
+      // This is now a legacy function for simulation, real auth is handled by Firebase UI
       const user = isSimulated ? users.find(u => u.id === userIdOrEmail) : users.find(u => u.email.toLowerCase() === userIdOrEmail.toLowerCase());
       
       if (user) {
-        localStorage.setItem(USER_STORAGE_KEY, user.id);
         setCurrentUser(user);
         router.push('/dashboard');
-      } else if (!isSimulated) {
-          // If it's a form login and user not found, simulate creating a new user
-          const newUser = users.find(u => u.role === 'student') || users[0]; // Fallback
-          localStorage.setItem(USER_STORAGE_KEY, newUser.id);
-          setCurrentUser(newUser);
-          router.push('/dashboard');
       }
     },
     [router]
   );
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(USER_STORAGE_KEY);
-    setCurrentUser(null);
-    router.push("/");
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth);
+      // onAuthStateChanged will handle setting user to null
+      router.push("/login");
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
   }, [router]);
 
   const value = { currentUser, login, logout, loading, setUser: setCurrentUser };
