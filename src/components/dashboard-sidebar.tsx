@@ -96,20 +96,10 @@ export default function DashboardSidebar({ user }: { user: User }) {
             ))}
             </nav>
             <div className="mt-auto border-t p-4">
-                <div className="flex items-center gap-4">
-                    <Avatar className="h-10 w-10 border">
-                        <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
-                        <AvatarFallback>{user.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 truncate">
-                        <p className="font-semibold truncate">{user.name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                    </div>
-                    <Button variant="ghost" size="icon" onClick={() => logout && logout()} className="shrink-0">
-                        <LogOut className="h-5 w-5 text-muted-foreground hover:text-foreground" />
-                        <span className="sr-only">Logout</span>
-                    </Button>
-                </div>
+               <Button variant="ghost" onClick={() => logout && logout()} className="w-full justify-start">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
             </div>
         </div>
         </aside>
@@ -146,20 +136,10 @@ export default function DashboardSidebar({ user }: { user: User }) {
           })}
         </nav>
         <div className="mt-auto border-t p-4">
-            <div className="flex items-center gap-4">
-                <Avatar className="h-10 w-10 border">
-                    <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
-                    <AvatarFallback>{user.name.split(" ").map(n => n[0]).join('')}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1 truncate">
-                    <p className="font-semibold truncate">{user.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => logout && logout()} className="shrink-0">
-                    <LogOut className="h-5 w-5 text-muted-foreground hover:text-foreground" />
-                    <span className="sr-only">Logout</span>
-                </Button>
-            </div>
+            <Button variant="ghost" onClick={() => logout && logout()} className="w-full justify-start">
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+            </Button>
         </div>
       </div>
     </aside>

@@ -44,6 +44,7 @@ export function PeopleYouMayKnow() {
             avatar: currentUser.avatar,
             school: currentUser.school,
             class: currentUser.class,
+            area: currentUser.area,
             subjects: currentUser.subjects || [],
             sports: currentUser.sports || [],
         };
@@ -55,6 +56,7 @@ export function PeopleYouMayKnow() {
             avatar: u.avatar,
             school: u.school,
             class: u.class,
+            area: u.area,
             subjects: u.subjects || [],
             sports: u.sports || [],
         }));
@@ -123,9 +125,9 @@ export function PeopleYouMayKnow() {
                 <AvatarImage src={user.avatar} />
                 <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
               </Avatar>
-              <div className="flex-1">
-                <p className="font-semibold">{user.sudoName}</p>
-                <p className="text-xs text-muted-foreground">{reason}</p>
+              <div className="flex-1 overflow-hidden">
+                <p className="font-semibold truncate">{user.sudoName}</p>
+                <p className="text-xs text-muted-foreground truncate">{reason}</p>
               </div>
               <Button
                 size="sm"

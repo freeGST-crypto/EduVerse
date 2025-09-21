@@ -145,9 +145,9 @@ export default function HomePage() {
                               <AvatarImage src={user.avatar} />
                               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                           </Avatar>
-                          <div>
-                              <p className='font-semibold'>{user.sudoName}</p>
-                              <p className='text-sm text-muted-foreground'>@{user.name}</p>
+                          <div className='overflow-hidden'>
+                              <p className='font-semibold truncate'>{user.sudoName}</p>
+                              <p className='text-sm text-muted-foreground truncate'>@{user.name}</p>
                           </div>
                       </div>
                   </Link>
@@ -185,8 +185,8 @@ export default function HomePage() {
                                     <AvatarImage src={tutor.avatar} />
                                     <AvatarFallback>{tutor.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <div>
-                                    <p className="font-semibold">{tutor.sudoName}</p>
+                                <div className='overflow-hidden'>
+                                    <p className="font-semibold truncate">{tutor.sudoName}</p>
                                     <div className="flex flex-wrap gap-1 mt-1">
                                     {tutor.subjects?.slice(0, 2).map(subject => (
                                         <Badge key={subject} variant="secondary">{subject}</Badge>
