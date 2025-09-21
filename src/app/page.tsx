@@ -45,7 +45,7 @@ export default function LandingPage() {
             <Link href="/login">Login</Link>
           </Button>
           <Button asChild size="lg" variant="secondary" className="sm:w-40">
-            <Link href="/login">Sign Up</Link>
+            <Link href="/signup">Sign Up</Link>
           </Button>
         </motion.div>
       </motion.div>
