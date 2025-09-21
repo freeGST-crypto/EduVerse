@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,7 @@ const getNewDailySession = (): DailyGameSession => {
 export default function BrainLabPage() {
   const [session, setSession] = useState<DailyGameSession | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -63,9 +64,20 @@ export default function BrainLabPage() {
       currentSession = getNewDailySession();
     }
     
+    // Check if we're returning from a completed game
+    const gameCompleted = searchParams.get('completed');
+    if (gameCompleted === 'true' && currentSession.games[currentSession.currentIdx] && !currentSession.games[currentSession.currentIdx].completed) {
+        currentSession.games[currentSession.currentIdx].completed = true;
+        if (currentSession.currentIdx < DAILY_SESSION_SIZE) {
+           currentSession.currentIdx++;
+        }
+        // Clean the URL
+        router.replace('/dashboard/brain-lab');
+    }
+
     localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(currentSession));
     setSession(currentSession);
-  }, []);
+  }, [searchParams, router]);
   
   const handleStartNextGame = () => {
     if (session && session.currentIdx < DAILY_SESSION_SIZE) {
@@ -76,7 +88,7 @@ export default function BrainLabPage() {
   
   const allGamesCompleted = session?.games.every(g => g.completed);
   const progress = session ? (session.games.filter(g => g.completed).length / DAILY_SESSION_SIZE) * 100 : 0;
-  const currentChallenge = session && session.games[session.currentIdx];
+  const currentChallenge = session && session.currentIdx < DAILY_SESSION_SIZE ? session.games[session.currentIdx] : null;
 
   if (!session) {
     return <div>Loading Daily Challenges...</div>;

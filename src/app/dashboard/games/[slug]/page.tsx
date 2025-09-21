@@ -19,7 +19,6 @@ import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
 
 
-const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
 const DAILY_CHALLENGE_STORAGE_KEY = 'eduverse-daily-challenge';
 const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
 
@@ -204,17 +203,9 @@ export default function GamePage() {
         
         // Handle Brain Lab session progression
         if (source === 'brain-lab') {
-            const sessionRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
-            if (sessionRaw) {
-                const session = JSON.parse(sessionRaw);
-                if(session.currentIdx < session.games.length) {
-                    session.games[session.currentIdx].completed = true;
-                    session.currentIdx++;
-                    localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(session));
-                    // Navigate back to Brain Lab to show progress
-                    router.push('/dashboard/brain-lab');
-                }
-            }
+            // Instead of modifying localStorage here, we just navigate back with a flag.
+            // The Brain Lab page will handle the state update.
+            router.push('/dashboard/brain-lab?completed=true');
         }
     }
 
