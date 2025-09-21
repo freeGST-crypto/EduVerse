@@ -33,7 +33,7 @@ const postsCollection = collection(db, 'posts');
 const commentsCollection = collection(db, 'comments');
 const usersCollection = collection(db, 'users');
 
-type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
+type FeedType = 'for-you' | 'trending' | 'following' | 'subject' | 'user';
 
 interface GetPostsOptions {
   feedType?: FeedType;
@@ -110,6 +110,12 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
     let postDocs: any[] = [];
 
     switch (feedType) {
+        case 'user':
+            if (!userId) return [];
+            const userPostsQuery = query(postsCollection, where('authorId', '==', userId), orderBy('timestamp', 'desc'), limit(50));
+            postDocs = (await getDocs(userPostsQuery)).docs;
+            break;
+
         case 'following':
             if (following.length === 0) return [];
             const followingQuery = query(postsCollection, where('authorId', 'in', following), orderBy('timestamp', 'desc'), limit(50));
