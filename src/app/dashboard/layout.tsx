@@ -2,7 +2,7 @@
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import DashboardSidebar from "@/components/dashboard-sidebar";
 import { Loader2 } from "lucide-react";
@@ -15,6 +15,7 @@ export default function DashboardLayout({
 }) {
   const { user: currentUser, authLoading: loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -22,10 +23,18 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
+    // This layout should only handle redirects for the /dashboard path, not /admin
+    if (pathname.startsWith('/admin')) return;
+
     if (isClient && !loading && !currentUser) {
       router.push("/login");
     }
-  }, [currentUser, loading, router, isClient]);
+  }, [currentUser, loading, router, isClient, pathname]);
+
+  // Do not render this layout for the admin path
+  if (pathname.startsWith('/admin')) {
+      return <>{children}</>;
+  }
 
   if (loading || !currentUser || !isClient) {
     return (
