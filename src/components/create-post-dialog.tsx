@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -21,7 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, ChevronsUpDown, Upload } from 'lucide-react';
+import { Check, ChevronsUpDown, Upload, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -39,7 +40,7 @@ const postFormSchema = z.object({
   subCategory: z.string().optional(),
   type: z.enum(['video', 'qa']),
   videoUrl: z.string().optional(),
-  imageUrl: z.string().url().optional().or(z.literal('')),
+  imageUrl: z.string().optional(),
 });
 
 type PostFormValues = z.infer<typeof postFormSchema>;
@@ -154,6 +155,14 @@ export function CreatePostDialog({
         form.setValue('videoUrl', result); // Storing the data URI in the form
       };
       reader.readAsDataURL(file);
+    }
+  };
+  
+  const handleRemoveVideo = () => {
+    setVideoPreview(null);
+    form.setValue('videoUrl', '');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -324,11 +333,22 @@ export function CreatePostDialog({
                             accept="video/*"
                             ref={fileInputRef}
                             onChange={handleVideoFileChange}
+                            className={cn(videoPreview && "hidden")}
                         />
                     </FormControl>
                     {videoPreview && (
-                        <div className='mt-2 relative'>
-                            <video src={videoPreview} className="w-full rounded-md" controls />
+                        <div className='mt-2 relative group'>
+                            <video src={videoPreview} className="w-full rounded-md bg-black" controls />
+                             <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                className="absolute top-2 right-2 z-10 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={handleRemoveVideo}
+                            >
+                                <X className="h-4 w-4" />
+                                <span className="sr-only">Remove video</span>
+                            </Button>
                         </div>
                     )}
                     <FormMessage />
