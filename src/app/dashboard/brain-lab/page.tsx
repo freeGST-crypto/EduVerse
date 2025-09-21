@@ -10,6 +10,7 @@ import { Brain, CheckCircle, Trophy, Play } from 'lucide-react';
 import { games } from '@/lib/data';
 import type { Game } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 
 const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
 const DAILY_SESSION_SIZE = 5;
