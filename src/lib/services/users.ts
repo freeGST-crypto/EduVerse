@@ -71,7 +71,7 @@ export async function getUserProfile(uid: string): Promise<User | null> {
         const data = userDocSnap.data();
         const user = { id: userDocSnap.id, ...data } as User;
         
-        // Safely convert Timestamps to strings
+        // Safely convert Timestamps to strings, checking if they are not already strings
         if (user.createdAt && typeof (user.createdAt as any).toDate === 'function') {
             user.createdAt = (user.createdAt as Timestamp).toDate().toISOString();
         }
@@ -96,11 +96,19 @@ export async function getAllUsers(): Promise<User[]> {
     const querySnapshot = await getDocs(q);
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
+        // Safely handle date conversion
+        const createdAt = data.createdAt && typeof (data.createdAt as any).toDate === 'function'
+            ? (data.createdAt as Timestamp).toDate().toISOString()
+            : data.createdAt;
+        const updatedAt = data.updatedAt && typeof (data.updatedAt as any).toDate === 'function'
+            ? (data.updatedAt as Timestamp).toDate().toISOString()
+            : data.updatedAt;
+
         return {
             id: doc.id,
             ...data,
-            createdAt: (data.createdAt as Timestamp)?.toDate().toISOString(),
-            updatedAt: (data.updatedAt as Timestamp)?.toDate().toISOString(),
+            createdAt: createdAt,
+            updatedAt: updatedAt,
         }
     }) as User[];
 }
