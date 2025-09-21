@@ -1,16 +1,17 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { partners } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BookOpen, Clock, Globe, IndianRupee } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Globe, IndianRupee, ArrowLeft } from 'lucide-react';
 
 export default function PartnerDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = typeof params.slug === 'string' ? params.slug : '';
   const partner = partners.find((p) => p.slug === slug);
 
@@ -20,6 +21,10 @@ export default function PartnerDetailPage() {
 
   return (
     <div className="space-y-8">
+      <Button variant="ghost" onClick={() => router.back()}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back to Partners
+      </Button>
       <Card className="overflow-hidden">
         <CardHeader className="bg-muted/30 p-8 flex flex-col md:flex-row items-center gap-6">
           <div className="bg-background p-4 rounded-xl shadow-md inline-block">

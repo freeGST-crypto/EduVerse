@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon, Swords, Heart, Bomb, Focus } from 'lucide-react';
+import { Video, Mic, Upload, CheckCircle, RotateCcw, Volume2, HelpCircle, Eye, EyeOff, Loader2, Check, X, BrainCircuit, Lightbulb, Puzzle, Palette, Hash, Shapes, Circle as CircleIcon, Square, Triangle as TriangleIcon, Swords, Heart, Bomb, Focus, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -19,7 +19,7 @@ import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
 
 
-const DAILY_CHALLENGE_STORAGE_KEY = 'eduverse-daily-challenge';
+const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
 const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
 
 type CardState = {
@@ -180,13 +180,13 @@ export default function GamePage() {
 
     const handleGameCompletion = () => {
         // Mark daily challenge as complete
-        const dailyStatusRaw = localStorage.getItem(DAILY_CHALLENGE_STORAGE_KEY);
+        const dailyStatusRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
         if (dailyStatusRaw) {
             const dailyStatus = JSON.parse(dailyStatusRaw);
             const challengeId = game?.slug === 'logic-grid-detective' ? 'logic' : game?.slug === 'math-sprint-challenge' ? 'math' : game?.slug === 'animal-kingdom-memory' ? 'memory' : null;
             if (challengeId) {
                 dailyStatus.completed[challengeId] = true;
-                localStorage.setItem(DAILY_CHALLENGE_STORAGE_KEY, JSON.stringify(dailyStatus));
+                localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(dailyStatus));
             }
         }
         
@@ -828,6 +828,10 @@ export default function GamePage() {
 
   return (
     <div className="space-y-6">
+      <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back
+      </Button>
       <h1 className="text-3xl font-bold mb-2">{game.title}</h1>
       <p className="text-muted-foreground mb-6">{game.description}</p>
       {renderGameContent()}

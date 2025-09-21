@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { notFound, useRouter, useParams } from 'next/navigation';
@@ -14,6 +15,7 @@ import {
   ScreenShare,
   ShieldCheck,
   Share2,
+  ArrowLeft,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -201,131 +203,135 @@ export default function StudyRoomPage() {
 
   return (
     <Dialog open={isSharePostDialogOpen} onOpenChange={setSharePostDialogOpen}>
-    <div className="grid h-[calc(100vh-10rem)] grid-cols-1 gap-4 lg:grid-cols-4">
-      <div className="lg:col-span-3 h-full flex flex-col">
-        <div className="flex-1 w-full bg-card rounded-lg p-2 flex flex-col items-center justify-center relative overflow-hidden">
-            <video ref={videoRef} className={`w-full h-full object-cover rounded-md ${isVideoOff ? 'hidden' : 'block'}`} autoPlay muted playsInline />
-            {(isVideoOff || !hasCameraPermission) && (
-                 <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center text-center p-4">
-                    { !hasCameraPermission ? (
-                        <Alert variant="destructive" className='max-w-md'>
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                                Please allow camera access to use this feature. Check your browser settings to grant permission.
-                            </AlertDescription>
-                        </Alert>
-                    ) : (
-                        <div className="flex flex-col items-center gap-2">
-                           <Avatar className="h-24 w-24">
-                              <AvatarImage src={currentUser.avatar} />
-                              <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <p className='font-semibold'>Your video is off</p>
-                        </div>
-                    )}
-                 </div>
-            )}
-             <div className="absolute top-4 right-4 flex items-center gap-2">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="secondary" size="icon">
-                            <Share2 />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DialogTrigger asChild>
-                            <DropdownMenuItem onSelect={handleShareOnFeed}>
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                Share on Feed
-                            </DropdownMenuItem>
-                        </DialogTrigger>
-                        <DropdownMenuItem onSelect={handleShareLink}>
-                            <Share2 className="mr-2 h-4 w-4" />
-                            Copy Link
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/50 p-2 backdrop-blur-sm">
-                <Button variant={isMuted ? 'destructive' : 'secondary'} size="icon" className="rounded-full" onClick={toggleAudio}>
-                    {isMuted ? <MicOff /> : <Mic />}
-                </Button>
-                <Button variant={isVideoOff ? 'destructive' : 'secondary'} size="icon" className="rounded-full" onClick={toggleVideo}>
-                    {isVideoOff ? <VideoOff /> : <Video />}
-                </Button>
-                <Button variant="secondary" size="icon" className="rounded-full">
-                    <ScreenShare />
-                </Button>
-                 <Button variant="destructive" onClick={handleExitRoom} className="rounded-full px-4">
-                    <PhoneOff className="mr-2 h-4 w-4" /> Exit
-                </Button>
-                 <Button variant="secondary" size="icon" className="rounded-full lg:hidden" onClick={() => setShowChat(!showChat)}>
-                    <MessageSquare />
-                </Button>
-            </div>
+      <Button variant="ghost" onClick={() => router.back()} className="absolute top-4 left-4 z-10">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back
+      </Button>
+      <div className="grid h-[calc(100vh-10rem)] grid-cols-1 gap-4 lg:grid-cols-4 pt-12 lg:pt-0">
+        <div className="lg:col-span-3 h-full flex flex-col">
+          <div className="flex-1 w-full bg-card rounded-lg p-2 flex flex-col items-center justify-center relative overflow-hidden">
+              <video ref={videoRef} className={`w-full h-full object-cover rounded-md ${isVideoOff ? 'hidden' : 'block'}`} autoPlay muted playsInline />
+              {(isVideoOff || !hasCameraPermission) && (
+                  <div className="absolute inset-0 bg-background/80 flex flex-col items-center justify-center text-center p-4">
+                      { !hasCameraPermission ? (
+                          <Alert variant="destructive" className='max-w-md'>
+                              <AlertTitle>Camera Access Required</AlertTitle>
+                              <AlertDescription>
+                                  Please allow camera access to use this feature. Check your browser settings to grant permission.
+                              </AlertDescription>
+                          </Alert>
+                      ) : (
+                          <div className="flex flex-col items-center gap-2">
+                            <Avatar className="h-24 w-24">
+                                <AvatarImage src={currentUser.avatar} />
+                                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                              </Avatar>
+                              <p className='font-semibold'>Your video is off</p>
+                          </div>
+                      )}
+                  </div>
+              )}
+              <div className="absolute top-4 right-4 flex items-center gap-2">
+                  <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                          <Button variant="secondary" size="icon">
+                              <Share2 />
+                          </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                          <DialogTrigger asChild>
+                              <DropdownMenuItem onSelect={handleShareOnFeed}>
+                                  <MessageSquare className="mr-2 h-4 w-4" />
+                                  Share on Feed
+                              </DropdownMenuItem>
+                          </DialogTrigger>
+                          <DropdownMenuItem onSelect={handleShareLink}>
+                              <Share2 className="mr-2 h-4 w-4" />
+                              Copy Link
+                          </DropdownMenuItem>
+                      </DropdownMenuContent>
+                  </DropdownMenu>
+              </div>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/50 p-2 backdrop-blur-sm">
+                  <Button variant={isMuted ? 'destructive' : 'secondary'} size="icon" className="rounded-full" onClick={toggleAudio}>
+                      {isMuted ? <MicOff /> : <Mic />}
+                  </Button>
+                  <Button variant={isVideoOff ? 'destructive' : 'secondary'} size="icon" className="rounded-full" onClick={toggleVideo}>
+                      {isVideoOff ? <VideoOff /> : <Video />}
+                  </Button>
+                  <Button variant="secondary" size="icon" className="rounded-full">
+                      <ScreenShare />
+                  </Button>
+                  <Button variant="destructive" onClick={handleExitRoom} className="rounded-full px-4">
+                      <PhoneOff className="mr-2 h-4 w-4" /> Exit
+                  </Button>
+                  <Button variant="secondary" size="icon" className="rounded-full lg:hidden" onClick={() => setShowChat(!showChat)}>
+                      <MessageSquare />
+                  </Button>
+              </div>
+          </div>
+        </div>
+        <div className={`h-full flex-col ${showChat ? 'flex' : 'hidden'} lg:flex`}>
+          <Card className='h-full flex flex-col'>
+              <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                      <span>Chat & Participants</span>
+                      <Badge variant="secondary">{roomParticipants.length} <Users className='ml-1.5 h-3 w-3'/></Badge>
+                  </CardTitle>
+              </CardHeader>
+              <Separator />
+              <CardContent className="flex-1 p-0">
+                  <ScrollArea className="h-full">
+                      <div className='p-4 space-y-4'>
+                          <div className="space-y-2">
+                              <h4 className="font-semibold text-sm">Participants</h4>
+                              {roomParticipants.map(p => (
+                                  <div key={p.id} className="flex items-center gap-2">
+                                      <Avatar className="h-8 w-8">
+                                          <AvatarImage src={p.avatar} />
+                                          <AvatarFallback>{p.name.charAt(0)}</AvatarFallback>
+                                      </Avatar>
+                                      <span className="text-sm font-medium">{p.sudoName} {p.id === currentUser.id && '(You)'}</span>
+                                      {p.role === 'teacher' && <ShieldCheck className="h-4 w-4 text-primary" title="Verified Teacher" />}
+                                  </div>
+                              ))}
+                          </div>
+                          <Separator />
+                          <div className='space-y-4'>
+                              <h4 className="font-semibold text-sm">Messages</h4>
+                              {messages.length === 0 ? (
+                                  <p className='text-sm text-muted-foreground text-center py-4'>No messages yet. Start the conversation!</p>
+                              ) : (
+                                  messages.map((msg, index) => (
+                                      <div key={index} className={`flex items-start gap-2 ${msg.user.id === currentUser.id ? 'justify-end' : ''}`}>
+                                          {msg.user.id !== currentUser.id && <Avatar className="h-8 w-8"><AvatarImage src={msg.user.avatar} /><AvatarFallback>{msg.user.name.charAt(0)}</AvatarFallback></Avatar>}
+                                          <div className={`rounded-lg p-2 max-w-[80%] ${msg.user.id === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                              <p className='text-sm'>{msg.message}</p>
+                                              <p className={`text-xs opacity-70 mt-1 ${msg.user.id === currentUser.id ? 'text-right' : 'text-left'}`}>{msg.timestamp}</p>
+                                          </div>
+                                      </div>
+                                  ))
+                              )}
+                          </div>
+                      </div>
+                  </ScrollArea>
+              </CardContent>
+              <CardFooter className='p-4 border-t'>
+                  <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
+                      <Input placeholder="Type a message..." value={newMessage} onChange={(e) => setNewMessage(e.target.value)} />
+                      <Button type="submit">Send</Button>
+                  </form>
+              </CardFooter>
+          </Card>
         </div>
       </div>
-      <div className={`h-full flex-col ${showChat ? 'flex' : 'hidden'} lg:flex`}>
-        <Card className='h-full flex flex-col'>
-            <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                    <span>Chat & Participants</span>
-                    <Badge variant="secondary">{roomParticipants.length} <Users className='ml-1.5 h-3 w-3'/></Badge>
-                </CardTitle>
-            </CardHeader>
-            <Separator />
-            <CardContent className="flex-1 p-0">
-                <ScrollArea className="h-full">
-                    <div className='p-4 space-y-4'>
-                        <div className="space-y-2">
-                            <h4 className="font-semibold text-sm">Participants</h4>
-                             {roomParticipants.map(p => (
-                                <div key={p.id} className="flex items-center gap-2">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src={p.avatar} />
-                                        <AvatarFallback>{p.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <span className="text-sm font-medium">{p.sudoName} {p.id === currentUser.id && '(You)'}</span>
-                                    {p.role === 'teacher' && <ShieldCheck className="h-4 w-4 text-primary" title="Verified Teacher" />}
-                                </div>
-                             ))}
-                        </div>
-                        <Separator />
-                        <div className='space-y-4'>
-                            <h4 className="font-semibold text-sm">Messages</h4>
-                            {messages.length === 0 ? (
-                                <p className='text-sm text-muted-foreground text-center py-4'>No messages yet. Start the conversation!</p>
-                            ) : (
-                                messages.map((msg, index) => (
-                                    <div key={index} className={`flex items-start gap-2 ${msg.user.id === currentUser.id ? 'justify-end' : ''}`}>
-                                        {msg.user.id !== currentUser.id && <Avatar className="h-8 w-8"><AvatarImage src={msg.user.avatar} /><AvatarFallback>{msg.user.name.charAt(0)}</AvatarFallback></Avatar>}
-                                        <div className={`rounded-lg p-2 max-w-[80%] ${msg.user.id === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                                            <p className='text-sm'>{msg.message}</p>
-                                            <p className={`text-xs opacity-70 mt-1 ${msg.user.id === currentUser.id ? 'text-right' : 'text-left'}`}>{msg.timestamp}</p>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    </div>
-                </ScrollArea>
-            </CardContent>
-            <CardFooter className='p-4 border-t'>
-                <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
-                    <Input placeholder="Type a message..." value={newMessage} onChange={(e) => setNewMessage(e.target.value)} />
-                    <Button type="submit">Send</Button>
-                </form>
-            </CardFooter>
-        </Card>
-      </div>
-    </div>
-    <CreatePostDialog
-        postType='qa'
-        initialContent={shareText}
-        onCreatePost={handleCreatePost}
-        initialSubject={initialSubject}
-        onClose={() => setSharePostDialogOpen(false)}
-    />
+      <CreatePostDialog
+          postType='qa'
+          initialContent={shareText}
+          onCreatePost={handleCreatePost}
+          initialSubject={initialSubject}
+          onClose={() => setSharePostDialogOpen(false)}
+      />
     </Dialog>
   );
 }

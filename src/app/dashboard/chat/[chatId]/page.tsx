@@ -9,13 +9,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
-import { Send, Check, CheckCheck, Loader2, Paperclip, Smile } from 'lucide-react';
+import { Send, Check, CheckCheck, Loader2, Paperclip, Smile, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatList } from '@/components/chat-list';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 function MessageStatus({ status }: { status: ChatMessage['status'] }) {
     if (status === 'read') {
@@ -29,6 +29,7 @@ function MessageStatus({ status }: { status: ChatMessage['status'] }) {
 
 export default function ChatRoomPage() {
     const params = useParams();
+    const router = useRouter();
     const chatId = params.chatId as string;
     const { user, authLoading } = useAuth();
     const [chat, setChat] = useState<Chat | null>(null);
@@ -107,6 +108,9 @@ export default function ChatRoomPage() {
             <div className="flex flex-col h-full md:col-span-2 lg:col-span-3">
                  <Card className="flex-grow flex flex-col border-0 md:border rounded-lg">
                     <CardHeader className="flex flex-row items-center gap-4 border-b p-4">
+                        <Button variant="ghost" size="icon" className="md:hidden" onClick={() => router.push('/dashboard/chat')}>
+                            <ArrowLeft />
+                        </Button>
                         {otherParticipant && (
                             <Link href={`/dashboard/profile/${otherParticipant.id}`}>
                                 <Avatar>
