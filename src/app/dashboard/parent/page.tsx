@@ -10,7 +10,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { Shield } from "lucide-react";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -35,15 +34,14 @@ export default function ParentDashboardPage() {
                 setLoadingChildren(false);
             };
             fetchChildren();
-        } else if (!authLoading && user && user.role !== 'parent') {
-            // This is a safeguard, but routing should prevent this.
+        } else if (!authLoading) {
             setLoadingChildren(false);
         }
     }, [user, authLoading]);
 
     if (authLoading || !user || loadingChildren) {
         return (
-            <div className="flex h-screen items-center justify-center">
+            <div className="flex h-64 items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
@@ -65,7 +63,7 @@ export default function ParentDashboardPage() {
                     </Link>
                 </CardHeader>
             </Card>
-            <ParentView parent={user} childrenData={childrenData} />
+            <ParentView parent={user} childrenData={childrenData} setChildrenData={setChildrenData} />
         </div>
     );
 }

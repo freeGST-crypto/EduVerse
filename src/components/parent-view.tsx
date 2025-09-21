@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useState } from "react";
 import type { User } from "@/lib/types";
 import {
   Card,
@@ -24,20 +23,20 @@ import { updateUserProfile } from "@/lib/services/users";
 interface ParentViewProps {
   parent: User;
   childrenData: User[];
+  setChildrenData: React.Dispatch<React.SetStateAction<User[]>>;
 }
 
-export default function ParentView({ parent, childrenData }: ParentViewProps) {
-  const [children, setChildren] = useState(childrenData);
+export default function ParentView({ parent, childrenData, setChildrenData }: ParentViewProps) {
   const { toast } = useToast();
 
   const handleVerification = async (childId: string) => {
-    const childToVerify = children.find(c => c.id === childId);
+    const childToVerify = childrenData.find(c => c.id === childId);
     if (!childToVerify) return;
 
     try {
         const updatedChild = await updateUserProfile(childId, { isParentalVerified: true });
-        setChildren(
-          children.map((child) =>
+        setChildrenData(
+          childrenData.map((child) =>
             child.id === childId ? updatedChild : child
           )
         );
@@ -55,7 +54,7 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
     }
   };
 
-  if (children.length === 0) {
+  if (childrenData.length === 0) {
       return (
           <Card>
               <CardContent className="p-6 text-center">
@@ -68,7 +67,7 @@ export default function ParentView({ parent, childrenData }: ParentViewProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
-        {children.map((child, index) => {
+        {childrenData.map((child, index) => {
         const totalPoints = child.coins;
         const earned = child.transactions?.filter(t => t.type === 'earn').reduce((acc, t) => acc + t.amount, 0) || totalPoints;
         const redeemed = earned - totalPoints;
