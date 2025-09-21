@@ -325,6 +325,7 @@ export const studyRooms: StudyRoom[] = [
         participants: [],
         participantIds: ['child03', 'child01'],
         createdAt: new Date(),
+        isSponsored: true,
     },
     {
         id: 'room002',
@@ -423,6 +424,7 @@ const focusTapsLevels: FocusTapsLevel[] = [
 ];
 
 const chessPuzzleData: ChessPuzzle = {
+    id: 'puzzle-1',
     // FEN: rnbq1bnr/pp1p1kpp/2p5/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQ - 1 4
     boardState: [
         ['r', 'n', 'b', 'q', '', 'b', 'n', 'r'],
@@ -437,6 +439,7 @@ const chessPuzzleData: ChessPuzzle = {
     question: "White to move. Find the checkmate in one move.",
     options: ["Qe7#", "Nf6#", "Rxa8#", "Bh6#"],
     correctAnswer: "Qe7#",
+    difficulty: 'medium',
 };
 
 
@@ -455,7 +458,8 @@ export let games: Game[] = [
         questions: [
             { question: 'What is the chemical symbol for water?', options: ['H2O', 'CO2', 'O2', 'NaCl'], correctAnswer: 'H2O' },
             { question: 'What planet is known as the Red Planet?', options: ['Mars', 'Venus', 'Jupiter', 'Saturn'], correctAnswer: 'Mars' },
-        ]
+        ],
+        isSponsored: true,
     },
     { 
         id: 'game02',

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -9,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Clock, PlusCircle, Radio } from "lucide-react";
+import { Users, Clock, PlusCircle, Radio, BadgeDollarSign } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
@@ -44,10 +45,17 @@ const RoomCard = ({ room }: { room: StudyRoom }) => {
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <CardTitle>{room.name}</CardTitle>
-                    <Badge variant={isLive ? "destructive" : "secondary"} className="flex items-center">
-                        {isLive && <Radio className="mr-1.5 h-3 w-3 animate-pulse" />}
-                        {room.participantIds.length} / 20
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                        {room.isSponsored && (
+                            <Badge variant="outline" className="text-amber-500 border-amber-500">
+                                <BadgeDollarSign className="w-3 h-3 mr-1" /> Sponsored
+                            </Badge>
+                        )}
+                        <Badge variant={isLive ? "destructive" : "secondary"} className="flex items-center">
+                            {isLive && <Radio className="mr-1.5 h-3 w-3 animate-pulse" />}
+                            {room.participantIds.length} / 20
+                        </Badge>
+                    </div>
                 </div>
                 <CardDescription>{room.description}</CardDescription>
             </CardHeader>

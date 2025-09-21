@@ -37,6 +37,7 @@ import {
   Focus,
   BrainCircuit,
   Map,
+  BadgeDollarSign,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CreateGameDialog } from '@/components/create-game-dialog';
@@ -56,6 +57,7 @@ import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { createGame, getGames, getGameScores } from '@/lib/services/games';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 
 type UserScore = {
   user: Pick<User, 'id' | 'name' | 'avatar' | 'sudoName'>;
@@ -311,9 +313,16 @@ export default function BrainGamesPage() {
                   return (
                     <Card key={game.id}>
                       <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Icon className="w-5 h-5" /> {game.title}
-                        </CardTitle>
+                        <div className='flex justify-between items-start'>
+                          <CardTitle className="flex items-center gap-2">
+                            <Icon className="w-5 h-5" /> {game.title}
+                          </CardTitle>
+                          {game.isSponsored && (
+                            <Badge variant="outline" className="text-amber-500 border-amber-500">
+                              <BadgeDollarSign className="w-3 h-3 mr-1" /> Sponsored
+                            </Badge>
+                          )}
+                        </div>
                         <CardDescription>{game.description}</CardDescription>
                       </CardHeader>
                        <CardContent>
@@ -342,9 +351,16 @@ export default function BrainGamesPage() {
                   return (
                     <Card key={game.id}>
                       <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Icon className="w-5 h-5" /> {game.title}
-                        </CardTitle>
+                         <div className='flex justify-between items-start'>
+                          <CardTitle className="flex items-center gap-2">
+                            <Icon className="w-5 h-5" /> {game.title}
+                          </CardTitle>
+                           {game.isSponsored && (
+                            <Badge variant="outline" className="text-amber-500 border-amber-500">
+                              <BadgeDollarSign className="w-3 h-3 mr-1" /> Sponsored
+                            </Badge>
+                          )}
+                        </div>
                         <CardDescription>{game.description}</CardDescription>
                       </CardHeader>
                       <CardContent>
