@@ -261,7 +261,9 @@ export default function BrainGamesPage() {
     }, {})
   );
 
-  const eSportsGames = games.filter(g => g.type === 'word-ninja' || g.type === 'focus-taps' || g.type === 'chess-puzzle');
+  const eSportsGameTypes: Game['type'][] = ['word-ninja', 'focus-taps', 'chess-puzzle'];
+  const eSportsGames = games.filter(g => eSportsGameTypes.includes(g.type));
+  const communityGames = games.filter(g => !eSportsGameTypes.includes(g.type));
 
   if (loading || !currentUser) {
     return (
@@ -346,7 +348,7 @@ export default function BrainGamesPage() {
         <section>
           <h2 className="text-2xl font-bold mb-4">Community Games & Quizzes</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {games.map((game) => {
+            {communityGames.map((game) => {
                   const Icon = getGameIcon(game.type);
                   return (
                     <Card key={game.id}>
@@ -433,3 +435,5 @@ export default function BrainGamesPage() {
     </Dialog>
   );
 }
+
+    
