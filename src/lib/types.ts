@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -46,8 +47,8 @@ export type User = {
   achievements: string[];
   following: string[];
   followers: string[];
-  createdAt: Date | Timestamp;
-  updatedAt: Date | Timestamp;
+  createdAt: string | Date | Timestamp;
+  updatedAt: string | Date | Timestamp;
   isParent?: boolean;
   parentEmail?: string | null;
   isParentalVerified?: boolean;
@@ -105,8 +106,8 @@ export type Post = {
   subCategory?: string;
   class: string;
   isSponsored?: boolean;
-  createdAt: Date | Timestamp;
-  updatedAt: Date | Timestamp;
+  createdAt: string | Date | Timestamp;
+  updatedAt: string | Date | Timestamp;
   tags?: string[];
   isFlagged: boolean;
   reports: number;

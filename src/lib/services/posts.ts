@@ -99,8 +99,8 @@ const getFullPostDetails = async (postDoc: any): Promise<Post> => {
         isFlagged: postData.isFlagged || false,
         reports: postData.reports || 0,
         timestamp: (postData.timestamp as Timestamp)?.toDate().toISOString() || new Date().toISOString(),
-        createdAt: postData.createdAt,
-        updatedAt: postData.updatedAt
+        createdAt: (postData.createdAt as Timestamp)?.toDate().toISOString() || new Date().toISOString(),
+        updatedAt: (postData.updatedAt as Timestamp)?.toDate().toISOString() || new Date().toISOString(),
     } as Post;
 };
 

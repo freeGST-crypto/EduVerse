@@ -1,4 +1,5 @@
 
+
 // This service now uses real Firestore queries.
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, limit } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
@@ -53,8 +54,8 @@ async function createUserProfileFromAuth(firebaseUser: import('firebase/auth').U
         achievements: [],
         following: [],
         followers: [],
-        createdAt: now,
-        updatedAt: now,
+        createdAt: now.toDate().toISOString(),
+        updatedAt: now.toDate().toISOString(),
     };
     await setDoc(userDocRef, newUserProfile);
     console.log(`Created new user profile in Firestore for UID: ${firebaseUser.uid}`);
@@ -68,7 +69,11 @@ export async function getUserProfile(uid: string): Promise<User | null> {
 
     if (userDocSnap.exists()) {
         const data = userDocSnap.data();
-        return { id: userDocSnap.id, ...data } as User;
+        const user = { id: userDocSnap.id, ...data } as User;
+        // Convert Timestamps to strings
+        user.createdAt = (user.createdAt as Timestamp)?.toDate().toISOString() || new Date().toISOString();
+        user.updatedAt = (user.updatedAt as Timestamp)?.toDate().toISOString() || new Date().toISOString();
+        return user;
     } else {
         const firebaseUser = auth.currentUser;
         if (firebaseUser && firebaseUser.uid === uid) {
@@ -83,10 +88,15 @@ export async function getUserProfile(uid: string): Promise<User | null> {
 export async function getAllUsers(): Promise<User[]> {
     const q = query(usersCollection);
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-    })) as User[];
+    return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            ...data,
+            createdAt: (data.createdAt as Timestamp)?.toDate().toISOString(),
+            updatedAt: (data.updatedAt as Timestamp)?.toDate().toISOString(),
+        }
+    }) as User[];
 }
 
 
