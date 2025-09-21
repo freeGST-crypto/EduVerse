@@ -39,14 +39,23 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   }, [currentUser]);
 
   const login = useCallback(
-    (userId: string) => {
-      const user = users.find((u) => u.id === userId);
+    (userIdOrEmail: string, isSimulated: boolean = true) => {
+      // Find user by ID for selection, or by email for form login
+      const user = isSimulated ? users.find(u => u.id === userIdOrEmail) : users.find(u => u.email.toLowerCase() === userIdOrEmail.toLowerCase());
+      
       if (user) {
-        localStorage.setItem(USER_STORAGE_KEY, userId);
+        localStorage.setItem(USER_STORAGE_KEY, user.id);
         setCurrentUser(user);
+        router.push('/dashboard');
+      } else if (!isSimulated) {
+          // If it's a form login and user not found, simulate creating a new user
+          const newUser = users.find(u => u.role === 'student') || users[0]; // Fallback
+          localStorage.setItem(USER_STORAGE_KEY, newUser.id);
+          setCurrentUser(newUser);
+          router.push('/dashboard');
       }
     },
-    []
+    [router]
   );
 
   const logout = useCallback(() => {

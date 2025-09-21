@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -22,7 +23,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (isClient && !loading && !currentUser) {
-      router.push("/");
+      router.push("/login");
     }
   }, [currentUser, loading, router, isClient]);
 
