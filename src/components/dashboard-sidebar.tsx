@@ -31,22 +31,22 @@ import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 
 const navItems = [
-  { href: "/dashboard", icon: Home, label: "Home" },
-  { href: "/dashboard/posts", icon: MessageSquare, label: "Community Feed" },
-  { href: "/dashboard/subjects", icon: Book, label: "Subjects" },
-  { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
-  { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
-  { href: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
-  { href: "/dashboard/contests", icon: Trophy, label: "Contests" },
-  { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
-  { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
-  { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
-  { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
-  { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
-  { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
-  { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
-  { href: "/dashboard/rewards", icon: Gift, label: "Rewards Store" },
-  { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+    { href: "/dashboard", icon: Home, label: "Home" },
+    { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
+    { href: "/dashboard/posts", icon: MessageSquare, label: "Community" },
+    { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
+    { href: "/dashboard/subjects", icon: Book, label: "Subjects" },
+    { href: "/dashboard/talent-hub", icon: Star, label: "Talent Hub" },
+    { href: "/dashboard/contests", icon: Trophy, label: "Contests" },
+    { href: "/dashboard/tutors", icon: GraduationCap, label: "Find a Tutor" },
+    { href: "/dashboard/games", icon: Gamepad2, label: "Brain Hub" },
+    { href: "/dashboard/chat", icon: MessageSquare, label: "Chat" },
+    { href: "/dashboard/entertainment", icon: Clapperboard, label: "Entertainment" },
+    { href: "/dashboard/leaderboard", icon: Trophy, label: "Leadership Board" },
+    { href: "/dashboard/wallet", icon: Wallet, label: "Wallet" },
+    { href: "/dashboard/rewards", icon: Gift, label: "Reward Store" },
+    { href: "/dashboard/shop", icon: ShoppingCart, label: "Shop" },
+    { href: "/dashboard/partners", icon: Handshake, label: "Partners" },
 ];
 
 const teacherNavItems = [
