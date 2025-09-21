@@ -70,9 +70,15 @@ export async function getUserProfile(uid: string): Promise<User | null> {
     if (userDocSnap.exists()) {
         const data = userDocSnap.data();
         const user = { id: userDocSnap.id, ...data } as User;
-        // Convert Timestamps to strings
-        user.createdAt = (user.createdAt as Timestamp)?.toDate().toISOString() || new Date().toISOString();
-        user.updatedAt = (user.updatedAt as Timestamp)?.toDate().toISOString() || new Date().toISOString();
+        
+        // Safely convert Timestamps to strings
+        if (user.createdAt && typeof (user.createdAt as any).toDate === 'function') {
+            user.createdAt = (user.createdAt as Timestamp).toDate().toISOString();
+        }
+        if (user.updatedAt && typeof (user.updatedAt as any).toDate === 'function') {
+            user.updatedAt = (user.updatedAt as Timestamp).toDate().toISOString();
+        }
+
         return user;
     } else {
         const firebaseUser = auth.currentUser;
