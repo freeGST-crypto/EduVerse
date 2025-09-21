@@ -33,13 +33,20 @@ import {
   Map,
   Languages,
   Database,
+  PlusCircle,
+  Gem,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { coinUsageConfig } from "@/lib/data";
+import { coinUsageConfig, coinPackages } from "@/lib/data";
 import { translateText } from "@/ai/flows/language-translation-flow";
+import { Dialog, DialogTrigger } from "./ui/dialog";
+import { SubscriptionDialog } from "./subscription-dialog";
+import { useState } from "react";
+import { BuyCoinsDialog } from "./buy-coins-dialog";
+import { Badge } from "./ui/badge";
 
 const navItems = [
     { href: "/dashboard", icon: Home, label: "Home" },
@@ -79,7 +86,7 @@ const languages = [
     { value: 'bn', label: 'বাংলা' },
     { value: 'te', label: 'తెలుగు' },
     { value: 'mr', label: 'मराठी' },
-    { value: 'ta', label: 'தமிழ்' },
+    { value: 'ta', 'தமிழ்' },
     { value: 'ur', label: 'اردو' },
     { value: 'gu', label: 'ગુજરાતી' },
     { value: 'kn', label: 'ಕನ್ನಡ' },
@@ -93,6 +100,9 @@ export default function DashboardHeader({ user }: { user: User }) {
   const pathname = usePathname();
   const { logout, setUser } = useAuth();
   const { toast } = useToast();
+  const [isSubDialogOpen, setSubDialogOpen] = useState(false);
+  const [isBuyCoinsDialogOpen, setBuyCoinsDialogOpen] = useState(false);
+
 
   let allNavItems;
     switch(user.role) {
@@ -197,10 +207,34 @@ export default function DashboardHeader({ user }: { user: User }) {
         <h1 className="text-xl font-semibold">{currentPage.label}</h1>
       </div>
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-semibold">
-            <Database className="h-4 w-4 text-primary" />
-            <span>{user.coins}</span>
-        </div>
+        <Dialog open={isBuyCoinsDialogOpen} onOpenChange={setBuyCoinsDialogOpen}>
+            <div className="flex items-center gap-1 rounded-full border bg-card text-sm font-semibold">
+                <div className="flex items-center gap-2 px-3 py-1">
+                    <Database className="h-4 w-4 text-primary" />
+                    <span>{user.coins}</span>
+                </div>
+                <DialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                        <PlusCircle className="h-5 w-5" />
+                    </Button>
+                </DialogTrigger>
+            </div>
+            <BuyCoinsDialog onPurchase={() => setBuyCoinsDialogOpen(false)} />
+        </Dialog>
+
+        <Dialog open={isSubDialogOpen} onOpenChange={setSubDialogOpen}>
+            {user.subscription_status === 'premium' ? (
+                <Badge className="border-yellow-400 text-yellow-400" variant="outline"><Gem className="mr-1 h-3 w-3"/>Premium</Badge>
+            ) : (
+                <DialogTrigger asChild>
+                    <Button size="sm" className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg hover:shadow-xl">
+                        <Gem className="mr-2 h-4 w-4" /> Go Premium
+                    </Button>
+                </DialogTrigger>
+            )}
+            <SubscriptionDialog onSubscribe={() => setSubDialogOpen(false)}/>
+        </Dialog>
+
         <Select defaultValue="en" onValueChange={handleLanguageChange}>
           <SelectTrigger className="w-auto gap-2">
             <Languages className="h-4 w-4" />
