@@ -89,10 +89,10 @@ function SignupFormComponent() {
                 sports: [],
                 willing_to_tutor: userRole === 'teacher',
                 coins: 100, // Welcome bonus
-                subscription_status: 'free',
+                subscription_status: 'free' as const,
                 transactions: [{
                   id: `tx-welcome-${Date.now()}`,
-                  type: 'earn',
+                  type: 'earn' as const,
                   description: 'Welcome Bonus',
                   amount: 100,
                   date: now.toDate().toISOString(),
