@@ -9,7 +9,7 @@ import {
   makeChessMove,
 } from '@/lib/services/chess';
 import type { RealtimeChessGame } from '@/lib/types';
-import { Chess } from 'chess.js';
+import { Chess, Square } from 'chess.js';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -34,12 +34,12 @@ import {
 
 // Chess piece components
 const chessPieces: { [key: string]: string } = {
-  r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', p: '♟',
-  R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔', P: '♙',
+  br: '♜', bn: '♞', bb: '♝', bq: '♛', bk: '♚', bp: '♟',
+  wr: '♖', wn: '♘', wb: '♗', wq: '♕', wk: '♔', wp: '♙',
 };
 
 type SelectedPiece = {
-  square: string;
+  square: Square;
   piece: { type: string; color: string };
 };
 
@@ -62,31 +62,40 @@ export default function ChessGamePage() {
 
     const unsubscribe = streamChessGame(gameId, (gameData) => {
       setGame(gameData);
-      const newChess = new Chess(gameData.fen);
-      setChess(newChess);
-      
-      if (newChess.isGameOver()) {
-        setIsGameOver(true);
-        let message = 'Game Over.';
-        if (newChess.isCheckmate()) {
-          message = `Checkmate! ${newChess.turn() === 'w' ? 'Black' : 'White'} wins.`;
-        } else if (newChess.isDraw()) {
-          message = 'The game is a draw.';
+      const newChess = new Chess();
+      try {
+        newChess.load(gameData.fen);
+        setChess(newChess);
+        
+        if (newChess.isGameOver()) {
+          setIsGameOver(true);
+          let message = 'Game Over.';
+          if (newChess.isCheckmate()) {
+            message = `Checkmate! ${newChess.turn() === 'w' ? 'Black' : 'White'} wins.`;
+          } else if (newChess.isDraw()) {
+            message = 'The game is a draw.';
+          }
+          setGameOverMessage(message);
         }
-        setGameOverMessage(message);
+      } catch (e) {
+          console.error("Failed to load FEN:", gameData.fen, e);
+          toast({ variant: 'destructive', title: 'Error loading game state' });
       }
     });
 
     return () => unsubscribe();
-  }, [gameId]);
+  }, [gameId, toast]);
 
-  const handleSquareClick = (square: string) => {
-    if (!user || isGameOver) return;
+  const handleSquareClick = (square: Square) => {
+    if (!user || isGameOver || !game) return;
 
     const playerColor =
-      game?.players.white === user.id ? 'w' : game?.players.black === user.id ? 'b' : null;
-
-    if (chess.turn() !== playerColor) return;
+      game.players.white === user.id ? 'w' : game.players.black === user.id ? 'b' : null;
+    
+    if (chess.turn() !== playerColor) {
+        toast({ title: "Not your turn!" });
+        return;
+    };
 
     const piece = chess.get(square);
 
@@ -108,6 +117,15 @@ export default function ChessGamePage() {
             }
           }
           makeChessMove(gameId, chess.fen(), chess.pgn(), chess.turn(), newStatus, winner);
+        } else {
+            // This case handles clicking on another of your own pieces to select it instead
+            if (piece && piece.color === playerColor) {
+                setSelectedPiece({ square, piece });
+                const moves = chess.moves({ square, verbose: true }).map((m) => m.to);
+                setValidMoves(moves);
+                return;
+            }
+            toast({ variant: 'destructive', title: 'Invalid Move' });
         }
       } catch (e) {
         // Invalid move
@@ -174,17 +192,20 @@ export default function ChessGamePage() {
             <div className={cn("grid aspect-square grid-cols-8", playerIsWhite ? "" : "rotate-180")}>
               {board.flat().map((p, index) => {
                 const col = index % 8;
-                const row = Math.floor(index / 8);
-                const square = `${String.fromCharCode(
-                  'a'.charCodeAt(0) + col
-                )}${8 - row}`;
-                const isLight = (row + col) % 2 !== 0;
+                const row = playerIsWhite ? Math.floor(index / 8) : 7 - Math.floor(index / 8);
+                const file = String.fromCharCode('a'.charCodeAt(0) + (playerIsWhite ? col : 7 - col));
+                const rank = playerIsWhite ? 8 - row : row + 1;
+                const square = `${file}${rank}` as Square;
+                
+                const pieceOnSquare = chess.get(square);
+
+                const isLight = (Math.floor(index / 8) + col) % 2 !== 0;
                 const isSelected = selectedPiece?.square === square;
                 const isPossibleMove = validMoves.includes(square);
 
                 return (
                   <div
-                    key={index}
+                    key={square}
                     className={cn(
                       'flex items-center justify-center',
                       isLight ? 'bg-amber-200' : 'bg-amber-800',
@@ -197,7 +218,7 @@ export default function ChessGamePage() {
                     )}>
                       {isPossibleMove && <div className="absolute h-4 w-4 rounded-full bg-black/20" />}
                       <span className="text-4xl">
-                        {p ? chessPieces[`${p.type}${p.color}`.replace('w', '').replace('b','').toLowerCase() === p.type ? p.color === 'w' ? chessPieces[p.type.toUpperCase() as keyof typeof chessPieces] : chessPieces[p.type] : ''] : ''}
+                        {pieceOnSquare ? chessPieces[`${pieceOnSquare.color}${pieceOnSquare.type}` as keyof typeof chessPieces] : ''}
                       </span>
                     </div>
                   </div>
