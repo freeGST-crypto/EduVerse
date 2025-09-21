@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import {
-  getAvailableChessGames,
+  streamAvailableChessGames,
   createChessGame,
   joinChessGame,
 } from '@/lib/services/chess';
@@ -40,24 +40,15 @@ export default function ChessLobbyPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchGames = async () => {
-      setLoading(true);
-      try {
-        const availableGames = await getAvailableChessGames();
-        setGames(availableGames);
-      } catch (error) {
-        console.error('Failed to fetch chess games:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not load available games.',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchGames();
-  }, [toast]);
+    setLoading(true);
+    const unsubscribe = streamAvailableChessGames((availableGames) => {
+      setGames(availableGames);
+      setLoading(false);
+    });
+
+    // Cleanup the subscription on unmount
+    return () => unsubscribe();
+  }, []);
 
   const handleCreateGame = async () => {
     if (!user) return;

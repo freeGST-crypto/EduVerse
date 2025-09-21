@@ -21,19 +21,24 @@ import { getUserProfile } from './users';
 const db = getFirestore(app);
 const gamesCollection = collection(db, 'chessGames');
 
-// Get a list of available games (waiting for an opponent)
-export async function getAvailableChessGames(): Promise<RealtimeChessGame[]> {
+// Stream available games in real-time
+export function streamAvailableChessGames(
+  callback: (games: RealtimeChessGame[]) => void
+) {
   const q = query(
     gamesCollection,
     where('status', '==', 'waiting'),
     orderBy('createdAt', 'desc'),
     limit(20)
   );
-  const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as RealtimeChessGame[];
+
+  return onSnapshot(q, (querySnapshot) => {
+    const games = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as RealtimeChessGame[];
+    callback(games);
+  });
 }
 
 // Create a new chess game
