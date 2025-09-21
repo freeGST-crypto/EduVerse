@@ -112,7 +112,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             allNavItems = [...navItems, ...teacherNavItems];
             break;
         case 'admin':
-            allNavItems = [...navItems, ...adminNavItems];
+            allNavItems = [...navItems, ...teacherNavItems, ...adminNavItems];
             break;
         case 'parent':
             allNavItems = parentNavItems;
