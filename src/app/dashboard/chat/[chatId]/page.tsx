@@ -19,7 +19,7 @@ import { useParams, useRouter } from 'next/navigation';
 
 function MessageStatus({ status }: { status: ChatMessage['status'] }) {
     if (status === 'read') {
-        return <CheckCheck className="h-4 w-4 text-blue-500" />;
+        return <CheckCheck className="h-4 w-4 text-green-500" />;
     }
     if (status === 'delivered') {
         return <CheckCheck className="h-4 w-4 text-muted-foreground" />;
