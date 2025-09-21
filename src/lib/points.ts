@@ -6,6 +6,7 @@ import { getUserProfile, updateUserProfile } from "./services/users";
 
 
 export async function awardPoints(userId: string, points: number, source: string): Promise<User> {
+  console.log("Awarding points to userId:", userId);
   const user = await getUserProfile(userId);
   
   if (!user) {
