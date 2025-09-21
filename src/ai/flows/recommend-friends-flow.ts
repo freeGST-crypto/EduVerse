@@ -18,6 +18,7 @@ const UserSchema = z.object({
   avatar: z.string(),
   school: z.string().optional(),
   class: z.string().optional(),
+  area: z.string().optional(),
   subjects: z.array(z.string()).optional(),
   sports: z.array(z.string()).optional(),
 });
@@ -53,10 +54,12 @@ Return a ranked list of up to 5 users that would be the most relevant to this us
 
 Prioritize recommendations based on the following, in order:
 1. Users in the same school AND class.
-2. Users who share multiple niche interests (subjects or sports).
-3. Users in the same school but a different class.
+2. Users from the same area AND school.
+3. Users who share multiple niche interests (subjects or sports).
+4. Users from the same area but a different school.
+5. Users in the same school but a different class.
 
-For each recommendation, provide a brief, friendly reason. For example: "In your class", "Also interested in Physics & Computer Science", "Goes to your school".
+For each recommendation, provide a brief, friendly reason. For example: "In your class", "Lives in your area and goes to your school", "Also interested in Physics & Computer Science".
 
 Do not recommend users who are already being followed by the current user.
 
@@ -64,6 +67,7 @@ CURRENT USER:
 - ID: {{currentUser.id}}
 - School: {{currentUser.school}}
 - Class: {{currentUser.class}}
+- Area: {{currentUser.area}}
 - Interests: {{#if currentUser.subjects}}{{#each currentUser.subjects}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}{{#if currentUser.sports}}{{#if currentUser.subjects}}, {{/if}}{{#each currentUser.sports}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}
 
 CANDIDATE USERS (JSON format):
