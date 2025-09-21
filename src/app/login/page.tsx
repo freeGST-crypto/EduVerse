@@ -46,7 +46,8 @@ export default function LoginPage() {
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const [redirecting, setRedirecting] = useState(true);
 
     useEffect(() => {
         const checkRedirect = async () => {
@@ -55,10 +56,11 @@ export default function LoginPage() {
                 if (result) {
                     handleSuccess(result.user);
                 } else {
-                    setLoading(false);
+                    setRedirecting(false);
                 }
             } catch (error) {
                 handleError(error);
+                setRedirecting(false);
             }
         };
         checkRedirect();
@@ -67,6 +69,7 @@ export default function LoginPage() {
 
     const handleSuccess = (user: FirebaseUser) => {
         setLoading(false);
+        setRedirecting(false);
         toast({
             title: "Login Successful",
             description: `Welcome back, ${user.displayName || user.email}!`,
@@ -76,6 +79,7 @@ export default function LoginPage() {
 
     const handleError = (error: any) => {
         setLoading(false);
+        setRedirecting(false);
         toast({
             variant: "destructive",
             title: "Login Failed",
@@ -98,6 +102,14 @@ export default function LoginPage() {
         setLoading(true);
         const provider = new GoogleAuthProvider();
         await signInWithRedirect(auth, provider);
+    }
+
+    if (redirecting) {
+        return (
+            <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </main>
+        );
     }
 
   return (
