@@ -1,11 +1,10 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { products as allProducts, users } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,6 +17,7 @@ import { SellItemDialog } from '@/components/sell-item-dialog';
 import { Product } from '@/lib/types';
 import { Dialog, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import { getProducts, createProduct, updateProduct, deleteProduct as deleteProductFromDb } from '@/lib/services/products';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,10 +38,32 @@ export default function ShopPage() {
   const { user: currentUser, setUser } = useAuth();
   const { searchQuery, setSearchQuery } = useSearch();
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [products, setProducts] = useState(allProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const [isSellItemDialogOpen, setSellItemDialogOpen] = useState(false);
   const [itemToEdit, setItemToEdit] = useState<Product | undefined>(undefined);
+  
+  useEffect(() => {
+    const fetchProducts = async () => {
+        setLoading(true);
+        try {
+            const fetchedProducts = await getProducts();
+            setProducts(fetchedProducts);
+        } catch (error) {
+            console.error("Failed to fetch products:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error loading products',
+                description: 'Could not fetch products from the database.'
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+    fetchProducts();
+  }, [toast]);
+
 
   const filteredProducts = products.filter(product => {
     const categoryMatch = categoryFilter === 'All' || product.category.toLowerCase() === categoryFilter.toLowerCase();
@@ -84,46 +106,51 @@ export default function ShopPage() {
     });
   };
   
-  const handleSellItem = (item: Omit<Product, 'id' | 'seller' | 'created_at' | 'updated_at' | 'image_url'>) => {
+  const handleSellItem = async (item: Omit<Product, 'id' | 'seller' | 'created_at' | 'updated_at' | 'image_url'>) => {
      if (!currentUser) return;
 
-     if (itemToEdit) {
-        // Update existing item
-        setProducts(prev => prev.map(p => p.id === itemToEdit.id ? { ...p, ...item } : p));
-        toast({ title: "Item Updated!", description: `${item.name} has been updated.`});
-     } else {
-        // Add new item
-        const newProduct: Product = {
-            ...item,
-            id: `prod-${Date.now()}`,
-            seller: {
-                id: currentUser.id,
-                name: currentUser.name,
-                sudoName: currentUser.sudoName,
-                avatar: currentUser.avatar,
-            },
-            image_url: `https://picsum.photos/seed/new${Date.now()}/400/400`,
-            created_at: new Date(),
-            updated_at: new Date(),
-            stock: 1, // Assume user sells one item at a time
+     try {
+        if (itemToEdit) {
+            // Update existing item
+            const updatedItem = await updateProduct(itemToEdit.id, item);
+            setProducts(prev => prev.map(p => p.id === itemToEdit.id ? updatedItem : p));
+            toast({ title: "Item Updated!", description: `${item.name} has been updated.`});
+        } else {
+            // Add new item
+            const newProduct = await createProduct(item, currentUser);
+            setProducts(prev => [newProduct, ...prev]);
+            toast({
+                title: "Item Listed!",
+                description: `${item.name} has been listed for sale in the marketplace.`
+            });
         }
-        setProducts(prev => [newProduct, ...prev]);
+        setSellItemDialogOpen(false);
+        setItemToEdit(undefined);
+    } catch (error) {
         toast({
-            title: "Item Listed!",
-            description: `${item.name} has been listed for sale in the marketplace.`
+            variant: 'destructive',
+            title: 'Operation Failed',
+            description: 'Could not save the item to the database.'
         });
     }
-    setSellItemDialogOpen(false);
-    setItemToEdit(undefined);
   }
 
-  const handleDeleteItem = (productId: string) => {
-      setProducts(prev => prev.filter(p => p.id !== productId));
-      toast({
-          variant: 'destructive',
-          title: "Item Removed",
-          description: "Your item has been removed from the marketplace."
-      });
+  const handleDeleteItem = async (productId: string) => {
+      try {
+        await deleteProductFromDb(productId);
+        setProducts(prev => prev.filter(p => p.id !== productId));
+        toast({
+            variant: 'destructive',
+            title: "Item Removed",
+            description: "Your item has been removed from the marketplace."
+        });
+      } catch (error) {
+          toast({
+              variant: 'destructive',
+              title: 'Deletion Failed',
+              description: 'Could not remove the item from the database.'
+          });
+      }
   }
   
   const openEditDialog = (product: Product) => {
@@ -194,7 +221,9 @@ export default function ShopPage() {
         </Select>
       </div>
 
-      {filteredProducts.length > 0 ? (
+      {loading ? (
+        <p>Loading products...</p>
+      ) : filteredProducts.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product) => (
             <Card key={product.id} className="flex flex-col overflow-hidden transition-transform duration-300 ease-out hover:-translate-y-1 hover:shadow-lg relative group">
