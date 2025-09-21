@@ -100,8 +100,7 @@ export function ContestDialog({ open, onOpenChange, onSave, contest }: ContestDi
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+    <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{contest ? 'Edit Contest' : 'Create New Contest'}</DialogTitle>
           <DialogDescription>
@@ -255,7 +254,6 @@ export function ContestDialog({ open, onOpenChange, onSave, contest }: ContestDi
             </DialogFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+    </DialogContent>
   );
 }

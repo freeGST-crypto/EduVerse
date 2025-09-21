@@ -67,7 +67,7 @@ export default function ChessPuzzlePage() {
         toast({
             variant: 'destructive',
             title: 'Incorrect!',
-            description: `That's not the right move. The correct answer was ${puzzle?.correctAnswer}.`
+            description: `That\'s not the right move. The correct answer was ${puzzle?.correctAnswer}.`
         });
     }
   };

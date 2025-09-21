@@ -485,7 +485,7 @@ export let games: Game[] = [
         gameId: 'game03', 
         title: 'Memory Match Adventure', 
         type: 'memory', 
-        difficulty: 'hard', 
+        difficulty: 'hard',
         slug: 'memory-match-adventure', 
         description: 'Match pairs of scientific symbols.',
         startTime: new Date(Date.now() - 30 * 60 * 1000),
@@ -875,10 +875,52 @@ export const stories: Story[] = [
     },
 ];
 
-// Note: `partners` and `contests` are now fetched from Firestore, so they are removed from here.
-
 export const partners: Partner[] = [];
-export const contests: Contest[] = [];
+
+export const contests: Contest[] = [
+    {
+        id: 'contest-chess-01',
+        title: 'Indian Chess Championship',
+        description: 'The ultimate online chess tournament to crown the champion of the year.',
+        icon: 'Brain',
+        status: 'Ongoing',
+        startDate: new Date(now.getFullYear(), now.getMonth(), 1),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 0),
+        eligibility: 'All Students',
+        prizes: '1st: 20,000 Coins, 2nd: 10,000 Coins, 3rd: 5,000 Coins',
+        terms: 'Fair play is required. Use of engines is prohibited.',
+    },
+    {
+        id: 'contest-science-01',
+        title: 'Annual Science Fair',
+        description: 'Showcase your innovative science projects and experiments.',
+        icon: 'FlaskConical',
+        status: 'Upcoming',
+        startDate: new Date(now.getFullYear(), now.getMonth() + 1, 15),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 17),
+        eligibility: 'Grades 6-12',
+        prizes: 'Trophies and certificates for top 3 projects in each category (Jr. & Sr.).',
+        terms: 'Projects must be original work. All safety guidelines must be followed.',
+        isOfflineEvent: true,
+        venue: 'City Convention Center',
+        location: 'Mumbai'
+    },
+     {
+        id: 'contest-cricket-01',
+        title: 'School Cricket League',
+        description: 'Inter-school cricket tournament to find the best team.',
+        icon: 'Trophy',
+        status: 'Upcoming',
+        startDate: new Date(now.getFullYear(), now.getMonth() + 2, 1),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 2, 20),
+        eligibility: 'School Teams (U-16)',
+        prizes: 'Winning Trophy and medals for all members of the winning team.',
+        terms: 'Standard T20 rules apply. Umpire\'s decision is final.',
+        isOfflineEvent: true,
+        venue: 'National Sports Ground',
+        location: 'Delhi'
+    }
+];
     
 
     
@@ -898,3 +940,5 @@ export const contests: Contest[] = [];
     
 
     
+
+
