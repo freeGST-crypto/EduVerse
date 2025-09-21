@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "@/lib/types";
 import { CurrentUserContext } from "@/hooks/use-current-user";
 import { auth } from "@/lib/firebase/client-app";
-import { onAuthStateChanged, User as FirebaseUser, signOut } from "firebase/auth";
+import { onAuthStateChanged, User as FirebaseUser, signOut, getRedirectResult } from "firebase/auth";
 import { getUserProfile } from "@/lib/services/users";
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
@@ -15,21 +15,37 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
-      if (firebaseUser) {
-        // User is signed in, get our app-specific user profile from Firestore
-        const userProfile = await getUserProfile(firebaseUser.uid);
-        setCurrentUser(userProfile);
-      } else {
-        // User is signed out
-        setCurrentUser(null);
-      }
-      setLoading(false);
-    });
+    // This effect handles the redirect result from Google Sign-In
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result) {
+          // User has successfully signed in via redirect.
+          // onAuthStateChanged will handle fetching the profile and setting the state.
+          // We just need to ensure we redirect them to the dashboard.
+          router.push('/dashboard');
+        }
+      })
+      .catch((error) => {
+        console.error("Error processing redirect result:", error);
+      })
+      .finally(() => {
+        // Now, set up the regular auth state listener.
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
+          if (firebaseUser) {
+            // User is signed in, get our app-specific user profile from Firestore
+            const userProfile = await getUserProfile(firebaseUser.uid);
+            setCurrentUser(userProfile);
+          } else {
+            // User is signed out
+            setCurrentUser(null);
+          }
+          setLoading(false);
+        });
 
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, []);
+        // Cleanup subscription on unmount
+        return () => unsubscribe();
+      });
+  }, [router]);
 
 
   const login = useCallback(

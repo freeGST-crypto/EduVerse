@@ -18,6 +18,7 @@ import {
   User as FirebaseUser,
 } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" {...props}>
@@ -44,32 +45,21 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export default function LoginPage() {
     const { toast } = useToast();
     const router = useRouter();
+    const { user, authLoading } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    const [redirecting, setRedirecting] = useState(true);
 
     useEffect(() => {
-        const checkRedirect = async () => {
-            try {
-                const result = await getRedirectResult(auth);
-                if (result) {
-                    handleSuccess(result.user);
-                } else {
-                    setRedirecting(false);
-                }
-            } catch (error) {
-                handleError(error);
-                setRedirecting(false);
-            }
-        };
-        checkRedirect();
-    }, []);
+      // If user is already logged in (e.g., from a previous session), redirect them.
+      if (!authLoading && user) {
+        router.push('/dashboard');
+      }
+    }, [user, authLoading, router]);
 
 
     const handleSuccess = (user: FirebaseUser) => {
         setLoading(false);
-        setRedirecting(false);
         toast({
             title: "Login Successful",
             description: `Welcome back, ${user.displayName || user.email}!`,
@@ -79,7 +69,6 @@ export default function LoginPage() {
 
     const handleError = (error: any) => {
         setLoading(false);
-        setRedirecting(false);
         toast({
             variant: "destructive",
             title: "Login Failed",
@@ -101,10 +90,11 @@ export default function LoginPage() {
     const handleGoogleLogin = async () => {
         setLoading(true);
         const provider = new GoogleAuthProvider();
+        // The CurrentUserProvider will handle the redirect result.
         await signInWithRedirect(auth, provider);
     }
 
-    if (redirecting) {
+    if (authLoading || user) {
         return (
             <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background">
                 <Loader2 className="h-8 w-8 animate-spin" />
