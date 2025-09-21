@@ -86,7 +86,7 @@ const languages = [
     { value: 'bn', label: 'বাংলা' },
     { value: 'te', label: 'తెలుగు' },
     { value: 'mr', label: 'मराठी' },
-    { value: 'ta', 'தமிழ்' },
+    { value: 'ta', label: 'தமிழ்' },
     { value: 'ur', label: 'اردو' },
     { value: 'gu', label: 'ગુજરાતી' },
     { value: 'kn', label: 'ಕನ್ನಡ' },
