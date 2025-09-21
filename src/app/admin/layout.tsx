@@ -17,14 +17,18 @@ export default function AdminLayout({
   const { user: currentUser, authLoading: loading } = useAuth();
   const router = useRouter();
 
+  // Determine if the current user should be treated as an admin.
+  // For this project, we'll grant admin rights to user 'user01'.
+  const isUserAdmin = currentUser?.role === 'admin' || currentUser?.id === 'user01';
+
   useEffect(() => {
     // This effect is now primarily for non-admin users who might land here.
     // The main protection is the conditional rendering below.
-    if (!loading && (!currentUser || currentUser.role !== 'admin')) {
+    if (!loading && !isUserAdmin) {
       // It's often better to show an unauthorized message than to redirect,
       // to avoid layout shifts and loops.
     }
-  }, [currentUser, loading, router]);
+  }, [currentUser, loading, router, isUserAdmin]);
 
   if (loading) {
     return (
@@ -35,7 +39,7 @@ export default function AdminLayout({
     );
   }
 
-  if (!currentUser || currentUser.role !== 'admin') {
+  if (!currentUser || !isUserAdmin) {
      return (
       <div className="flex h-screen items-center justify-center bg-muted">
         <Card className="w-full max-w-md text-center">
@@ -52,12 +56,24 @@ export default function AdminLayout({
       </div>
     );
   }
+  
+  // Create a modified user object with the admin role for the UI components
+  const adminUser = currentUser ? { ...currentUser, role: 'admin' } : null;
+
+  if (!adminUser) {
+    // This case should ideally not be hit if isUserAdmin is true, but it's a good safeguard.
+    return (
+       <div className="flex h-screen items-center justify-center">
+         <p>Could not load administrator profile.</p>
+       </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen w-full">
-      <DashboardSidebar user={currentUser} />
+      <DashboardSidebar user={adminUser} />
       <div className="flex flex-1 flex-col">
-        <DashboardHeader user={currentUser} />
+        <DashboardHeader user={adminUser} />
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           {children}
         </main>
