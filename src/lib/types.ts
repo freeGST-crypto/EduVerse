@@ -118,8 +118,10 @@ export type Post = {
 // Talent Hub
 // ==============================
 export type TalentEntry = {
-  entryId: string;
+  id: string;
+  entryId: string; // for compatibility
   userId: string;
+  authorInfo: Pick<User, 'id' | 'name' | 'sudoName' | 'avatar'>;
   mediaUrl: string;
   category: string;
   title: string;
@@ -127,6 +129,8 @@ export type TalentEntry = {
   timestamp: string;
   likes: string[];
   comments?: CommentType[];
+  createdAt: Date | Timestamp;
+  updatedAt: Date | Timestamp;
 };
 
 

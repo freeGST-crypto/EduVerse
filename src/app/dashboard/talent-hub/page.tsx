@@ -1,60 +1,73 @@
 
 'use client';
-import { talents as initialTalents, users } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Heart, MessageCircle, Upload, Send, MoreHorizontal, Flag } from "lucide-react";
+import { Heart, MessageCircle, Upload, Send } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import type { TalentEntry, Comment as CommentType } from "@/lib/types";
+import type { TalentEntry, Comment as CommentType, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { CreatePostDialog } from "@/components/create-post-dialog";
 import { Post } from "@/lib/types";
+import { getTalents, createTalent, likeTalent, commentOnTalent } from "@/lib/services/talents";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TalentHubPage() {
   const { toast } = useToast();
   const { user } = useAuth();
-  const [talents, setTalents] = useState(initialTalents);
+  const [talents, setTalents] = useState<TalentEntry[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isSubmitDialogOpen, setSubmitDialogOpen] = useState(false);
 
-  const handleSubmitTalent = (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
+  useEffect(() => {
+    const fetchTalents = async () => {
+        setLoading(true);
+        try {
+            const fetchedTalents = await getTalents();
+            setTalents(fetchedTalents);
+        } catch (error) {
+            console.error("Failed to fetch talents", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load Talent Hub.' });
+        } finally {
+            setLoading(false);
+        }
+    }
+    fetchTalents();
+  }, [toast]);
+
+  const handleSubmitTalent = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
     if (!user) return;
     
-    const newTalent: TalentEntry = {
-      entryId: `talent-${Date.now()}`,
-      userId: user.id,
-      mediaUrl: postData.videoUrl || postData.imageUrl || `https://picsum.photos/seed/newtalent${Date.now()}/600/400`,
-      category: postData.subCategory || postData.subject,
-      title: postData.content.substring(0, 50), // Simple title extraction
-      description: postData.content,
-      timestamp: new Date().toISOString(),
-      likes: [],
-      comments: [],
-    };
-
-    setTalents(prev => [newTalent, ...prev]);
-
-    toast({
-        title: "Talent Submitted!",
-        description: "Your talent has been successfully showcased on the hub."
-    });
+    try {
+        const newTalent = await createTalent(postData, user);
+        setTalents(prev => [newTalent, ...prev]);
+        toast({
+            title: "Talent Submitted!",
+            description: "Your talent has been successfully showcased on the hub."
+        });
+    } catch(e) {
+         toast({ variant: 'destructive', title: 'Submission Failed' });
+    }
     setSubmitDialogOpen(false);
   }
 
-  const handleLike = (entryId: string) => {
+  const handleLike = async (entryId: string) => {
     if (!user) {
         toast({ variant: 'destructive', title: 'You must be logged in to like a post.'});
         return;
     };
+
+    await likeTalent(entryId, user.id);
+
     setTalents(prev => prev.map(t => {
-        if (t.entryId === entryId) {
+        if (t.id === entryId) {
             const isLiked = t.likes.includes(user.id);
             const newLikes = isLiked ? t.likes.filter(id => id !== user.id) : [...t.likes, user.id];
             return { ...t, likes: newLikes };
@@ -63,26 +76,26 @@ export default function TalentHubPage() {
     }));
   };
 
-  const handleAddComment = (entryId: string, text: string) => {
+  const handleAddComment = async (entryId: string, text: string) => {
     if (!user) return;
 
-    const newComment: CommentType = {
-        id: `comment-${Date.now()}`,
-        commentId: `comment-${Date.now()}`,
-        postId: entryId, // Using entryId as postId for consistency
-        authorId: user.id,
-        text: text,
-        timestamp: new Date().toISOString(),
-        authorInfo: { id: user.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar }
-    };
-
+    const newComment = await commentOnTalent(entryId, text, user);
+    
     setTalents(prev => prev.map(t => {
-        if (t.entryId === entryId) {
+        if (t.id === entryId) {
             return { ...t, comments: [...(t.comments || []), newComment] };
         }
         return t;
     }));
   };
+  
+  if (loading) {
+      return (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {[...Array(3)].map((_, i) => <TalentCard.Skeleton key={i} />)}
+          </div>
+      )
+  }
 
   return (
     <Dialog open={isSubmitDialogOpen} onOpenChange={setSubmitDialogOpen}>
@@ -104,7 +117,7 @@ export default function TalentHubPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {talents.map((talent) => (
             <TalentCard 
-              key={talent.entryId} 
+              key={talent.id} 
               talent={talent} 
               onLike={handleLike}
               onComment={handleAddComment}
@@ -132,7 +145,7 @@ type TalentCardProps = {
 }
 
 const TalentCard = ({ talent, onLike, onComment, currentUser }: TalentCardProps) => {
-    const author = users.find(u => u.id === talent.userId);
+    const author = talent.authorInfo;
     const [showComments, setShowComments] = useState(false);
     const [commentText, setCommentText] = useState('');
     
@@ -141,7 +154,7 @@ const TalentCard = ({ talent, onLike, onComment, currentUser }: TalentCardProps)
     const handleCommentSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (commentText.trim()) {
-            onComment(talent.entryId, commentText);
+            onComment(talent.id, commentText);
             setCommentText('');
         }
     };
@@ -172,7 +185,7 @@ const TalentCard = ({ talent, onLike, onComment, currentUser }: TalentCardProps)
             </CardContent>
             <CardFooter className="flex flex-col items-start gap-4">
                  <div className="flex w-full items-center justify-between text-sm text-muted-foreground">
-                    <Button variant="ghost" size="sm" onClick={() => onLike(talent.entryId)}>
+                    <Button variant="ghost" size="sm" onClick={() => onLike(talent.id)}>
                         <Heart className={cn("mr-2 h-4 w-4", isLiked && "fill-red-500 text-red-500")} />
                         {talent.likes.length} Likes
                     </Button>
@@ -185,7 +198,7 @@ const TalentCard = ({ talent, onLike, onComment, currentUser }: TalentCardProps)
                  {showComments && (
                     <div className="w-full space-y-4 border-t pt-4">
                         {talent.comments?.map(comment => {
-                             const commentAuthor = users.find(u => u.id === comment.authorId);
+                             const commentAuthor = comment.authorInfo;
                              return (
                                 <div key={comment.id} className="flex items-start gap-3 text-sm">
                                      <Avatar className="h-8 w-8">
@@ -220,6 +233,35 @@ const TalentCard = ({ talent, onLike, onComment, currentUser }: TalentCardProps)
                         )}
                     </div>
                 )}
+            </CardFooter>
+        </Card>
+    )
+}
+
+TalentCard.Skeleton = function TalentCardSkeleton() {
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center gap-4">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-3 w-16" />
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Skeleton className="aspect-video w-full" />
+                <div className="space-y-2">
+                     <Skeleton className="h-5 w-20" />
+                     <Skeleton className="h-6 w-4/5" />
+                     <Skeleton className="h-4 w-full" />
+                     <Skeleton className="h-4 w-2/3" />
+                </div>
+            </CardContent>
+             <CardFooter>
+                <div className="flex w-full justify-between">
+                    <Skeleton className="h-8 w-20" />
+                    <Skeleton className="h-8 w-24" />
+                </div>
             </CardFooter>
         </Card>
     )
