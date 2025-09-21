@@ -1,4 +1,5 @@
 
+
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -208,7 +209,6 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     isFlagged: false,
   };
   
-  // Clean up empty URL fields and handle large data URIs
   if (newPostData.videoUrl && newPostData.videoUrl.startsWith('data:')) {
     // This is a data URI and likely too large.
     // Replace it with a placeholder. The real solution is Firebase Storage.
@@ -217,7 +217,9 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     delete newPostData.videoUrl;
   }
   
-  if (!newPostData.imageUrl) {
+  if (newPostData.imageUrl && newPostData.imageUrl.startsWith('data:')) {
+    newPostData.imageUrl = "https://placehold.co/600x400/CCCCCC/FFFFFF/png?text=Image+Upload";
+  } else if (!newPostData.imageUrl) {
     delete newPostData.imageUrl;
   }
 

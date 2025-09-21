@@ -91,7 +91,7 @@ export function CreatePostDialog({
   const { toast } = useToast();
   const [comboboxOpen, setComboboxOpen] = useState(false);
   const [commandValue, setCommandValue] = useState('');
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<PostFormValues>({
@@ -115,11 +115,10 @@ export function CreatePostDialog({
         imageUrl: '',
         videoUrl: '',
       });
-      setVideoPreview(null);
+      setMediaPreview(null);
   }, [initialContent, initialSubject, postType, form]);
   
   const selectedSubject = form.watch('subject');
-  const imagePreview = form.watch('imageUrl');
 
   function onSubmit(data: PostFormValues) {
     if (!user) return;
@@ -137,30 +136,42 @@ export function CreatePostDialog({
                     : postType === 'video' ? 'Share a Video'
                     : 'Ask a Question';
 
-  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 50 * 1024 * 1024) { // 50MB limit
+      const isVideo = file.type.startsWith('video/');
+      const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024; // 50MB for video, 5MB for image
+      const typeName = isVideo ? 'video' : 'image';
+      
+      if (file.size > maxSize) {
         toast({
           variant: "destructive",
           title: "File too large",
-          description: "Please upload a video smaller than 50MB.",
+          description: `Please upload a ${typeName} smaller than ${maxSize / 1024 / 1024}MB.`,
         });
         return;
       }
+      
       const reader = new FileReader();
       reader.onload = (loadEvent) => {
         const result = loadEvent.target?.result as string;
-        setVideoPreview(result);
-        form.setValue('videoUrl', result); // Storing the data URI in the form
+        setMediaPreview(result);
+        if (isVideo) {
+          form.setValue('videoUrl', result);
+          form.setValue('imageUrl', undefined);
+        } else {
+          form.setValue('imageUrl', result);
+          form.setValue('videoUrl', undefined);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
   
-  const handleRemoveVideo = () => {
-    setVideoPreview(null);
+  const handleRemoveMedia = () => {
+    setMediaPreview(null);
     form.setValue('videoUrl', '');
+    form.setValue('imageUrl', '');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -324,55 +335,40 @@ export function CreatePostDialog({
                 />
             )}
             
-            {postType === 'video' ? (
-                <FormItem>
-                    <FormLabel>Video File</FormLabel>
-                    <FormControl>
-                        <Input 
-                            type="file" 
-                            accept="video/*"
-                            ref={fileInputRef}
-                            onChange={handleVideoFileChange}
-                            className={cn(videoPreview && "hidden")}
-                        />
-                    </FormControl>
-                    {videoPreview && (
-                        <div className='mt-2 relative group'>
-                            <video src={videoPreview} className="w-full rounded-md bg-black" controls />
-                             <Button
-                                type="button"
-                                variant="destructive"
-                                size="icon"
-                                className="absolute top-2 right-2 z-10 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={handleRemoveVideo}
-                            >
-                                <X className="h-4 w-4" />
-                                <span className="sr-only">Remove video</span>
-                            </Button>
-                        </div>
-                    )}
-                    <FormMessage />
-                </FormItem>
-            ) : (
-                <FormField
-                    control={form.control}
-                    name={"imageUrl"}
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Image URL (Optional)</FormLabel>
-                            <FormControl>
-                                <Input placeholder={"https://picsum.photos/..."} {...field} />
-                            </FormControl>
-                            {imagePreview && (
-                                <div className="mt-2 relative">
-                                    <Image src={imagePreview} width={475} height={267} alt="Image preview" className="rounded-md" />
-                                </div>
-                            )}
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-            )}
+            <FormItem>
+                <FormLabel>{postType === 'video' ? 'Video File' : 'Image File (Optional)'}</FormLabel>
+                <FormControl>
+                    <Input 
+                        type="file" 
+                        accept={postType === 'video' ? "video/*" : "image/*"}
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        className={cn(mediaPreview && "hidden")}
+                    />
+                </FormControl>
+                {mediaPreview && (
+                    <div className='mt-2 relative group'>
+                        {postType === 'video' ? (
+                            <video src={mediaPreview} className="w-full rounded-md bg-black" controls />
+                        ) : (
+                            <div className="relative aspect-video w-full">
+                               <Image src={mediaPreview} alt="Image preview" fill className="rounded-md object-cover" />
+                            </div>
+                        )}
+                         <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 z-10 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={handleRemoveMedia}
+                        >
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Remove media</span>
+                        </Button>
+                    </div>
+                )}
+                <FormMessage />
+            </FormItem>
 
             <DialogFooter>
               <Button type="submit">Post</Button>

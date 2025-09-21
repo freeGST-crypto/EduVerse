@@ -164,7 +164,7 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                             <video src={post.videoUrl} className="h-full w-full" controls />
                         </div>
-                    ) : post.imageUrl ? (
+                    ) : post.type === 'qa' && post.imageUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg">
                             <Image src={post.imageUrl} alt="Post image" fill className="object-cover" />
                         </div>
