@@ -72,34 +72,37 @@ export default function ParentalControlsPage() {
     if (!authLoading && parentUser) {
         const fetchChildrenAndProducts = async () => {
             setIsFetchingChildren(true);
-            const [childData, products] = await Promise.all([
-                Promise.all(parentUser.following.map(id => getUserProfile(id))),
-                getProducts()
-            ]);
+            
+            const childDataPromises = parentUser.following.map(id => getUserProfile(id));
+            const childData = (await Promise.all(childDataPromises)).filter(Boolean) as User[];
+            
+            setChildren(childData);
 
-            const validChildren = childData.filter(Boolean) as User[];
-            setChildren(validChildren);
-            setAllProducts(products);
+            if (childData.length > 0) {
+              const products = await getProducts();
+              setAllProducts(products);
 
-            // Mock purchase requests
-            if (validChildren.length > 0 && products.length > 0) {
-                 const mockRequests: PurchaseRequest[] = [
-                    { id: 'pr1', childId: validChildren[0].id, product: products[0], status: 'pending' },
-                    ...(validChildren.length > 1 && products.length > 2 
-                        ? [{ id: 'pr2', childId: validChildren[1].id, product: products[2], status: 'pending' as const }] 
-                        : [])
-                 ];
-                 setPurchaseRequests(mockRequests);
+              // Mock purchase requests
+              if (products.length > 0) {
+                  const mockRequests: PurchaseRequest[] = [
+                      { id: 'pr1', childId: childData[0].id, product: products[0], status: 'pending' },
+                      ...(childData.length > 1 && products.length > 2 
+                          ? [{ id: 'pr2', childId: childData[1].id, product: products[2], status: 'pending' as const }] 
+                          : [])
+                  ];
+                  setPurchaseRequests(mockRequests);
+              }
+
+              if (!selectedChildId) {
+                  setSelectedChildId(childData[0].id);
+              }
             }
 
-            if (validChildren.length > 0 && !selectedChildId) {
-                setSelectedChildId(validChildren[0].id);
-            }
             setIsFetchingChildren(false);
         };
         fetchChildrenAndProducts();
     }
-  }, [parentUser, authLoading, selectedChildId]);
+  }, [parentUser, authLoading]);
   
   useEffect(() => {
       if (selectedChild) {

@@ -23,27 +23,31 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    if (loading || !isClient || !currentUser) return;
+    if (loading || !isClient) return;
 
-    // Define allowed paths for non-student roles
+    if (!currentUser) {
+      router.push("/login");
+      return;
+    }
+
     const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
-    const teacherAllowedPaths = ['/dashboard/my-classes', '/dashboard/profile']; // Teachers can also view their profile
-    const adminAllowedPaths = ['/admin'];
-
-    // Check if the current path is valid for the user's role
     const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
+    
+    const teacherAllowedPaths = ['/dashboard/my-classes', '/dashboard/profile'];
     const isTeacherOnAllowedPath = teacherAllowedPaths.some(p => pathname.startsWith(p));
-    const isAdminOnAllowedPath = adminAllowedPaths.some(p => pathname.startsWith(p));
 
-    // Redirect logic
-    if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
+    // Admin users are handled by their own layout, but as a safeguard:
+    if (currentUser.role === 'admin' && !pathname.startsWith('/admin')) {
+      router.push('/admin');
+    } else if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
       router.push('/dashboard/parent');
     } else if (currentUser.role === 'teacher' && !isTeacherOnAllowedPath) {
       router.push('/dashboard/my-classes');
-    } else if (currentUser.role === 'admin' && !isAdminOnAllowedPath) {
-      router.push('/admin');
+    } else if (currentUser.role === 'student' && !pathname.startsWith('/dashboard')) {
+        // This handles cases where a student might land on a non-dashboard authenticated page
+        router.push('/dashboard');
     }
-    
+
   }, [currentUser, loading, router, isClient, pathname]);
 
   if (loading || !currentUser || !isClient) {
@@ -57,7 +61,6 @@ export default function DashboardLayout({
 
   // --- Start: Robust Role-Based Loading States ---
   // These checks prevent the wrong dashboard from ever rendering during a redirect.
-
   const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
   const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
   if (currentUser.role === 'parent' && !isParentOnAllowedPath) {

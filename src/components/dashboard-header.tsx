@@ -71,6 +71,7 @@ const navItems = [
 
 const teacherNavItems = [
     { href: "/dashboard/my-classes", icon: School, label: "My Classes" },
+    { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
 ]
 
 const adminNavItems = [
