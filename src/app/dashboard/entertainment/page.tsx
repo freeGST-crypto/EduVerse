@@ -1,6 +1,7 @@
+
 'use client';
 
-import { PostCard } from '@/components/post-card';
+import { PostCard, PostCardSkeleton } from '@/components/post-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Clapperboard, PlusCircle } from 'lucide-react';
 import { useSearch } from '@/hooks/use-search';
@@ -12,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { createPost, getPosts } from '@/lib/services/posts';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const entertainmentCategories = ['All', 'Mini Skits', 'Dance', 'Music', 'Magic', 'Comedy', 'Puppet Shows', 'Storytelling'];
 
@@ -112,7 +112,7 @@ export default function EntertainmentPage() {
               <TabsContent key={category} value={category}>
                   <div className="mt-4 space-y-4">
                   {loading ? (
-                       [...Array(2)].map((_, i) => <PostCard.Skeleton key={i} />)
+                       [...Array(2)].map((_, i) => <PostCardSkeleton key={i} />)
                   ) : filterPosts(entertainmentPosts, category).length > 0 ? (
                       filterPosts(entertainmentPosts, category).map((post) => (
                           <PostCard key={post.id} post={post} />
