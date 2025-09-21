@@ -13,6 +13,7 @@ import { auth, db } from "@/lib/firebase/client-app";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { doc, setDoc, Timestamp } from "firebase/firestore";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function SignupPage() {
     const { toast } = useToast();
@@ -20,6 +21,7 @@ export default function SignupPage() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [role, setRole] = useState<'student' | 'parent'>('student');
     const [loading, setLoading] = useState(false);
 
     const handleSuccess = () => {
@@ -55,8 +57,10 @@ export default function SignupPage() {
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
 
-            // Check if the email is the special admin email
-            const userRole = email === 'admin@test.com' ? 'admin' : 'student';
+            let userRole: 'student' | 'parent' | 'admin' = role;
+            if (email === 'admin@test.com') {
+                userRole = 'admin';
+            }
             
             const newUserProfile = {
                 id: firebaseUser.uid,
@@ -113,6 +117,34 @@ export default function SignupPage() {
         <Card>
           <CardContent className="pt-6">
             <form onSubmit={handleSignup} className="space-y-4">
+              <div className="space-y-2">
+                <Label>I am a...</Label>
+                <RadioGroup
+                  defaultValue="student"
+                  className="grid grid-cols-2 gap-4"
+                  value={role}
+                  onValueChange={(value: 'student' | 'parent') => setRole(value)}
+                >
+                  <div>
+                    <RadioGroupItem value="student" id="student" className="peer sr-only" />
+                    <Label
+                      htmlFor="student"
+                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    >
+                      Student
+                    </Label>
+                  </div>
+                  <div>
+                    <RadioGroupItem value="parent" id="parent" className="peer sr-only" />
+                    <Label
+                      htmlFor="parent"
+                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    >
+                      Parent
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Input id="name" type="text" placeholder="Your Name" required value={name} onChange={e => setName(e.target.value)} disabled={loading}/>
