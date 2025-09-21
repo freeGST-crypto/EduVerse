@@ -51,6 +51,7 @@ import { seedDatabase } from '@/app/admin/actions';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ContestDialog } from '@/components/contest-dialog';
 import { format } from 'date-fns';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 // MOCK DATA - in a real app this would be fetched from a service
 const MOCK_DATA = {
@@ -363,16 +364,19 @@ export default function AdminPage() {
         </Button>
       </div>
       <Tabs defaultValue="content">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-8">
-          <TabsTrigger value="content">Flagged Content</TabsTrigger>
-          <TabsTrigger value="users">User Management</TabsTrigger>
-          <TabsTrigger value="activity">Content &amp; Activity</TabsTrigger>
-          <TabsTrigger value="monetization">Monetization</TabsTrigger>
-          <TabsTrigger value="points">Points System</TabsTrigger>
-          <TabsTrigger value="coin-usage">Coin Usage</TabsTrigger>
-          <TabsTrigger value="partners">Partner Portal</TabsTrigger>
-          <TabsTrigger value="contests">Contests</TabsTrigger>
-        </TabsList>
+        <ScrollArea className="w-full whitespace-nowrap">
+            <TabsList className="inline-flex">
+              <TabsTrigger value="content">Flagged Content</TabsTrigger>
+              <TabsTrigger value="users">User Management</TabsTrigger>
+              <TabsTrigger value="activity">Content &amp; Activity</TabsTrigger>
+              <TabsTrigger value="monetization">Monetization</TabsTrigger>
+              <TabsTrigger value="points">Points System</TabsTrigger>
+              <TabsTrigger value="coin-usage">Coin Usage</TabsTrigger>
+              <TabsTrigger value="partners">Partner Portal</TabsTrigger>
+              <TabsTrigger value="contests">Contests</TabsTrigger>
+            </TabsList>
+            <ScrollBar orientation="horizontal" />
+        </ScrollArea>
         <TabsContent value="content">
           <Card>
             <CardHeader>
