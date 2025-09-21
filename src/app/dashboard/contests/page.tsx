@@ -92,7 +92,7 @@ export default function ContestsPage() {
                                 </CardContent>
                                 <CardFooter>
                                     <Button asChild className="w-full">
-                                        <Link href={event.title.includes('Chess') ? '/dashboard/games/chess-mate-in-one' : '/dashboard/games'}>
+                                        <Link href={event.title.includes('Chess') ? '/dashboard/contests/chess-championship' : '/dashboard/games'}>
                                             Register & Play
                                         </Link>
                                     </Button>

@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator';
 import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
 import Image from 'next/image';
+import Link from 'next/link';
 
 
 const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
@@ -188,18 +189,13 @@ export default function GamePage() {
   }, [gameState.flippedCards, game?.type, gameState.cards]);
 
     const handleGameCompletion = () => {
-        // Mark daily challenge as complete
-        const dailyStatusRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
-        if (dailyStatusRaw) {
-            const dailyStatus = JSON.parse(dailyStatusRaw);
-            const challengeId = game?.slug === 'logic-grid-detective' ? 'logic' : game?.slug === 'math-sprint-challenge' ? 'math' : game?.slug === 'animal-kingdom-memory' ? 'memory' : null;
-            if (challengeId) {
-                dailyStatus.completed[challengeId] = true;
-                localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(dailyStatus));
-            }
+        // Handle Brain Lab session progression
+        if (source === 'brain-lab') {
+            // Instead of modifying localStorage here, we just navigate back with a flag.
+            // The Brain Lab page will handle the state update.
+            router.push('/dashboard/brain-lab?completed=true');
         }
         
-        // Mark brain quest region as complete
         const questProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
         if(questProgressRaw){
             const questProgress = JSON.parse(questProgressRaw);
@@ -208,13 +204,6 @@ export default function GamePage() {
                 questProgress[questRegionId] = true;
                  localStorage.setItem(BRAIN_QUEST_STORAGE_KEY, JSON.stringify(questProgress));
             }
-        }
-        
-        // Handle Brain Lab session progression
-        if (source === 'brain-lab') {
-            // Instead of modifying localStorage here, we just navigate back with a flag.
-            // The Brain Lab page will handle the state update.
-            router.push('/dashboard/brain-lab?completed=true');
         }
     }
 
@@ -665,68 +654,22 @@ export default function GamePage() {
              </div>
         );
         case 'chess-puzzle':
-            const puzzleData = gameState.puzzle;
-            if (!puzzleData) return <p>Chess puzzle not found.</p>;
-            const isPuzzleOver = gameState.selectedAnswer !== null;
-
+            // This is now a general page, for specific tournament puzzles, see chess-puzzle/[puzzleId]
             return (
-                 <div className="space-y-6 max-w-2xl mx-auto">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Indian Chess Puzzle</CardTitle>
-                            <CardDescription className="text-lg pt-2">{puzzleData.question}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="aspect-square w-full max-w-sm mx-auto border-2 border-amber-800">
-                                <div className="grid grid-cols-8 grid-rows-8 h-full">
-                                    {puzzleData.boardState.flat().map((piece, index) => {
-                                        const row = Math.floor(index / 8);
-                                        const col = index % 8;
-                                        const isLightSquare = (row + col) % 2 !== 0;
-                                        return (
-                                            <div key={index} className={cn(
-                                                "flex items-center justify-center",
-                                                isLightSquare ? 'bg-amber-200' : 'bg-amber-800'
-                                            )}>
-                                                <span className={cn("text-4xl", piece.toLowerCase() === piece ? 'text-zinc-900' : 'text-zinc-100')}>
-                                                    {chessPieces[piece] || ''}
-                                                </span>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                {puzzleData.options.map(option => (
-                                    <Button 
-                                        key={option}
-                                        variant="outline"
-                                        size="lg"
-                                        className={cn("h-auto py-4 whitespace-normal",
-                                            gameState.selectedAnswer === option && gameState.isAnswerCorrect === true && "bg-green-100 border-green-500",
-                                            gameState.selectedAnswer === option && gameState.isAnswerCorrect === false && "bg-red-100 border-red-500",
-                                        )}
-                                        onClick={() => handleSelectAnswer(option)}
-                                        disabled={gameState.selectedAnswer !== null}
-                                    >
-                                        {option}
-                                    </Button>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                    {gameState.selectedAnswer !== null && (
-                        <div className="text-center">
-                            <Alert variant={gameState.isAnswerCorrect ? 'default' : 'destructive'}>
-                                <AlertTitle>{gameState.isAnswerCorrect ? 'Correct!' : 'Incorrect!'}</AlertTitle>
-                                {!gameState.isAnswerCorrect && <AlertDescription>The correct answer was: <strong>{puzzleData.correctAnswer}</strong></AlertDescription>}
-                            </Alert>
-                            <Button onClick={handleNextQuestion} size="lg" className="mt-4">
-                               {isPuzzleOver ? "Finish Puzzle" : "Next Puzzle"}
-                            </Button>
-                        </div>
-                    )}
-                 </div>
+                <Card>
+                     <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><BrainCircuit /> Chess Puzzles</CardTitle>
+                        <CardDescription>Sharpen your mind with chess challenges.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-center justify-center h-64 text-center">
+                         <p className="text-lg font-semibold">Ready for a challenge?</p>
+                        <Button asChild className="mt-4">
+                            <Link href="/dashboard/contests/chess-championship">
+                                Go to the Chess Championship
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
             )
     
     case 'logic-puzzle':
@@ -928,5 +871,3 @@ export default function GamePage() {
     </div>
   );
 }
-
-    

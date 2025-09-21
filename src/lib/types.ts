@@ -349,11 +349,13 @@ export type FocusTapsLevel = {
 };
 
 export type ChessPuzzle = {
+    id: string;
     boardState: string[][];
     question: string;
     options: string[]; // e.g., ["Qe7#", "Nf6#", "Rxa8#"]
     correctAnswer: string;
-}
+    difficulty: 'easy' | 'medium' | 'hard' | 'expert';
+};
 
 // ==============================
 // Classes & Tutors
@@ -555,5 +557,3 @@ export type Contest = {
     venue?: string;
     location?: string;
 }
-
-    
