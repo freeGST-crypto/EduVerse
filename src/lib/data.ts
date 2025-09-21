@@ -423,7 +423,17 @@ const focusTapsLevels: FocusTapsLevel[] = [
 ];
 
 const chessPuzzleData: ChessPuzzle = {
-    boardStateUrl: 'https://picsum.photos/seed/chess1/400/400',
+    // FEN: rnbq1bnr/pp1p1kpp/2p5/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQ - 1 4
+    boardState: [
+        ['r', 'n', 'b', 'q', '', 'b', 'n', 'r'],
+        ['p', 'p', '', 'p', '', 'k', 'p', 'p'],
+        ['', '', 'p', '', '', '', '', ''],
+        ['', '', '', '', 'p', '', '', ''],
+        ['', '', '', '', 'P', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+        ['P', 'P', 'P', 'P', '', 'P', 'P', 'P'],
+        ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'],
+    ],
     question: "White to move. Find the checkmate in one move.",
     options: ["Qe7#", "Nf6#", "Rxa8#", "Bh6#"],
     correctAnswer: "Qe7#",
@@ -940,3 +950,6 @@ export const contests: Contest[] = [
 
 
 
+
+
+    

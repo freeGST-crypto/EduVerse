@@ -48,6 +48,13 @@ const initializeGrid = (puzzle: LogicPuzzle): GridState => {
     return grid;
 };
 
+// Chess piece components
+const chessPieces: { [key: string]: string } = {
+  'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+  'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
+};
+
+
 export default function GamePage() {
   const params = useParams();
   const router = useRouter();
@@ -666,12 +673,28 @@ export default function GamePage() {
                  <div className="space-y-6 max-w-2xl mx-auto">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Chess Puzzle</CardTitle>
+                            <CardTitle>Indian Chess Puzzle</CardTitle>
                             <CardDescription className="text-lg pt-2">{puzzleData.question}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="aspect-square relative w-full max-w-sm mx-auto">
-                                <Image src={puzzleData.boardStateUrl} alt="Chess board state" layout="fill" className="rounded-md" />
+                            <div className="aspect-square w-full max-w-sm mx-auto border-2 border-amber-800">
+                                <div className="grid grid-cols-8 grid-rows-8 h-full">
+                                    {puzzleData.boardState.flat().map((piece, index) => {
+                                        const row = Math.floor(index / 8);
+                                        const col = index % 8;
+                                        const isLightSquare = (row + col) % 2 !== 0;
+                                        return (
+                                            <div key={index} className={cn(
+                                                "flex items-center justify-center",
+                                                isLightSquare ? 'bg-amber-200' : 'bg-amber-800'
+                                            )}>
+                                                <span className={cn("text-4xl", piece.toLowerCase() === piece ? 'text-zinc-900' : 'text-zinc-100')}>
+                                                    {chessPieces[piece] || ''}
+                                                </span>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 {puzzleData.options.map(option => (
@@ -905,3 +928,5 @@ export default function GamePage() {
     </div>
   );
 }
+
+    

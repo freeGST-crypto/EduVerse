@@ -349,7 +349,7 @@ export type FocusTapsLevel = {
 };
 
 export type ChessPuzzle = {
-    boardStateUrl: string; // URL to an image of the board
+    boardState: string[][];
     question: string;
     options: string[]; // e.g., ["Qe7#", "Nf6#", "Rxa8#"]
     correctAnswer: string;
@@ -555,3 +555,5 @@ export type Contest = {
     venue?: string;
     location?: string;
 }
+
+    
