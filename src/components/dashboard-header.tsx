@@ -50,7 +50,7 @@ import { BuyCoinsDialog } from "./buy-coins-dialog";
 import { Badge } from "./ui/badge";
 
 const navItems = [
-    { href: "/dashboard", icon: Home, label: "Home" },
+    { href: "/dashboard/student", icon: Home, label: "Home" },
     { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
     { href: "/dashboard/posts", icon: MessageSquare, label: "Community" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },

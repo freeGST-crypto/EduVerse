@@ -30,25 +30,36 @@ export default function DashboardLayout({
       return;
     }
 
-    const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
-    const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
-    
-    const teacherAllowedPaths = ['/dashboard/my-classes', '/dashboard/profile'];
-    const isTeacherOnAllowedPath = teacherAllowedPaths.some(p => pathname.startsWith(p));
+    const path = pathname;
 
-    // Admin users are handled by their own layout, but as a safeguard:
-    if (currentUser.role === 'admin' && !pathname.startsWith('/admin')) {
-      router.push('/admin');
-    } else if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
-      router.push('/dashboard/parent');
-    } else if (currentUser.role === 'teacher' && !isTeacherOnAllowedPath) {
-      router.push('/dashboard/my-classes');
-    } else if (currentUser.role === 'student' && !pathname.startsWith('/dashboard')) {
-        // This handles cases where a student might land on a non-dashboard authenticated page
-        router.push('/dashboard');
+    // Parent role
+    if (currentUser.role === "parent") {
+      const parentPaths = [
+        "/dashboard/parent",
+        "/dashboard/parental-controls",
+        "/dashboard/wallet",
+        "/dashboard/profile"
+      ];
+      if (!parentPaths.some(p => path.startsWith(p))) {
+        router.push("/dashboard/parent"); // redirect parent to main parent dashboard
+      }
+      return;
+    }
+
+    // Teacher role
+    if (currentUser.role === "teacher" && !path.startsWith("/dashboard/my-classes") && !path.startsWith('/dashboard/profile')) {
+      router.push("/dashboard/my-classes");
+      return;
+    }
+
+    // Student role
+    if (currentUser.role === "student" && (path === '/dashboard' || path === '/dashboard/')) {
+        router.push('/dashboard/student');
+        return;
     }
 
   }, [currentUser, loading, router, isClient, pathname]);
+
 
   if (loading || !currentUser || !isClient) {
     return (
@@ -60,9 +71,14 @@ export default function DashboardLayout({
   }
 
   // --- Start: Robust Role-Based Loading States ---
-  // These checks prevent the wrong dashboard from ever rendering during a redirect.
-  const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
-  const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
+  const parentPaths = [
+      "/dashboard/parent",
+      "/dashboard/parental-controls",
+      "/dashboard/wallet",
+      "/dashboard/profile"
+    ];
+  const isParentOnAllowedPath = parentPaths.some(p => pathname.startsWith(p));
+
   if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
      return (
       <div className="flex h-screen items-center justify-center">
@@ -72,13 +88,21 @@ export default function DashboardLayout({
     );
   }
 
-  const teacherAllowedPaths = ['/dashboard/my-classes', '/dashboard/profile'];
-  const isTeacherOnAllowedPath = teacherAllowedPaths.some(p => pathname.startsWith(p));
-   if (currentUser.role === 'teacher' && !isTeacherOnAllowedPath) {
+  const isTeacherOnAllowedPath = pathname.startsWith('/dashboard/my-classes') || pathname.startsWith('/dashboard/profile');
+  if (currentUser.role === 'teacher' && !isTeacherOnAllowedPath) {
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="ml-2">Loading Teacher Dashboard...</p>
+      </div>
+    );
+  }
+  
+  if (currentUser.role === 'student' && (pathname === '/dashboard' || pathname === '/dashboard/')) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Student Dashboard...</p>
       </div>
     );
   }

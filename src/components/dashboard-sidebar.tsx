@@ -32,7 +32,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@/lib/types";
 
 const navItems = [
-    { href: "/dashboard", icon: Home, label: "Home" },
+    { href: "/dashboard/student", icon: Home, label: "Home" },
     { href: "/dashboard/profile", icon: CircleUser, label: "Profile" },
     { href: "/dashboard/posts", icon: MessageSquare, label: "Community" },
     { href: "/dashboard/study-rooms", icon: Users, label: "Study Rooms" },
@@ -98,9 +98,7 @@ export default function DashboardSidebar({ user }: { user: User }) {
       <div className="flex flex-1 flex-col justify-between">
         <nav className="flex-1 space-y-1 p-4">
           {currentNavItems.map((item) => {
-            const isActive = (pathname.startsWith(item.href) && item.href !== "/dashboard") || 
-                             pathname === item.href || 
-                             (item.href === "/dashboard/games" && (pathname.startsWith("/dashboard/brain-lab") || pathname.startsWith("/dashboard/brain-quest")));
+            const isActive = pathname.startsWith(item.href);
             return (
               <Link
                 key={item.label}
