@@ -4,7 +4,7 @@ import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
 
-export let users: User[] = [
+export const users: User[] = [
   {
     id: 'parent01',
     userId: 'parent01',
@@ -940,5 +940,6 @@ export const contests: Contest[] = [
     
 
     
+
 
 

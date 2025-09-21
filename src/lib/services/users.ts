@@ -3,7 +3,6 @@
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, updateDoc, limit } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
 import type { Tutor, User } from '@/lib/types';
-import { users as mockUsers } from '@/lib/data'; // for fallback
 import { auth } from '@/lib/firebase/client-app';
 import { Timestamp } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';

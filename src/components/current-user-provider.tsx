@@ -4,15 +4,10 @@
 import { useState, useEffect, useCallback, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@/lib/types";
-import { users as initialUsers } from "@/lib/data";
 import { CurrentUserContext } from "@/hooks/use-current-user";
 import { auth } from "@/lib/firebase/client-app";
 import { onAuthStateChanged, User as FirebaseUser, signOut } from "firebase/auth";
 import { getUserProfile } from "@/lib/services/users";
-
-// In a real app, user data would be fetched from a database.
-// For this simulation, we're modifying a mutable array.
-let users = [...initialUsers];
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -37,35 +32,19 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   }, []);
 
 
-  useEffect(() => {
-    // This effect ensures that any state updates to a user (like from the wallet)
-    // are reflected in our mock 'database'.
-    if (currentUser) {
-        const userIndex = users.findIndex(u => u.id === currentUser.id);
-        if (userIndex !== -1) {
-            users[userIndex] = currentUser;
-        }
-    }
-  }, [currentUser]);
-
-  // The login function is now handled by the login page using Firebase SDK directly
   const login = useCallback(
     (userIdOrEmail: string, isSimulated: boolean = true) => {
-      // This is now a legacy function for simulation, real auth is handled by Firebase UI
-      const user = isSimulated ? users.find(u => u.id === userIdOrEmail) : users.find(u => u.email.toLowerCase() === userIdOrEmail.toLowerCase());
-      
-      if (user) {
-        setCurrentUser(user);
-        router.push('/dashboard');
-      }
+      // This function is now effectively a placeholder as real auth is handled by onAuthStateChanged.
+      // It could be used for specific re-authentication flows if needed.
+      console.log("Login function called, but auth is managed by Firebase Auth state changes.");
     },
-    [router]
+    []
   );
 
   const logout = useCallback(async () => {
     try {
       await signOut(auth);
-      // onAuthStateChanged will handle setting user to null
+      // onAuthStateChanged will handle setting user to null and router.push
       router.push("/login");
     } catch (error) {
       console.error("Error signing out:", error);
