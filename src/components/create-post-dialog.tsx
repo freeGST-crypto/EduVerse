@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DialogContent,
@@ -21,24 +21,24 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, ChevronsUpDown, Gamepad2 } from 'lucide-react';
+import { Check, ChevronsUpDown, Upload } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
-import { ScrollArea } from './ui/scroll-area';
 import Image from 'next/image';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Post } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
+import { useToast } from './ui/use-toast';
 
 const postFormSchema = z.object({
   content: z.string().min(10, 'Content must be at least 10 characters long.'),
   subject: z.string({ required_error: 'Please select a subject.' }).min(1, 'Please select a subject.'),
   subCategory: z.string().optional(),
   type: z.enum(['video', 'qa']),
-  videoUrl: z.string().url().optional().or(z.literal('')),
+  videoUrl: z.string().optional(),
   imageUrl: z.string().url().optional().or(z.literal('')),
 });
 
@@ -87,8 +87,11 @@ export function CreatePostDialog({
   onClose
 }: CreatePostDialogProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [comboboxOpen, setComboboxOpen] = useState(false);
   const [commandValue, setCommandValue] = useState('');
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
@@ -111,11 +114,11 @@ export function CreatePostDialog({
         imageUrl: '',
         videoUrl: '',
       });
+      setVideoPreview(null);
   }, [initialContent, initialSubject, postType, form]);
   
   const selectedSubject = form.watch('subject');
   const imagePreview = form.watch('imageUrl');
-  const videoPreview = form.watch('videoUrl');
 
   function onSubmit(data: PostFormValues) {
     if (!user) return;
@@ -132,6 +135,27 @@ export function CreatePostDialog({
   const dialogTitle = initialContent.includes('Let\'s celebrate') ? 'Share Achievement'
                     : postType === 'video' ? 'Share a Video'
                     : 'Ask a Question';
+
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 50 * 1024 * 1024) { // 50MB limit
+        toast({
+          variant: "destructive",
+          title: "File too large",
+          description: "Please upload a video smaller than 50MB.",
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const result = loadEvent.target?.result as string;
+        setVideoPreview(result);
+        form.setValue('videoUrl', result); // Storing the data URI in the form
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
 
   return (
@@ -290,34 +314,46 @@ export function CreatePostDialog({
                   )}
                 />
             )}
+            
+            {postType === 'video' ? (
+                <FormItem>
+                    <FormLabel>Video File</FormLabel>
+                    <FormControl>
+                        <Input 
+                            type="file" 
+                            accept="video/*"
+                            ref={fileInputRef}
+                            onChange={handleVideoFileChange}
+                        />
+                    </FormControl>
+                    {videoPreview && (
+                        <div className='mt-2 relative'>
+                            <video src={videoPreview} className="w-full rounded-md" controls />
+                        </div>
+                    )}
+                    <FormMessage />
+                </FormItem>
+            ) : (
+                <FormField
+                    control={form.control}
+                    name={"imageUrl"}
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Image URL (Optional)</FormLabel>
+                            <FormControl>
+                                <Input placeholder={"https://picsum.photos/..."} {...field} />
+                            </FormControl>
+                            {imagePreview && (
+                                <div className="mt-2 relative">
+                                    <Image src={imagePreview} width={475} height={267} alt="Image preview" className="rounded-md" />
+                                </div>
+                            )}
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
 
-            <FormField
-                control={form.control}
-                name={postType === 'video' ? "videoUrl" : "imageUrl"}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>{postType === 'video' ? 'Video URL' : 'Image URL'} (Optional)</FormLabel>
-                        <FormControl>
-                            <Input placeholder={
-                                postType === 'video' 
-                                ? "e.g., https://youtube.com/watch?v=..." 
-                                : "e.g., https://picsum.photos/..."
-                            } {...field} />
-                        </FormControl>
-                         {imagePreview && postType === 'qa' && (
-                            <div className="mt-2 relative">
-                                <Image src={imagePreview} width={475} height={267} alt="Image preview" className="rounded-md" />
-                            </div>
-                        )}
-                        {videoPreview && postType === 'video' && (
-                          <div className='mt-2 relative'>
-                              <video src={videoPreview} className="w-full rounded-md" controls />
-                          </div>
-                        )}
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
             <DialogFooter>
               <Button type="submit">Post</Button>
             </DialogFooter>
