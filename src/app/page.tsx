@@ -27,10 +27,18 @@ export default function LandingPage() {
         <p className="mt-2 text-md text-muted-foreground/80">
           Connect, compete, and conquer new skills every day.
         </p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="mt-8 text-sm font-semibold text-muted-foreground"
+        >
+          Made in India ❤️ Made for India ❤️
+        </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
           className="mt-10 flex flex-col sm:flex-row justify-center gap-4"
         >
           <Button asChild size="lg" className="sm:w-40">
