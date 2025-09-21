@@ -10,6 +10,7 @@ import { getPosts, likePost, addComment, reportPost, deletePost, updatePost } fr
 import { motion, AnimatePresence } from "framer-motion";
 import { awardPoints } from "@/lib/points";
 import { pointsConfig } from "@/lib/data";
+import { unstable_noStore as noStore } from 'next/cache';
 
 type FeedType = 'for-you' | 'trending' | 'following' | 'subject';
 
@@ -141,6 +142,7 @@ function InteractivePostFeed({ initialPosts, feedType, subject, user }: { initia
 
 // Main Server Component
 export default async function PostsFeed({ feedType = 'trending', subject }: PostsFeedProps) {
+    noStore(); // Opt-out of caching for this component
     const { user } = useAuth(); // This hook now works on the server too.
 
     if (!user) {
@@ -151,21 +153,7 @@ export default async function PostsFeed({ feedType = 'trending', subject }: Post
         </div>
       );
     }
-
-    // For AI-powered feeds, show skeletons while data is fetched.
-    // We wrap this in a Suspense boundary at the page level.
-    if (feedType === 'for-you') {
-        const initialPosts = await getPosts({
-            feedType: feedType,
-            userId: user.id,
-            following: user.following,
-            interests: [...(user.subjects || []), ...user.sports],
-            subject: subject,
-        });
-        return <InteractivePostFeed initialPosts={initialPosts} feedType={feedType} user={user} subject={subject} />;
-    }
-
-    // For other feeds, data is fetched directly on the server.
+    
     const initialPosts = await getPosts({
         feedType: feedType,
         userId: user.id,

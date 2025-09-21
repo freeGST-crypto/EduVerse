@@ -1,4 +1,3 @@
-
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -27,7 +26,7 @@ import { recommendPosts } from '@/ai/flows/recommend-posts-flow';
 import { evaluateContent } from '@/ai/flows/evaluate-content-flow';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
-import { getChatRecipients, getUserProfile } from './users';
+import { getUserProfile } from './users';
 import { unstable_noStore as noStore } from 'next/cache';
 
 const db = getFirestore(app);
@@ -66,22 +65,26 @@ const getFullPostDetails = async (postDoc: any): Promise<Post> => {
     }
     
     // Fetch comments
-    const commentsQuery = query(commentsCollection, where('postId', '==', postId), orderBy('timestamp', 'desc'));
+    const commentsQuery = query(collection(db, `posts/${postId}/comments`), orderBy('timestamp', 'desc'));
     const commentsSnap = await getDocs(commentsQuery);
     const comments: Comment[] = [];
     for (const commentDoc of commentsSnap.docs) {
         const commentData = commentDoc.data();
+        let commentAuthorInfo = { id: commentData.authorId, name: 'Unknown', sudoName: 'unknown', avatar: '' };
         const commentAuthorSnap = await getDoc(doc(db, "users", commentData.authorId));
-        const commentAuthorData = commentAuthorSnap.data();
+        if (commentAuthorSnap.exists()) {
+            const commentAuthorData = commentAuthorSnap.data();
+            commentAuthorInfo = {
+                id: commentAuthorSnap.id,
+                name: commentAuthorData.name,
+                sudoName: commentAuthorData.sudoName,
+                avatar: commentAuthorData.avatar,
+            };
+        }
         comments.push({
             id: commentDoc.id,
             ...commentData,
-            authorInfo: {
-                id: commentAuthorSnap.id,
-                name: commentAuthorData?.name || 'Unknown',
-                sudoName: commentAuthorData?.sudoName || 'unknown',
-                avatar: commentAuthorData?.avatar || '',
-            }
+            authorInfo: commentAuthorInfo,
         } as Comment);
     }
     
@@ -106,18 +109,19 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
     noStore(); // Opt out of caching for this dynamic data
     const { feedType = 'trending', userId, following = [], interests = [], subject } = options;
 
-    let q;
+    let postDocs: any[] = [];
+
     switch (feedType) {
         case 'following':
             if (following.length === 0) return [];
-            q = query(postsCollection, where('authorId', 'in', following), orderBy('timestamp', 'desc'), limit(50));
+            const followingQuery = query(postsCollection, where('authorId', 'in', following), orderBy('timestamp', 'desc'), limit(50));
+            postDocs = (await getDocs(followingQuery)).docs;
             break;
         case 'for-you':
              if (!userId) return [];
              const user = await getUserProfile(userId);
              if (!user) return [];
              
-             // Fetch a broad set of recent posts to recommend from
              const recentPostsQuery = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
              const postsSnapshot = await getDocs(recentPostsQuery);
              const allPostsForReco = postsSnapshot.docs.map(d => ({id: d.id, ...d.data()})) as Post[];
@@ -126,29 +130,31 @@ export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
                  user: { id: user.id, interests: user.subjects || [], grade: user.grade || 0 },
                  posts: allPostsForReco.map(p => ({ id: p.id, content: p.content, subject: p.subject, authorId: p.authorId })),
              });
-
-             const recommendedPosts = await Promise.all(
-                recommendedPostIds.slice(0, 20).map(id => getDoc(doc(db, 'posts', id)))
-             );
              
-             return Promise.all(recommendedPosts.filter(p => p.exists()).map(getFullPostDetails));
+             if (recommendedPostIds.length === 0) return [];
+             
+             const recommendedPostsPromises = recommendedPostIds.slice(0, 20).map(id => getDoc(doc(db, 'posts', id)));
+             postDocs = (await Promise.all(recommendedPostsPromises)).filter(p => p.exists());
+             break;
 
         case 'subject':
-            q = subject
+            const subjectQuery = subject
                 ? query(postsCollection, where('subject', '==', subject), orderBy('timestamp', 'desc'), limit(50))
                 : query(postsCollection, orderBy('timestamp', 'desc'), limit(50));
+            postDocs = (await getDocs(subjectQuery)).docs;
             break;
+
         case 'trending':
         default:
-            q = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
+            const trendingQuery = query(postsCollection, orderBy('timestamp', 'desc'), limit(100));
+            postDocs = (await getDocs(trendingQuery)).docs;
             break;
     }
     
-    const querySnapshot = await getDocs(q);
-    const posts = await Promise.all(querySnapshot.docs.map(getFullPostDetails));
+    const posts = await Promise.all(postDocs.map(getFullPostDetails));
 
     if (feedType === 'trending') {
-        return posts.sort((a, b) => (b.likes.length + b.commentsCount) - (a.likes.length + a.commentsCount));
+        return posts.sort((a, b) => ((b.likes?.length || 0) + (b.commentsCount || 0)) - ((a.likes?.length || 0) + (a.commentsCount || 0)));
     }
     
     return posts;
@@ -170,7 +176,11 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
   const moderationResult = await moderateContent({ text: postData.content });
 
   if (moderationResult.isFlagged) {
-      return Promise.reject(new Error(moderationResult.reason));
+      // Don't create the post, return a rejected promise
+      return Promise.reject({
+          isFlagged: true,
+          reason: moderationResult.reason || "Content flagged by moderation.",
+      });
   }
 
   const qualityResult = await evaluateContent({ text: postData.content });
@@ -187,13 +197,11 @@ export async function createPost(postData: Omit<Post, 'id' | 'postId' | 'authorI
     createdAt: now,
     updatedAt: now,
     likes: [],
-    comments: [],
     shares: 0,
     commentsCount: 0,
     tags: tags,
     reports: 0,
-    isFlagged: moderationResult.isFlagged,
-    flagReason: moderationResult.reason
+    isFlagged: false,
   };
 
   const docRef = await addDoc(postsCollection, newPostData);
@@ -263,14 +271,14 @@ export async function addComment(postId: string, userId: string, text: string): 
     }
 
     const newCommentData = {
-        postId,
         authorId: userId,
         text,
         timestamp: Timestamp.now(),
         isFlagged: false,
     };
     
-    const commentRef = await addDoc(commentsCollection, newCommentData);
+    const commentsColRef = collection(db, `posts/${postId}/comments`);
+    const commentRef = await addDoc(commentsColRef, newCommentData);
     const postRef = doc(db, 'posts', postId);
     await updateDoc(postRef, { commentsCount: increment(1) });
     
@@ -279,6 +287,8 @@ export async function addComment(postId: string, userId: string, text: string): 
     return {
         id: newCommentSnap.id,
         ...newCommentSnap.data(),
+        postId: postId,
+        commentId: newCommentSnap.id,
         authorInfo: { id: userSnap.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar }
     } as Comment;
 }
