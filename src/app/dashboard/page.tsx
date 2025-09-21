@@ -28,6 +28,36 @@ const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
 ];
 
+function TrendingPosts({ subjectFilter }: { subjectFilter: string }) {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      setLoading(true);
+      const trendingPosts = await getPosts({
+        feedType: 'trending',
+        subject: subjectFilter === 'All' ? undefined : subjectFilter,
+      });
+      setPosts(trendingPosts);
+      setLoading(false);
+    };
+    fetchPosts();
+  }, [subjectFilter]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <PostCard.Skeleton />
+        <PostCard.Skeleton />
+      </div>
+    );
+  }
+
+  return <PostsFeed initialPosts={posts} feedType='trending' subject={subjectFilter} />;
+}
+
+
 export default function HomePage() {
   const { toast } = useToast();
   const { user, authLoading } = useAuth();
@@ -52,15 +82,18 @@ export default function HomePage() {
     const fetchInitialData = async () => {
         try {
             setPostsLoading(true);
-            // We only need tutors on the client now. Posts are handled by the Server Component.
-            const fetchedTutors = await getTutors();
+            const [fetchedTutors, initialPosts] = await Promise.all([
+                getTutors(),
+                getPosts({feedType: 'trending'})
+            ]);
             setTutors(fetchedTutors as Tutor[]);
+            setPosts(initialPosts);
         } catch (error) {
             console.error("Failed to fetch initial data", error);
             toast({
                 variant: 'destructive',
                 title: 'Error loading data',
-                description: 'Could not load tutors from the database.'
+                description: 'Could not load data from the database.'
             });
         } finally {
             setPostsLoading(false);
@@ -117,34 +150,13 @@ export default function HomePage() {
             <TabsTrigger value="following">Following</TabsTrigger>
           </TabsList>
           <TabsContent value="foryou" className="mt-4 space-y-4">
-             <Suspense fallback={
-                <div className="space-y-4">
-                  <PostCard.Skeleton />
-                  <PostCard.Skeleton />
-                </div>
-              }>
-                <ForYouFeed />
-             </Suspense>
+            <ForYouFeed />
           </TabsContent>
           <TabsContent value="trending" className="mt-4 space-y-4">
-              <Suspense fallback={
-                  <div className="space-y-4">
-                    <PostCard.Skeleton />
-                    <PostCard.Skeleton />
-                  </div>
-              }>
-                <PostsFeed feedType='trending' subject={subjectFilter === 'All' ? undefined : subjectFilter} />
-              </Suspense>
+              <TrendingPosts subjectFilter={subjectFilter} />
             </TabsContent>
           <TabsContent value="following" className="mt-4">
-             <Suspense fallback={
-                 <div className="space-y-4">
-                    <PostCard.Skeleton />
-                    <PostCard.Skeleton />
-                 </div>
-             }>
-                <FollowingFeed />
-            </Suspense>
+             <FollowingFeed />
           </TabsContent>
         </Tabs>
       </div>

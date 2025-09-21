@@ -1,3 +1,4 @@
+
 // This service now uses real Firestore queries.
 import {
   getFirestore,
@@ -19,7 +20,6 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { app } from '@/lib/firebase/client-app';
-import { users as mockUsers } from '@/lib/data'; // Keep for author info fallback for now
 import type { Post, User, Comment } from '@/lib/types';
 import { moderateContent } from '@/ai/flows/content-moderation-flow';
 import { recommendPosts } from '@/ai/flows/recommend-posts-flow';
@@ -27,7 +27,6 @@ import { evaluateContent } from '@/ai/flows/evaluate-content-flow';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
 import { getUserProfile } from './users';
-import { unstable_noStore as noStore } from 'next/cache';
 
 const db = getFirestore(app);
 const postsCollection = collection(db, 'posts');
@@ -45,7 +44,6 @@ interface GetPostsOptions {
 }
 
 const getFullPostDetails = async (postDoc: any): Promise<Post> => {
-    noStore(); // Opt out of caching for this dynamic data
     const postData = postDoc.data();
     const postId = postDoc.id;
 
@@ -85,6 +83,7 @@ const getFullPostDetails = async (postDoc: any): Promise<Post> => {
             id: commentDoc.id,
             ...commentData,
             authorInfo: commentAuthorInfo,
+            timestamp: (commentData.timestamp as Timestamp)?.toDate().toISOString() || new Date().toISOString(),
         } as Comment);
     }
     
@@ -106,7 +105,6 @@ const getFullPostDetails = async (postDoc: any): Promise<Post> => {
 
 
 export async function getPosts(options: GetPostsOptions = {}): Promise<Post[]> {
-    noStore(); // Opt out of caching for this dynamic data
     const { feedType = 'trending', userId, following = [], interests = [], subject } = options;
 
     let postDocs: any[] = [];
@@ -289,7 +287,8 @@ export async function addComment(postId: string, userId: string, text: string): 
         ...newCommentSnap.data(),
         postId: postId,
         commentId: newCommentSnap.id,
-        authorInfo: { id: userSnap.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar }
+        authorInfo: { id: userSnap.id, name: user.name, sudoName: user.sudoName, avatar: user.avatar },
+        timestamp: (newCommentSnap.data()?.timestamp as Timestamp)?.toDate().toISOString() || new Date().toISOString()
     } as Comment;
 }
 
