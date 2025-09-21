@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -517,7 +518,7 @@ export type StoryReel = {
   username: string;
   avatar: string;
   stories: Story[];
-  updatedAt: Timestamp;
+  updatedAt: Timestamp | Date;
 };
 
 export type StoryReelWithViewed = StoryReel & {

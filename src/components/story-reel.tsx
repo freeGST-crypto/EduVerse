@@ -5,57 +5,59 @@ import { Card, CardContent } from "@/components/ui/card";
 import { users, stories as allStories } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
-import { useMemo, useState } from "react";
-import { StoryReel as StoryReelType, Post } from "@/lib/types";
+import { useMemo, useState, useEffect } from "react";
+import { StoryReel as StoryReelType, Post, Story } from "@/lib/types";
 import { PlusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogTrigger } from "./ui/dialog";
 import { CreatePostDialog } from "./create-post-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { createPost } from "@/lib/services/posts";
+import { createStory, getRecentStories } from "@/lib/services/stories";
 
 
 export const StoryReel = () => {
     const { user: currentUser } = useAuth();
     const { toast } = useToast();
     const [isCreatePostDialogOpen, setCreatePostDialogOpen] = useState(false);
+    const [stories, setStories] = useState<Story[]>([]);
+    
+    useEffect(() => {
+        const fetchStories = async () => {
+            const recentStories = await getRecentStories();
+            setStories(recentStories);
+        };
+        fetchStories();
+    }, []);
     
     const storyReels = useMemo(() => {
         const reels: { [key: string]: StoryReelType } = {};
-        const twentyFourHoursAgo = Date.now() - 24 * 60 * 60 * 1000;
 
-        allStories.forEach(story => {
-            if (new Date(story.createdAt as Date).getTime() < twentyFourHoursAgo) return;
-
+        stories.forEach(story => {
             if (!reels[story.userId]) {
-                const user = users.find(u => u.id === story.userId);
-                if (user) {
-                    reels[story.userId] = {
-                        id: user.id,
-                        userId: user.id,
-                        username: user.sudoName,
-                        avatar: user.avatar,
-                        stories: [],
-                        updatedAt: story.createdAt as any,
-                    };
-                }
+                reels[story.userId] = {
+                    id: story.userId,
+                    userId: story.userId,
+                    username: story.username,
+                    avatar: story.userAvatar,
+                    stories: [],
+                    updatedAt: story.createdAt as any,
+                };
             }
-            if (reels[story.userId]) {
-                reels[story.userId].stories.push(story);
-                if (new Date(story.createdAt as Date) > new Date(reels[story.userId].updatedAt as any)) {
-                    reels[story.userId].updatedAt = story.createdAt as any;
-                }
+            reels[story.userId].stories.push(story);
+            if (new Date(story.createdAt as Date) > new Date(reels[story.userId].updatedAt as any)) {
+                reels[story.userId].updatedAt = story.createdAt as any;
             }
         });
         
         return Object.values(reels).sort((a,b) => new Date(b.updatedAt as any).getTime() - new Date(a.updatedAt as any).getTime());
 
-    }, []);
+    }, [stories]);
 
     const handleCreatePost = async (postData: Omit<Post, 'id' | 'postId' | 'authorId' | 'timestamp' | 'likes' | 'comments' | 'shares' | 'createdAt' | 'updatedAt' | 'commentsCount' | 'authorInfo'>) => {
         if (!currentUser) return;
         try {
-            await createPost(postData, currentUser);
+            const newStory = await createStory(postData, currentUser);
+            setStories(prev => [newStory, ...prev]);
             toast({
                 title: 'Story Posted!',
                 description: `You've earned coins for your new story.`
