@@ -30,7 +30,10 @@ export default function DashboardLayout({
       return;
     }
 
-    if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
+    const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
+    const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
+
+    if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
       router.push('/dashboard/parent');
     } else if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
       router.push('/dashboard/my-classes');
@@ -56,7 +59,9 @@ export default function DashboardLayout({
     );
   }
   
-  if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
+  const parentAllowedPaths = ['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'];
+  const isParentOnAllowedPath = parentAllowedPaths.some(p => pathname.startsWith(p));
+  if (currentUser.role === 'parent' && !isParentOnAllowedPath) {
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -64,6 +69,9 @@ export default function DashboardLayout({
       </div>
     );
   }
+
+  // Since student dashboard is the default, we don't need a loading state for it.
+  // This check is implicitly handled by the redirects for other roles.
 
   return (
     <div className="flex min-h-screen w-full">
