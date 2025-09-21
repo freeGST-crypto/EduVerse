@@ -1,7 +1,6 @@
 
 "use client";
 
-import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -14,9 +13,8 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
-// Metadata can't be dynamically generated in a client component, 
-// so we define it statically or move it to a parent server component if needed.
-// For PWA, we'll add meta tags directly in the JSX.
+// Metadata cannot be exported from a Client Component.
+// It should be defined in a Server Component or moved to a parent layout if needed.
 
 export default function RootLayout({
   children,

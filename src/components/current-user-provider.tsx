@@ -22,7 +22,7 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
-        // User is signed in, get our app-specific user profile
+        // User is signed in, get our app-specific user profile from Firestore
         const userProfile = await getUserProfile(firebaseUser.uid);
         setCurrentUser(userProfile);
       } else {

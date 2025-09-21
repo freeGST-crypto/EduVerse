@@ -3,9 +3,63 @@ import { getFirestore, doc, getDoc, collection, getDocs, query, where, setDoc, u
 import { app } from '@/lib/firebase/client-app';
 import type { Tutor, User } from '@/lib/types';
 import { users as mockUsers } from '@/lib/data'; // for fallback
+import { auth } from '@/lib/firebase/client-app';
+import { Timestamp } from 'firebase/firestore';
+import { updateProfile } from 'firebase/auth';
+
 
 const db = getFirestore(app);
 const usersCollection = collection(db, 'users');
+
+async function createUserProfileFromAuth(firebaseUser: import('firebase/auth').User): Promise<User> {
+    const userDocRef = doc(db, "users", firebaseUser.uid);
+
+    const name = firebaseUser.displayName || 'New User';
+    const sudoName = name.replace(/\s+/g, '_').toLowerCase();
+    
+    // In case the display name wasn't set during signup, set it now.
+    if (!firebaseUser.displayName) {
+        await updateProfile(firebaseUser, { displayName: name });
+    }
+    
+    const now = Timestamp.now();
+    const newUserProfile: User = {
+        id: firebaseUser.uid,
+        userId: firebaseUser.uid,
+        name: name,
+        sudoName: sudoName,
+        email: firebaseUser.email || '',
+        role: 'student', // Default role for all new signups
+        avatar: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
+        avatarUrl: firebaseUser.photoURL || `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
+        class: '1',
+        school: 'Not Set',
+        syllabus: 'CBSE',
+        area: 'Not Set',
+        state: 'Not Set',
+        languages: ['English'],
+        sports: [],
+        willing_to_tutor: false,
+        coins: 100, // Welcome bonus
+        subscription_status: 'free',
+        transactions: [{
+          id: `tx-welcome-${Date.now()}`,
+          type: 'earn',
+          description: 'Welcome Bonus',
+          amount: 100,
+          date: now.toDate().toISOString(),
+        }],
+        parental_controls: { max_screen_time: 120, history_enabled: true },
+        achievements: [],
+        following: [],
+        followers: [],
+        createdAt: now,
+        updatedAt: now,
+    };
+    await setDoc(userDocRef, newUserProfile);
+    console.log(`Created new user profile in Firestore for UID: ${firebaseUser.uid}`);
+    return newUserProfile;
+}
 
 export async function getUserProfile(uid: string): Promise<User | null> {
     console.log(`Fetching profile for UID: ${uid}`);
@@ -14,22 +68,15 @@ export async function getUserProfile(uid: string): Promise<User | null> {
 
     if (userDocSnap.exists()) {
         const data = userDocSnap.data();
-        // Convert Timestamps to ISO strings
-        const safeData = JSON.parse(JSON.stringify(data, (key, value) => {
-            if (value && value.seconds !== undefined) {
-                return new Date(value.seconds * 1000).toISOString();
-            }
-            return value;
-        }));
-        return { id: userDocSnap.id, ...safeData } as User;
+        return { id: userDocSnap.id, ...data } as User;
     } else {
-        // If user exists in Firebase Auth but not in Firestore, create their profile
-        // This is a common scenario for first-time sign-ins with Google
-        console.warn(`User profile for UID ${uid} not found in Firestore. A default profile might be created.`);
-        // For this app, we will rely on the seeding function to have created users.
-        // In a real app, you would create a default user document here.
-        const fallbackUser = mockUsers.find(u => u.id === uid) || mockUsers[0];
-        return fallbackUser;
+        const firebaseUser = auth.currentUser;
+        if (firebaseUser && firebaseUser.uid === uid) {
+            console.warn(`User profile for UID ${uid} not found in Firestore. Creating a default profile.`);
+            return await createUserProfileFromAuth(firebaseUser);
+        }
+        console.error(`User profile for UID ${uid} not found and no authenticated user to create one.`);
+        return null;
     }
 }
 
