@@ -39,15 +39,10 @@ export const rewards: Reward[] = [
 ];
 // The following are now fetched from Firestore, so we can clear the mock data.
 export const posts: Post[] = [];
-export const games: Game[] = [];
-export const partners: Partner[] = [];
-export const contests: Contest[] = [];
-export const users: User[] = [];
 export const studyRooms: StudyRoom[] = [];
 export const stories: Story[] = [];
 export const comments: Comment[] = [];
 export const products: Product[] = [];
-export const teacherClasses: TeacherClass[] = [];
     
 
     

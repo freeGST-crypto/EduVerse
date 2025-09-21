@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Brain, Mountain, Waves, Map, CheckCircle, Lock, Trophy } from 'lucide-react';
-import { games } from '@/lib/data';
+import { Brain, Mountain, Waves, Map, CheckCircle, Lock, Trophy, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { getGames } from '@/lib/services/games';
+import { Game } from '@/lib/types';
 
 const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
 
@@ -25,17 +26,30 @@ type QuestProgress = {
 
 export default function BrainQuestPage() {
   const [progress, setProgress] = useState<QuestProgress>({});
+  const [games, setGames] = useState<Game[]>([]);
+  const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    const storedProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
-    if (storedProgressRaw) {
-      setProgress(JSON.parse(storedProgressRaw));
+    const fetchData = async () => {
+        setLoading(true);
+        const storedProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
+        if (storedProgressRaw) {
+            setProgress(JSON.parse(storedProgressRaw));
+        }
+        const allGames = await getGames();
+        setGames(allGames);
+        setLoading(false);
     }
+    fetchData();
   }, []);
 
   const handleResetProgress = () => {
     localStorage.removeItem(BRAIN_QUEST_STORAGE_KEY);
     setProgress({});
+  }
+  
+  if (loading) {
+      return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin"/></div>
   }
 
   const allQuestsCompleted = questRegions.every(region => progress[region.id]);
@@ -103,7 +117,7 @@ export default function BrainQuestPage() {
                                         {isLocked ? (
                                             <div>{NodeContent}</div>
                                         ) : (
-                                            <Link href={`/dashboard/games/${game.slug}`}>
+                                            <Link href={`/dashboard/games/${game.slug}?source=brain-quest`}>
                                                {NodeContent}
                                             </Link>
                                         )}

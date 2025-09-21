@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { notFound, useParams, useRouter, useSearchParams } from 'next/navigation';
-import { games } from '@/lib/data';
 import type { Game, LogicPuzzle, SequenceLevel, WordNinjaLevel, ChessPuzzle } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -22,9 +21,8 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { awardPoints } from '@/lib/points';
 import { pointsConfig } from '@/lib/data';
+import { getGames } from '@/lib/services/games';
 
-
-const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
 const BRAIN_QUEST_STORAGE_KEY = 'eduverse-brain-quest-progress';
 
 type CardState = {
@@ -67,85 +65,93 @@ export default function GamePage() {
   const { toast } = useToast();
   const { user, setUser } = useAuth();
   const slug = typeof params.slug === 'string' ? params.slug : '';
-  const game = useMemo(() => games.find((g) => g.slug === slug), [slug]);
-
+  
+  const [game, setGame] = useState<Game | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  // Game-specific states
+  const [gameState, setGameState] = useState<any>({});
   
   // Common state
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState(false);
-  
-  // Game-specific states
-  const [gameState, setGameState] = useState<any>({});
 
-
-  // Common setup effect
+  // Fetch and initialize game
   useEffect(() => {
-    if (!game) {
-      setLoading(false);
-      return;
-    }
+    const fetchGame = async () => {
+      setLoading(true);
+      const allGames = await getGames();
+      const foundGame = allGames.find((g) => g.slug === slug);
+      
+      if (!foundGame) {
+        setLoading(false);
+        return;
+      }
+      setGame(foundGame);
 
-    let initialState = {};
-    switch(game.type) {
-        case 'tongue-twister':
-            if (game.tongueTwisters) {
-                initialState = {
-                    isRecording: false,
-                    recordedVideo: null,
-                    currentTwister: game.tongueTwisters[0],
-                };
-            }
-            break;
-        case 'memory':
-            if (game.memoryMatch) {
-                const memoryCards = shuffleArray([...game.memoryMatch, ...game.memoryMatch])
-                    .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
-                initialState = { cards: memoryCards, flippedCards: [], moves: 0 };
-            }
-            break;
-        case 'riddle':
-            initialState = { currentRiddleIndex: 0, showRiddleAnswer: false };
-            break;
-        case 'spelling':
-             initialState = { currentSpellingIndex: 0, spellingInput: '', lastSpellingResult: null };
-            break;
-        case 'quiz':
-        case 'math-quiz':
-        case 'chess-puzzle':
-             if (game.questions || game.chessPuzzle) {
-                 initialState = {
-                    currentQuestionIndex: 0,
-                    selectedAnswer: null,
-                    isAnswerCorrect: null,
-                    score: 0,
-                    shuffledQuestions: game.questions ? shuffleArray(game.questions) : null,
-                    puzzle: game.chessPuzzle ? game.chessPuzzle : null
-                };
-             }
-            break;
-        case 'logic-puzzle':
-            if (game.logicPuzzle) {
-                initialState = { grid: initializeGrid(game.logicPuzzle), isSolutionCorrect: null };
-            }
-            break;
-        case 'sequence':
-            initialState = { currentLevelIndex: 0, selectedAnswer: null, isAnswerCorrect: null };
-            break;
-        case 'word-ninja':
-             if (game.wordNinja) {
-                initialState = { score: 0, lives: 3, level: 0, gameOver: false };
-            }
-            break;
-        case 'focus-taps':
-             if (game.focusTaps) {
-                initialState = { score: 0, lives: 3, level: 0, gameOver: false };
-            }
-            break;
-    }
-    setGameState(initialState);
-    setLoading(false);
-  }, [game]);
+      let initialState = {};
+      switch(foundGame.type) {
+          case 'tongue-twister':
+              if (foundGame.tongueTwisters) {
+                  initialState = {
+                      isRecording: false,
+                      recordedVideo: null,
+                      currentTwister: foundGame.tongueTwisters[0],
+                  };
+              }
+              break;
+          case 'memory':
+              if (foundGame.memoryMatch) {
+                  const memoryCards = shuffleArray([...foundGame.memoryMatch, ...foundGame.memoryMatch])
+                      .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
+                  initialState = { cards: memoryCards, flippedCards: [], moves: 0 };
+              }
+              break;
+          case 'riddle':
+              initialState = { currentRiddleIndex: 0, showRiddleAnswer: false };
+              break;
+          case 'spelling':
+              initialState = { currentSpellingIndex: 0, spellingInput: '', lastSpellingResult: null };
+              break;
+          case 'quiz':
+          case 'math-quiz':
+          case 'chess-puzzle':
+              if (foundGame.questions || foundGame.chessPuzzle) {
+                  initialState = {
+                      currentQuestionIndex: 0,
+                      selectedAnswer: null,
+                      isAnswerCorrect: null,
+                      score: 0,
+                      shuffledQuestions: foundGame.questions ? shuffleArray(foundGame.questions) : null,
+                      puzzle: foundGame.chessPuzzle ? foundGame.chessPuzzle : null
+                  };
+              }
+              break;
+          case 'logic-puzzle':
+              if (foundGame.logicPuzzle) {
+                  initialState = { grid: initializeGrid(foundGame.logicPuzzle), isSolutionCorrect: null };
+              }
+              break;
+          case 'sequence':
+              initialState = { currentLevelIndex: 0, selectedAnswer: null, isAnswerCorrect: null };
+              break;
+          case 'word-ninja':
+              if (foundGame.wordNinja) {
+                  initialState = { score: 0, lives: 3, level: 0, gameOver: false };
+              }
+              break;
+          case 'focus-taps':
+              if (foundGame.focusTaps) {
+                  initialState = { score: 0, lives: 3, level: 0, gameOver: false };
+              }
+              break;
+      }
+      setGameState(initialState);
+      setLoading(false);
+    };
+
+    fetchGame();
+  }, [slug]);
 
   // Camera Permission for Tongue Twister
   useEffect(() => {
@@ -192,29 +198,27 @@ export default function GamePage() {
     }
   }, [gameState.flippedCards, game?.type, gameState.cards]);
 
-    const handleGameCompletion = () => {
+    const handleGameCompletion = useCallback(() => {
         // Handle Brain Lab session progression
         if (source === 'brain-lab') {
-            // Instead of modifying localStorage here, we just navigate back with a flag.
-            // The Brain Lab page will handle the state update.
             router.push('/dashboard/brain-lab?completed=true');
         }
         
-        const questProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
-        if(questProgressRaw){
-            const questProgress = JSON.parse(questProgressRaw);
-            const questRegionId = game?.slug === 'logic-grid-detective' ? 'logic-lake' : game?.slug === 'math-sprint-challenge' ? 'math-mountains' : game?.slug === 'animal-kingdom-memory' ? 'memory-maze' : null;
-            if(questRegionId) {
-                questProgress[questRegionId] = true;
-                 localStorage.setItem(BRAIN_QUEST_STORAGE_KEY, JSON.stringify(questProgress));
+        // Handle Brain Quest progression
+        if (source === 'brain-quest') {
+            const questProgressRaw = localStorage.getItem(BRAIN_QUEST_STORAGE_KEY);
+            let questProgress: Record<string, boolean> = questProgressRaw ? JSON.parse(questProgressRaw) : {};
+            const questRegion = questRegions.find(r => r.gameSlug === slug);
+            if (questRegion) {
+                questProgress[questRegion.id] = true;
+                localStorage.setItem(BRAIN_QUEST_STORAGE_KEY, JSON.stringify(questProgress));
             }
         }
-    }
+    }, [router, slug, source]);
 
-  const handleSubmit = (points: number, message: string) => {
+  const handleSubmit = useCallback(async (points: number, message: string) => {
     if (user && setUser) {
-        const updatedUser = awardPoints(user.id, points, message);
-        setUser(updatedUser);
+        await awardPoints(user.id, points, message).then(setUser);
     }
     toast({
         title: "Submission Successful!",
@@ -222,7 +226,7 @@ export default function GamePage() {
         action: <CheckCircle className="h-5 w-5 text-green-500" />
     });
     handleGameCompletion();
-  }
+  }, [user, setUser, toast, handleGameCompletion]);
 
   // Memory Game Card Flip Handler
   const handleCardFlip = (cardId: number) => {
@@ -244,23 +248,23 @@ export default function GamePage() {
   
   const isGameWon = useMemo(() => game?.type === 'memory' && gameState.cards?.length > 0 && gameState.cards.every((c: CardState) => c.isMatched), [game, gameState.cards]);
   
-  const resetMemoryGame = () => {
+  const resetMemoryGame = useCallback(() => {
      if (game?.memoryMatch) {
         const memoryCards = shuffleArray([...game.memoryMatch, ...game.memoryMatch])
             .map((value, index) => ({ id: index, value, isFlipped: false, isMatched: false }));
         setGameState({ cards: memoryCards, flippedCards: [], moves: 0 });
     }
-  }
+  }, [game]);
 
   // Riddle Game Handlers
-  const handleNextRiddle = () => {
+  const handleNextRiddle = useCallback(() => {
     if (game?.riddles && gameState.currentRiddleIndex < game.riddles.length - 1) {
         setGameState((p:any) => ({...p, currentRiddleIndex: p.currentRiddleIndex + 1, showRiddleAnswer: false}));
     } else {
         handleSubmit(pointsConfig.playBrainGame * (game.riddles?.length || 1), "completing all riddles");
         toast({ title: "Congratulations!", description: "You've completed all the riddles!"});
     }
-  }
+  }, [game, gameState, handleSubmit, toast]);
 
   // Spelling Bee Handlers
   const handlePlayAudio = () => {
@@ -280,28 +284,25 @@ export default function GamePage() {
       }
   }
 
-  const handleNextSpellingWord = () => {
+  const handleNextSpellingWord = useCallback(() => {
       if (game?.spellBee && gameState.currentSpellingIndex < game.spellBee.length - 1) {
           setGameState((p:any) => ({...p, currentSpellingIndex: p.currentSpellingIndex + 1, spellingInput: '', lastSpellingResult: null}));
       } else {
           toast({ title: "Spell Bee Complete!", description: "You finished all the words."});
           handleGameCompletion();
       }
-  }
+  }, [game, gameState, toast, handleGameCompletion]);
 
   // Quiz Game Handlers
   const handleSelectAnswer = (option: string) => {
       if(gameState.isAnswerCorrect !== null) return;
       
       let isCorrect = false;
-      let correctAnswer = '';
 
       if (game?.type === 'chess-puzzle' && gameState.puzzle) {
           isCorrect = option === gameState.puzzle.correctAnswer;
-          correctAnswer = gameState.puzzle.correctAnswer;
       } else if (gameState.shuffledQuestions) {
           isCorrect = option === gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
-          correctAnswer = gameState.shuffledQuestions?.[gameState.currentQuestionIndex].correctAnswer;
       }
 
       setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect, score: p.score + (isCorrect ? 1 : 0)}));
@@ -310,7 +311,7 @@ export default function GamePage() {
       }
   }
 
-  const handleNextQuestion = () => {
+  const handleNextQuestion = useCallback(() => {
     if (game?.type === 'chess-puzzle') {
          toast({ title: `Puzzle Finished!`, description: `You scored ${gameState.score}/1.` });
          handleGameCompletion();
@@ -324,7 +325,7 @@ export default function GamePage() {
           toast({ title: `Quiz Finished!`, description: `You scored ${gameState.score}/${gameState.shuffledQuestions?.length || 0}.` });
           handleGameCompletion();
       }
-  }
+  }, [game, gameState, toast, handleGameCompletion]);
 
     // Logic Puzzle Handlers
     const handleGridClick = (rowItem: string, colItem: string, value: 'yes' | 'no') => {
@@ -336,7 +337,7 @@ export default function GamePage() {
         });
     };
 
-    const handleCheckLogicSolution = () => {
+    const handleCheckLogicSolution = useCallback(() => {
         if (!game?.logicPuzzle) return;
         const { solution, categories } = game.logicPuzzle;
         let isCorrect = true;
@@ -344,9 +345,6 @@ export default function GamePage() {
         const mainCategoryItems = categories[0].items;
         const otherCategoryItems = categories.slice(1).flatMap(c => c.items);
         
-        // This is a simplified check. A full solution requires more complex logic
-        // to handle transitive properties (if A=1 and A=X, then 1=X).
-        // For this grid, we check direct relationships.
         for (const mainItem of mainCategoryItems) {
             const relatedSolutionItems = solution[mainItem];
             if (!relatedSolutionItems) continue;
@@ -361,9 +359,6 @@ export default function GamePage() {
                     isCorrect = false;
                     break;
                 }
-                // We can't reliably check for `gridValue === 'yes'` when it's NOT a solution,
-                // because the user might have correctly deduced a negative relationship ('no')
-                // which is not explicitly in our simple `solution` object.
             }
             if (!isCorrect) break;
         }
@@ -376,13 +371,13 @@ export default function GamePage() {
         } else {
             toast({ variant: 'destructive', title: 'Not Quite!', description: 'Your solution is incorrect. Double-check the clues and your grid.' });
         }
-    };
+    }, [game, gameState, handleSubmit, toast]);
     
-    const resetLogicGrid = () => {
+    const resetLogicGrid = useCallback(() => {
         if (game?.logicPuzzle) {
              setGameState((p:any) => ({...p, grid: initializeGrid(game.logicPuzzle), isSolutionCorrect: null}));
         }
-    }
+    }, [game]);
   
     // Sequence Game Handlers
     const handleSelectSequenceAnswer = (option: string | number) => {
@@ -397,14 +392,14 @@ export default function GamePage() {
         }
     }
 
-    const handleNextSequenceLevel = () => {
+    const handleNextSequenceLevel = useCallback(() => {
         if(game?.sequenceLevels && gameState.currentLevelIndex < game.sequenceLevels.length - 1) {
             setGameState((p:any) => ({...p, currentLevelIndex: p.currentLevelIndex + 1, selectedAnswer: null, isAnswerCorrect: null}));
         } else {
             toast({ title: `Sequence Builder Finished!`, description: `Great job completing all the sequences!` });
             handleGameCompletion();
         }
-    }
+    }, [game, gameState, toast, handleGameCompletion]);
     
     // Word Ninja Handlers
     const handleWordNinjaScore = (newScore: number) => {
@@ -413,18 +408,19 @@ export default function GamePage() {
     const handleWordNinjaMistake = () => {
         setGameState((p:any) => ({...p, lives: p.lives - 1}));
     };
-    const handleWordNinjaGameOver = () => {
+    const handleWordNinjaGameOver = useCallback(() => {
         setGameState((p:any) => ({...p, gameOver: true}));
         handleSubmit(gameState.score, 'playing Word Ninja');
-    };
+    }, [gameState.score, handleSubmit]);
+    
     const resetWordNinja = () => {
         setGameState({ score: 0, lives: 3, level: 0, gameOver: false });
     };
 
-    const handleFocusTapsGameOver = (finalScore: number) => {
+    const handleFocusTapsGameOver = useCallback((finalScore: number) => {
         setGameState((p:any) => ({...p, gameOver: true, score: finalScore }));
         handleSubmit(finalScore, 'playing Focus Taps');
-    }
+    }, [handleSubmit]);
 
   if (loading) {
       return (
@@ -631,7 +627,7 @@ export default function GamePage() {
                         <CardDescription className="text-lg pt-2">{question.question}</CardDescription>
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {question.options.map(option => (
+                        {question.options.map((option: any) => (
                             <Button 
                                 key={option}
                                 variant="outline"
@@ -866,6 +862,13 @@ export default function GamePage() {
         );
     }
   };
+  
+  const questRegions = [
+    { id: 'logic-lake', name: 'Logic Lake', gameSlug: 'logic-grid-detective' },
+    { id: 'math-mountains', name: 'Math Mountains', gameSlug: 'math-sprint-challenge'},
+    { id: 'memory-maze', name: 'Memory Maze', gameSlug: 'animal-kingdom-memory'},
+  ];
+
 
   return (
     <div className="space-y-6">

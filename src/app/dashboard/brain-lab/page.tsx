@@ -6,11 +6,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Brain, CheckCircle, Trophy, Play } from 'lucide-react';
-import { games } from '@/lib/data';
+import { Brain, CheckCircle, Trophy, Play, Loader2 } from 'lucide-react';
 import type { Game } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { getGames } from '@/lib/services/games';
 
 const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
 const DAILY_SESSION_SIZE = 5;
@@ -22,9 +22,9 @@ type DailyGameSession = {
 };
 
 // Function to get a new set of random games
-const getNewDailySession = (): DailyGameSession => {
+const getNewDailySession = (allGames: Game[]): DailyGameSession => {
     const today = new Date().toISOString().split('T')[0];
-    const shuffledGames = [...games]
+    const shuffledGames = [...allGames]
         .filter(g => g.type === 'quiz' || g.type === 'math-quiz' || g.type === 'memory' || g.type === 'riddle') // Filter for replayable games
         .sort(() => 0.5 - Math.random());
     
@@ -43,40 +43,48 @@ const getNewDailySession = (): DailyGameSession => {
 
 export default function BrainLabPage() {
   const [session, setSession] = useState<DailyGameSession | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
-    const storedSessionRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
-    let currentSession: DailyGameSession;
+    const initializeSession = async () => {
+        setLoading(true);
+        const allGames = await getGames();
+        const today = new Date().toISOString().split('T')[0];
+        const storedSessionRaw = localStorage.getItem(DAILY_GAMES_STORAGE_KEY);
+        let currentSession: DailyGameSession;
 
-    if (storedSessionRaw) {
-      const storedSession = JSON.parse(storedSessionRaw);
-      if (storedSession.date === today) {
-        currentSession = storedSession;
-      } else {
-        // New day, new session
-        currentSession = getNewDailySession();
-      }
-    } else {
-      // First time playing or cleared storage
-      currentSession = getNewDailySession();
+        if (storedSessionRaw) {
+            const storedSession = JSON.parse(storedSessionRaw);
+            if (storedSession.date === today) {
+                currentSession = storedSession;
+            } else {
+                // New day, new session
+                currentSession = getNewDailySession(allGames);
+            }
+        } else {
+            // First time playing or cleared storage
+            currentSession = getNewDailySession(allGames);
+        }
+        
+        // Check if we're returning from a completed game
+        const gameCompleted = searchParams.get('completed');
+        if (gameCompleted === 'true' && currentSession.games[currentSession.currentIdx] && !currentSession.games[currentSession.currentIdx].completed) {
+            currentSession.games[currentSession.currentIdx].completed = true;
+            if (currentSession.currentIdx < DAILY_SESSION_SIZE) {
+            currentSession.currentIdx++;
+            }
+            // Clean the URL
+            router.replace('/dashboard/brain-lab');
+        }
+
+        localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(currentSession));
+        setSession(currentSession);
+        setLoading(false);
     }
     
-    // Check if we're returning from a completed game
-    const gameCompleted = searchParams.get('completed');
-    if (gameCompleted === 'true' && currentSession.games[currentSession.currentIdx] && !currentSession.games[currentSession.currentIdx].completed) {
-        currentSession.games[currentSession.currentIdx].completed = true;
-        if (currentSession.currentIdx < DAILY_SESSION_SIZE) {
-           currentSession.currentIdx++;
-        }
-        // Clean the URL
-        router.replace('/dashboard/brain-lab');
-    }
-
-    localStorage.setItem(DAILY_GAMES_STORAGE_KEY, JSON.stringify(currentSession));
-    setSession(currentSession);
+    initializeSession();
   }, [searchParams, router]);
   
   const handleStartNextGame = () => {
@@ -86,13 +94,13 @@ export default function BrainLabPage() {
     }
   }
   
+  if (loading || !session) {
+    return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin"/></div>;
+  }
+  
   const allGamesCompleted = session?.games.every(g => g.completed);
   const progress = session ? (session.games.filter(g => g.completed).length / DAILY_SESSION_SIZE) * 100 : 0;
   const currentChallenge = session && session.currentIdx < DAILY_SESSION_SIZE ? session.games[session.currentIdx] : null;
-
-  if (!session) {
-    return <div>Loading Daily Challenges...</div>;
-  }
 
   return (
     <div className="space-y-8 max-w-2xl mx-auto">
