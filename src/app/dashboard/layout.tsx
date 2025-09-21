@@ -23,25 +23,19 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    if (!isClient || loading) return;
+    if (loading || !isClient) return;
 
     if (!currentUser) {
       router.push("/login");
       return;
     }
-    
-    // Redirect logic based on role
-    if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
-        router.push('/dashboard/parent');
-    } else if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
-         router.push('/dashboard/my-classes');
-    }
-    
-  }, [currentUser, loading, router, isClient, pathname]);
 
-  if (pathname.startsWith('/admin')) {
-      return <>{children}</>;
-  }
+    if (currentUser.role === 'parent' && !['/dashboard/parent', '/dashboard/parental-controls', '/dashboard/wallet', '/dashboard/profile'].some(p => pathname.startsWith(p))) {
+      router.push('/dashboard/parent');
+    } else if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
+      router.push('/dashboard/my-classes');
+    }
+  }, [currentUser, loading, router, isClient, pathname]);
 
   if (loading || !currentUser || !isClient) {
     return (
@@ -51,7 +45,7 @@ export default function DashboardLayout({
       </div>
     );
   }
-  
+
   // Specific checks to show a loading state during redirection for non-student roles on the wrong page.
   if (currentUser.role === 'teacher' && !pathname.startsWith('/dashboard/my-classes')) {
      return (
