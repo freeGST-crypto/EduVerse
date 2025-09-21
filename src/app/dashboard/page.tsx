@@ -1,7 +1,6 @@
 
 'use client';
 import { CreatePost } from '@/components/create-post';
-import { ForYouFeed } from '@/components/for-you-feed';
 import { PostCard } from '@/components/post-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect, Suspense } from 'react';
@@ -22,41 +21,12 @@ import { getTutors } from '@/lib/services/users';
 import { StoryReel } from '@/components/story-reel';
 import { users as allUsers } from '@/lib/data';
 import { UserListDialog } from '@/components/user-list-dialog';
-import PostsFeed from '@/components/posts-feed';
+import TrendingPosts from '@/components/trending-posts';
+import { ForYouFeed } from '@/components/for-you-feed';
 
 const subjects = [
   'All', 'Mathematics', 'Science', 'English', 'History', 'Geography', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'Art', 'Music', 'Mythology', 'Entertainment', 'General Knowledge', 'Current Affairs', 'Environmental Science', 'Civics', 'Economics', 'Cooking'
 ];
-
-function TrendingPosts({ subjectFilter }: { subjectFilter: string }) {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      setLoading(true);
-      const trendingPosts = await getPosts({
-        feedType: 'trending',
-        subject: subjectFilter === 'All' ? undefined : subjectFilter,
-      });
-      setPosts(trendingPosts);
-      setLoading(false);
-    };
-    fetchPosts();
-  }, [subjectFilter]);
-
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <PostCard.Skeleton />
-        <PostCard.Skeleton />
-      </div>
-    );
-  }
-
-  return <PostsFeed initialPosts={posts} feedType='trending' subject={subjectFilter} />;
-}
-
 
 export default function HomePage() {
   const { toast } = useToast();
