@@ -27,7 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CheckCircle, XCircle, UserX, UserCheck, DollarSign, BookOpen, Users as UsersIcon, Eye, Percent, Award, PlusCircle, UserPlus, MessageSquare, Gamepad2, Puzzle, Activity, Handshake, Edit, Trash2, Clapperboard, FileQuestion, Bot, Languages, IndianRupee, Download, Database, AlertCircle, Trophy, Sparkles, Loader2 } from 'lucide-react';
+import { CheckCircle, XCircle, UserX, UserCheck, DollarSign, BookOpen, Users as UsersIcon, Eye, Percent, Award, PlusCircle, UserPlus, MessageSquare, Gamepad2, Puzzle, Activity, Handshake, Edit, Trash2, Clapperboard, FileQuestion, Bot, Languages, IndianRupee, Download, Database, AlertCircle, Trophy, Sparkles, Loader2, Shield } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { FlaggedContent, Partner, PartnerCourse, CoinUsageConfig, CoinPackage, User, Post, Comment, Game, TeacherClass, Contest, Product } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -48,9 +48,10 @@ import { getPosts } from '@/lib/services/posts';
 import { getGames } from '@/lib/services/games';
 import { getPartners, savePartnerCourse, deletePartnerCourse, createPartner, updatePartner, deletePartner } from '@/lib/services/partners';
 import { getContests, createContest, updateContest, deleteContest } from '@/lib/services/contests';
-import { getAllUsers } from '@/lib/services/users';
+import { getAllUsers, updateUserProfile } from '@/lib/services/users';
 import { getProducts } from '@/lib/services/products';
 import { getTeacherClasses } from '@/lib/services/classes';
+import { UserManagement } from '@/components/user-management';
 
 
 export default function AdminPage() {
@@ -360,6 +361,16 @@ export default function AdminPage() {
         setContests(updatedContests);
         setIsContestDialogOpen(false);
     }
+
+    const handleUpdateUserRole = async (userId: string, role: User['role']) => {
+        try {
+            await updateUserProfile(userId, { role });
+            setUsers(prevUsers => prevUsers.map(u => u.id === userId ? { ...u, role } : u));
+            toast({ title: 'User Role Updated' });
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Update Failed' });
+        }
+    };
   
   return (
     <>
@@ -376,12 +387,12 @@ export default function AdminPage() {
           {isSeeding ? 'Seeding Database...' : 'Seed Database'}
         </Button>
       </div>
-      <Tabs defaultValue="content">
+      <Tabs defaultValue="users">
         <ScrollArea className="w-full whitespace-nowrap">
             <TabsList className="inline-flex">
-              <TabsTrigger value="content">Flagged Content</TabsTrigger>
               <TabsTrigger value="users">User Management</TabsTrigger>
-              <TabsTrigger value="activity">Content &amp; Activity</TabsTrigger>
+              <TabsTrigger value="content">Flagged Content</TabsTrigger>
+              <TabsTrigger value="activity">Content & Activity</TabsTrigger>
               <TabsTrigger value="monetization">Monetization</TabsTrigger>
               <TabsTrigger value="points">Points System</TabsTrigger>
               <TabsTrigger value="coin-usage">Coin Usage</TabsTrigger>
@@ -394,6 +405,10 @@ export default function AdminPage() {
              <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin"/></div>
         ) : (
             <>
+                <TabsContent value="users">
+                    <UserManagement allUsers={users} onUpdateRole={handleUpdateUserRole} />
+                </TabsContent>
+
                 <TabsContent value="content">
                 <Card>
                     <CardHeader>
@@ -463,60 +478,10 @@ export default function AdminPage() {
                     </CardContent>
                 </Card>
                 </TabsContent>
-                <TabsContent value="users">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <div>
-                                <CardTitle>Student Management</CardTitle>
-                                <CardDescription>View and manage student users.</CardDescription>
-                            </div>
-                            <Button onClick={handleDownloadUsers}>
-                                <Download className="mr-2 h-4 w-4" />
-                                Download All User Data (CSV)
-                            </Button>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                <TableRow>
-                                    <TableHead>Student</TableHead>
-                                    <TableHead>Class</TableHead>
-                                    <TableHead>School</TableHead>
-                                    <TableHead>Actions</TableHead>
-                                </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {studentUsers.map((user: any) => (
-                                        <TableRow key={user.id}>
-                                            <TableCell className="font-medium flex items-center gap-2">
-                                                <Avatar className="h-8 w-8">
-                                                    <AvatarImage src={user.avatar} />
-                                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p>{user.sudoName} <span className="text-muted-foreground font-normal">@{user.name}</span></p>
-                                                    <p className="text-xs text-muted-foreground">{user.email}</p>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>{user.class}</TableCell>
-                                            <TableCell>{user.school}</TableCell>
-                                            <TableCell>
-                                                <div className="flex gap-2">
-                                                    <Button variant="outline" size="sm"><UserCheck className="mr-2 h-4 w-4" /> View</Button>
-                                                    <Button variant="destructive" size="sm"><UserX className="mr-2 h-4 w-4" /> Ban</Button>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
                 <TabsContent value="activity" className="space-y-6">
                 <Card>
                     <CardHeader>
-                    <CardTitle>User-Created Games &amp; Quizzes</CardTitle>
+                    <CardTitle>User-Created Games & Quizzes</CardTitle>
                     <CardDescription>Monitor all games and quizzes created by users.</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -1141,7 +1106,3 @@ export default function AdminPage() {
     </>
   );
 }
-
-    
-
-    
