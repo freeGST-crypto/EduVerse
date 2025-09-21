@@ -526,3 +526,19 @@ export type Chat = {
     [key: string]: boolean;
   };
 };
+
+// ==============================
+// Contests
+// ==============================
+export type Contest = {
+    id: string;
+    title: string;
+    description: string;
+    icon: string; // LucideIcon name as string
+    status: 'Upcoming' | 'Ongoing' | 'Completed';
+    startDate: Date | string;
+    endDate: Date | string;
+    eligibility: string;
+    prizes: string;
+    terms: string;
+}

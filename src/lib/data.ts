@@ -1,5 +1,5 @@
 
-import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel } from './types';
+import type { User, Post, Comment, StudyRoom, LeaderboardEntry, TalentEntry, Game, Reward, GameScore, TeacherClass, Product, Partner, PointsConfig, CoinUsageConfig, CoinPackage, Achievement, Story, LogicPuzzle, SequenceLevel, WordNinjaLevel, FocusTapsLevel, Contest } from './types';
 import { Timestamp } from 'firebase/firestore';
 
 const now = new Date();
@@ -861,9 +861,25 @@ export const stories: Story[] = [
         createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
     },
 ];
+
+export const contests: Contest[] = [
+    {
+        id: 'contest-annual-science-fair',
+        title: 'Annual Science Fair',
+        description: 'Showcase your most innovative science project to win amazing prizes.',
+        icon: 'FlaskConical',
+        status: 'Ongoing',
+        startDate: new Date(now.getFullYear(), now.getMonth() - 1, 1),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 1),
+        eligibility: 'All students from Class 6 to 12.',
+        prizes: '1st Prize: 10,000 Coins, 2nd Prize: 5,000 Coins, 3rd Prize: 2,500 Coins.',
+        terms: 'Projects must be original and submitted with a video demonstration.'
+    }
+];
     
 
     
+
 
 
 

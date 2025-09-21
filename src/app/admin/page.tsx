@@ -29,14 +29,15 @@ import {
   teacherClasses as mockTeacherClasses,
   games as mockGames,
   products as mockProducts,
+  contests as mockContests,
 } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CheckCircle, XCircle, UserX, UserCheck, DollarSign, BookOpen, Users as UsersIcon, Eye, Percent, Award, PlusCircle, UserPlus, MessageSquare, Gamepad2, Puzzle, Activity, Handshake, Edit, Trash2, Clapperboard, FileQuestion, Bot, Languages, IndianRupee, Download, Database, AlertCircle } from 'lucide-react';
+import { CheckCircle, XCircle, UserX, UserCheck, DollarSign, BookOpen, Users as UsersIcon, Eye, Percent, Award, PlusCircle, UserPlus, MessageSquare, Gamepad2, Puzzle, Activity, Handshake, Edit, Trash2, Clapperboard, FileQuestion, Bot, Languages, IndianRupee, Download, Database, AlertCircle, Trophy, Sparkles } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { FlaggedContent, Partner, PartnerCourse, CoinUsageConfig, CoinPackage, User, Post, Comment, Game, TeacherClass } from '@/lib/types';
+import { FlaggedContent, Partner, PartnerCourse, CoinUsageConfig, CoinPackage, User, Post, Comment, Game, TeacherClass, Contest } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
@@ -48,6 +49,8 @@ import { downloadAsCsv } from '@/lib/utils';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { seedDatabase } from '@/app/admin/actions';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { ContestDialog } from '@/components/contest-dialog';
+import { format } from 'date-fns';
 
 // MOCK DATA - in a real app this would be fetched from a service
 const MOCK_DATA = {
@@ -61,7 +64,8 @@ const MOCK_DATA = {
     products: mockProducts,
     teacherClasses: mockTeacherClasses,
     games: mockGames,
-    partners: mockPartners
+    partners: mockPartners,
+    contests: mockContests
 }
 
 
@@ -78,6 +82,11 @@ export default function AdminPage() {
   const [partners, setPartners] = useState<Partner[]>(MOCK_DATA.partners as Partner[]);
   const [currentPartnerId, setCurrentPartnerId] = useState<string | undefined>(MOCK_DATA.partners[0]?.slug);
   const currentPartner = partners.find(p => p.slug === currentPartnerId);
+
+  // State for Contests
+  const [contests, setContests] = useState<Contest[]>(MOCK_DATA.contests);
+  const [isContestDialogOpen, setIsContestDialogOpen] = useState(false);
+  const [contestToEdit, setContestToEdit] = useState<Contest | undefined>(undefined);
 
   // Dialog states for partners
   const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
@@ -309,6 +318,34 @@ export default function AdminPage() {
             toast({ variant: 'destructive', title: 'No Subscribers', description: 'There are no premium subscribers to download.' });
         }
     };
+
+    // --- Contest Logic ---
+    const handleAddContest = () => {
+        setContestToEdit(undefined);
+        setIsContestDialogOpen(true);
+    }
+    
+    const handleEditContest = (contest: Contest) => {
+        setContestToEdit(contest);
+        setIsContestDialogOpen(true);
+    }
+
+    const handleDeleteContest = (contestId: string) => {
+        setContests(prev => prev.filter(c => c.id !== contestId));
+        toast({ variant: 'destructive', title: "Contest Deleted", description: "The contest has been removed." });
+    }
+
+    const handleSaveContest = (contestData: Omit<Contest, 'id'>) => {
+        if (contestToEdit) {
+            setContests(prev => prev.map(c => c.id === contestToEdit.id ? { ...c, ...contestData } : c));
+            toast({ title: "Contest Updated" });
+        } else {
+            const newContest: Contest = { ...contestData, id: `contest-${Date.now()}`};
+            setContests(prev => [newContest, ...prev]);
+            toast({ title: "Contest Created" });
+        }
+        setIsContestDialogOpen(false);
+    }
   
   return (
     <>
@@ -326,7 +363,7 @@ export default function AdminPage() {
         </Button>
       </div>
       <Tabs defaultValue="content">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-7">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-8">
           <TabsTrigger value="content">Flagged Content</TabsTrigger>
           <TabsTrigger value="users">User Management</TabsTrigger>
           <TabsTrigger value="activity">Content &amp; Activity</TabsTrigger>
@@ -334,6 +371,7 @@ export default function AdminPage() {
           <TabsTrigger value="points">Points System</TabsTrigger>
           <TabsTrigger value="coin-usage">Coin Usage</TabsTrigger>
           <TabsTrigger value="partners">Partner Portal</TabsTrigger>
+          <TabsTrigger value="contests">Contests</TabsTrigger>
         </TabsList>
         <TabsContent value="content">
           <Card>
@@ -1013,6 +1051,65 @@ export default function AdminPage() {
                     onOpenChange={setIsCourseDialogOpen}
                     onSave={handleSaveCourse}
                     course={courseToEdit}
+                />
+            </Dialog>
+        </TabsContent>
+        <TabsContent value="contests">
+            <Dialog open={isContestDialogOpen} onOpenChange={setIsContestDialogOpen}>
+                <Card>
+                    <CardHeader className="flex-row justify-between items-center">
+                        <div>
+                            <CardTitle className="flex items-center gap-2"><Trophy /> Contests &amp; Awards</CardTitle>
+                            <CardDescription>Manage all contests and awards on the platform.</CardDescription>
+                        </div>
+                        <Button onClick={handleAddContest}><PlusCircle className="mr-2 h-4 w-4"/> Create New Contest</Button>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Title</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Dates</TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {contests.map((contest) => (
+                                    <TableRow key={contest.id}>
+                                        <TableCell className="font-medium">{contest.title}</TableCell>
+                                        <TableCell>
+                                             <Badge variant={
+                                                contest.status === 'Ongoing' ? 'default' 
+                                                : contest.status === 'Upcoming' ? 'secondary' 
+                                                : 'outline'
+                                            }>{contest.status}</Badge>
+                                        </TableCell>
+                                        <TableCell>{format(new Date(contest.startDate), 'PP')} - {format(new Date(contest.endDate), 'PP')}</TableCell>
+                                        <TableCell>
+                                             <div className="flex gap-2">
+                                                <Button variant="outline" size="sm" onClick={() => handleEditContest(contest)}><Edit className="mr-2 h-4 w-4"/> Edit</Button>
+                                                <Button variant="destructive" size="sm" onClick={() => handleDeleteContest(contest.id)}><Trash2 className="mr-2 h-4 w-4"/> Delete</Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {contests.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-center text-muted-foreground h-24">
+                                            No contests have been created yet.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+                <ContestDialog 
+                    open={isContestDialogOpen}
+                    onOpenChange={setIsContestDialogOpen}
+                    onSave={handleSaveContest}
+                    contest={contestToEdit}
                 />
             </Dialog>
         </TabsContent>
