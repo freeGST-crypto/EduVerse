@@ -36,9 +36,33 @@ export function PeopleYouMayKnow() {
             return;
         }
 
+        // Create plain objects to pass to the server action
+        const plainCurrentUser = {
+            id: currentUser.id,
+            name: currentUser.name,
+            sudoName: currentUser.sudoName,
+            avatar: currentUser.avatar,
+            school: currentUser.school,
+            class: currentUser.class,
+            subjects: currentUser.subjects || [],
+            sports: currentUser.sports || [],
+        };
+
+        const plainCandidateUsers = candidateUsers.map(u => ({
+            id: u.id,
+            name: u.name,
+            sudoName: u.sudoName,
+            avatar: u.avatar,
+            school: u.school,
+            class: u.class,
+            subjects: u.subjects || [],
+            sports: u.sports || [],
+        }));
+
+
         const recommended = await recommendFriends({
-          currentUser,
-          candidateUsers,
+          currentUser: plainCurrentUser,
+          candidateUsers: plainCandidateUsers,
         });
         setRecommendations(recommended);
       } catch (error) {

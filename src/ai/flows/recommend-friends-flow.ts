@@ -82,10 +82,17 @@ const recommendFriendsFlow = ai.defineFlow(
     outputSchema: RecommendFriendsOutputSchema,
   },
   async (input) => {
+    // Since the currentUser object passed from the client is now plain,
+    // we don't need to do any complex filtering or fallback logic here.
+    // The AI model will handle the recommendations.
+    if (input.candidateUsers.length === 0) {
+      return [];
+    }
+
     const { output } = await recommendFriendsPrompt(input);
     
     if (!output) {
-      // Fallback to simple logic if AI fails
+      // A simple fallback in case the AI model fails to return a valid output.
       return input.candidateUsers
         .filter(u => u.school === input.currentUser.school)
         .slice(0, 3)
