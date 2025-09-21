@@ -363,6 +363,7 @@ export const leaderboard: LeaderboardEntry[] = [
 
 export const talents: TalentEntry[] = [
     {
+        id: 'talent01',
         entryId: 'talent01',
         userId: 'child03',
         mediaUrl: 'https://picsum.photos/seed/talent01/600/400',
@@ -382,6 +383,8 @@ export const talents: TalentEntry[] = [
                 timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
             }
         ],
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
     },
 ];
 
@@ -808,33 +811,6 @@ export const products: Product[] = [
     },
 ];
 
-export const partners: Partner[] = [
-  {
-    name: 'Khan Academy',
-    slug: 'khan-academy',
-    logo: 'https://placehold.co/120x60/000000/FFFFFF/png?text=Khan+Academy',
-    description: 'A non-profit educational organization created in 2008 by Sal Khan, with the goal of creating a set of online tools that help educate students.',
-    coursesOffered: 1000,
-    studentsEnrolled: 100000,
-    featuredCourses: [
-      { id: 'ka-01', title: 'Algebra Basics', description: 'A comprehensive introduction to algebra.', imageUrl: 'https://picsum.photos/seed/ka01/400/225', price: 0, duration: 'Self-paced', mode: 'Online' },
-      { id: 'ka-02', title: 'AP Chemistry', description: 'Prepare for the AP Chemistry exam.', imageUrl: 'https://picsum.photos/seed/ka02/400/225', price: 0, duration: 'Self-paced', mode: 'Online' },
-    ],
-  },
-  {
-    name: 'Coursera',
-    slug: 'coursera',
-    logo: 'https://placehold.co/120x60/2A73CC/FFFFFF/png?text=Coursera',
-    description: 'A world-wide online learning platform founded in 2012 that offers massive open online courses (MOOCs), specializations, and degrees.',
-    coursesOffered: 5000,
-    studentsEnrolled: 500000,
-    featuredCourses: [
-      { id: 'co-01', title: 'Python for Everybody', description: 'Learn the basics of programming with Python.', imageUrl: 'https://picsum.photos/seed/co01/400/225', price: 4900, duration: '3 months', mode: 'Online' },
-      { id: 'co-02', title: 'Google Data Analytics', description: 'Kickstart your career in data analytics.', imageUrl: 'https://picsum.photos/seed/co02/400/225', price: 3900, duration: '6 months', mode: 'Online' },
-    ],
-  },
-];
-
 export const pointsConfig: PointsConfig = {
   createStudyRoom: 50,
   studentJoinsRoom: 5,
@@ -899,47 +875,10 @@ export const stories: Story[] = [
     },
 ];
 
-export const contests: Contest[] = [
-    {
-        id: 'contest-annual-science-fair',
-        title: 'Annual Science Fair',
-        description: 'Showcase your most innovative science project to win amazing prizes.',
-        icon: 'FlaskConical',
-        status: 'Ongoing',
-        startDate: new Date(now.getFullYear(), now.getMonth() - 1, 1),
-        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 1),
-        eligibility: 'All students from Class 6 to 12.',
-        prizes: '1st Prize: 10,000 Coins, 2nd Prize: 5,000 Coins, 3rd Prize: 2,500 Coins.',
-        terms: 'Projects must be original and submitted with a video demonstration.'
-    },
-    {
-        id: 'contest-chess-championship',
-        title: 'Online Chess Championship',
-        description: 'Compete with the brightest minds in the ultimate game of strategy.',
-        icon: 'Brain',
-        status: 'Ongoing',
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-        eligibility: 'All students.',
-        prizes: 'Winner gets 2,000 Coins and the "Chess Master" badge.',
-        terms: 'All games will be timed (10 minutes per player). Fair play is required.'
-    },
-    {
-        id: 'contest-local-cricket-meet',
-        title: 'Local Cricket Meetup - Mumbai',
-        description: 'An friendly offline cricket tournament for students in the Mumbai area.',
-        icon: 'Trophy',
-        status: 'Upcoming',
-        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14),
-        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14),
-        eligibility: 'Students in Mumbai area, Class 8-12.',
-        prizes: 'Winning team gets team jerseys and 500 coins each.',
-        terms: 'Teams of 8. Register your team by [Date]. Parental consent form required.',
-        isOfflineEvent: true,
-        venue: 'Shivaji Park',
-        location: 'Mumbai'
-    }
-];
+// Note: `partners` and `contests` are now fetched from Firestore, so they are removed from here.
+
+export const partners: Partner[] = [];
+export const contests: Contest[] = [];
     
 
     

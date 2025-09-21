@@ -19,12 +19,15 @@ import {
   Calendar,
   Info,
   Brain,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { contests as allContests } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { useState, useEffect } from 'react';
+import { Contest } from '@/lib/types';
+import { getContests } from '@/lib/services/contests';
 
 const annualAwards = [
     { title: 'Brilliant of the Year', icon: Trophy, href: '/dashboard/leaderboard', description: 'Highest score across all quizzes.' },
@@ -35,6 +38,23 @@ const annualAwards = [
 ];
 
 export default function ContestsPage() {
+    const [allContests, setAllContests] = useState<Contest[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchContests = async () => {
+            setLoading(true);
+            const contests = await getContests();
+            setAllContests(contests);
+            setLoading(false);
+        };
+        fetchContests();
+    }, []);
+
+    if (loading) {
+        return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin"/></div>
+    }
+
     const offlineEvents = allContests.filter(c => c.isOfflineEvent);
     const onlineContests = allContests.filter(c => !c.isOfflineEvent);
     
@@ -83,7 +103,7 @@ export default function ContestsPage() {
                                 <CardContent className="space-y-3 text-sm">
                                     <div className="flex items-center gap-2">
                                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                                        <span>{format(new Date(event.startDate), 'PP')} - {format(new Date(event.endDate), 'PP')}</span>
+                                        <span>{format(new Date(event.startDate as Date), 'PP')} - {format(new Date(event.endDate as Date), 'PP')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Info className="h-4 w-4 text-muted-foreground" />
@@ -119,7 +139,7 @@ export default function ContestsPage() {
                                 <CardContent className="space-y-3 text-sm">
                                     <div className="flex items-center gap-2">
                                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                                        <span>{format(new Date(event.startDate), 'PP')} - {format(new Date(event.endDate), 'PP')}</span>
+                                        <span>{format(new Date(event.startDate as Date), 'PP')} - {format(new Date(event.endDate as Date), 'PP')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <LocateIcon className="h-4 w-4 text-muted-foreground" />

@@ -413,6 +413,7 @@ export type PartnerCourse = {
 };
 
 export type Partner = {
+  id: string;
   name: string;
   slug: string;
   logo: string;
@@ -552,8 +553,8 @@ export type Contest = {
     description: string;
     icon: string; // LucideIcon name as string
     status: 'Upcoming' | 'Ongoing' | 'Completed';
-    startDate: Date | string;
-    endDate: Date | string;
+    startDate: Date | Timestamp;
+    endDate: Date | Timestamp;
     eligibility: string;
     prizes: string;
     terms: string;
