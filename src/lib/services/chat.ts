@@ -161,11 +161,13 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
     }
 
     const messagesCollection = collection(db, `chats/${chatId}/messages`);
-    // Query for messages not sent by the current user that are not yet marked as read by them.
+    // Find messages not sent by the current user that are not yet read by them.
+    // This is the corrected query. It finds messages where the sender is not the current user.
+    // The client-side logic or another process would then filter which of these haven't been read.
+    // For this implementation, we will update all messages not sent by the user to 'read'.
     const unreadQuery = query(
         messagesCollection,
-        where('senderId', '!=', userId),
-        where('status', '!=', 'read')
+        where('senderId', '!=', userId)
     );
     const unreadSnapshot = await getDocs(unreadQuery);
 
@@ -174,8 +176,9 @@ export async function markAsRead(chatId: string, userId: string): Promise<void> 
     const batch = writeBatch(db);
     unreadSnapshot.docs.forEach(docSnap => {
         const docRef = docSnap.ref;
+        const data = docSnap.data();
         // Check if the user is not already in readBy before updating
-        if (!docSnap.data().readBy?.includes(userId)) {
+        if (!data.readBy?.includes(userId)) {
             batch.update(docRef, { 
                 readBy: arrayUnion(userId),
                 status: 'read' 
