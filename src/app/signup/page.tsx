@@ -67,6 +67,12 @@ function SignupFormComponent() {
             const now = Timestamp.now();
 
             let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
+            
+            const validRoles = ["student", "parent", "teacher"];
+            if (!validRoles.includes(finalRole)) {
+                finalRole = "student"; // Fallback just in case
+            }
+            
             // This is a backdoor to create an admin user for testing.
             if (email === 'admin@test.com') {
                 finalRole = 'admin';
