@@ -263,7 +263,7 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
 }
 
 
-PostCard.Skeleton = function PostCardSkeleton() {
+export function PostCardSkeleton() {
     return (
         <Card>
             <CardHeader className="flex flex-row items-center gap-4">

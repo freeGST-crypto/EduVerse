@@ -1,7 +1,7 @@
 
 import PostsFeed from "@/components/posts-feed";
 import { getPosts } from "@/lib/services/posts";
-import { PostCard } from "@/components/post-card";
+import { PostCardSkeleton } from "@/components/post-card";
 import { Suspense } from "react";
 
 async function TrendingFeed() {
@@ -21,8 +21,8 @@ export default function PostsPage() {
       <div>
         <Suspense fallback={
             <div className="space-y-4">
-                <PostCard.Skeleton />
-                <PostCard.Skeleton />
+                <PostCardSkeleton />
+                <PostCardSkeleton />
             </div>
         }>
             <TrendingFeed />
