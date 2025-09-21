@@ -1,36 +1,48 @@
 
-import { Suspense } from "react";
+'use client';
+
+import { useState, useEffect } from "react";
 import { PostCard } from "./post-card";
 import PostsFeed from "./posts-feed";
 import { getPosts } from "@/lib/services/posts";
-import { auth } from "@/lib/firebase/client-app";
-import { getUserProfile } from "@/lib/services/users";
-
-async function FollowingPosts() {
-    const firebaseUser = auth.currentUser;
-    if (!firebaseUser) return <PostsFeed initialPosts={[]} feedType="following" />;
-
-    const user = await getUserProfile(firebaseUser.uid);
-    if (!user) return <PostsFeed initialPosts={[]} feedType="following" />;
-    
-    const posts = await getPosts({
-        feedType: 'following',
-        userId: user.id,
-        following: user.following,
-    });
-
-    return <PostsFeed initialPosts={posts} feedType="following" />;
-}
+import { useAuth } from "@/hooks/use-auth";
+import type { Post } from "@/lib/types";
 
 export function FollowingFeed() {
-    return (
-         <Suspense fallback={
+    const { user } = useAuth();
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (!user) return;
+
+        const fetchFollowingPosts = async () => {
+            setLoading(true);
+            try {
+                const followingPosts = await getPosts({
+                    feedType: 'following',
+                    userId: user.id,
+                    following: user.following,
+                });
+                setPosts(followingPosts);
+            } catch (error) {
+                console.error("Failed to fetch following posts:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchFollowingPosts();
+    }, [user]);
+
+    if (loading) {
+        return (
             <div className="space-y-4">
                 <PostCard.Skeleton />
                 <PostCard.Skeleton />
             </div>
-        }>
-            <FollowingPosts />
-        </Suspense>
-    );
+        );
+    }
+
+    return <PostsFeed initialPosts={posts} feedType="following" />;
 }

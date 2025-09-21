@@ -52,12 +52,10 @@ export default function HomePage() {
     const fetchInitialData = async () => {
         try {
             setPostsLoading(true);
-            const [fetchedTutors, initialPosts] = await Promise.all([
+            const [fetchedTutors] = await Promise.all([
                 getTutors(),
-                getPosts({feedType: 'trending'})
             ]);
             setTutors(fetchedTutors as Tutor[]);
-            setPosts(initialPosts);
         } catch (error) {
             console.error("Failed to fetch initial data", error);
             toast({
