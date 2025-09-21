@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BookCopy, GraduationCap, Loader2, User } from "lucide-react";
+import { BookCopy, GraduationCap, Loader2, User, Shield } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect, Suspense } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -28,8 +28,8 @@ function SignupFormComponent() {
     
     useEffect(() => {
         const roleFromQuery = searchParams.get('role');
-        if (roleFromQuery === 'teacher') {
-            setRole('teacher');
+        if (roleFromQuery === 'teacher' || roleFromQuery === 'parent' || roleFromQuery === 'student') {
+            setRole(roleFromQuery);
         }
     }, [searchParams]);
 
@@ -149,7 +149,7 @@ function SignupFormComponent() {
                       htmlFor="parent"
                       className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                     >
-                       <User className="mb-1 h-5 w-5" />
+                       <Shield className="mb-1 h-5 w-5" />
                       Parent
                     </Label>
                   </div>
