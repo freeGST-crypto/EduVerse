@@ -17,10 +17,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { teacherClasses as allTeacherClasses } from '@/lib/data';
 import { PlusCircle, Users, Eye, Edit, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TeacherClass } from '@/lib/types';
 import {
   AlertDialog,
@@ -33,11 +32,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { getTeacherClasses } from '@/lib/services/classes';
 
 export default function MyClassesPage() {
     const { toast } = useToast();
-    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>(allTeacherClasses);
+    const [teacherClasses, setTeacherClasses] = useState<TeacherClass[]>([]);
 
+    useEffect(() => {
+        const fetchClasses = async () => {
+            const classes = await getTeacherClasses();
+            setTeacherClasses(classes);
+        };
+        fetchClasses();
+    }, []);
 
     const handleAction = (action: string, className: string) => {
         toast({
