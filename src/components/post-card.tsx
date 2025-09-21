@@ -159,13 +159,7 @@ export function PostCard({ post, onLike, onComment, onReport, onDelete, onUpdate
                      {post.type === 'video' && post.videoUrl ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                             {post.videoUrl.includes('placehold.co') ? (
-                                <div className="w-full h-full flex flex-col items-center justify-center bg-secondary text-secondary-foreground">
-                                    <Image src={post.videoUrl} alt="Video placeholder" width={600} height={400} className="w-full h-auto" />
-                                    <div className="absolute bottom-2 left-2 right-2 bg-black/50 text-white text-xs p-2 rounded-md flex items-center gap-2">
-                                        <Info className="h-4 w-4"/>
-                                        <span>This is a placeholder. Full video upload requires Firebase Storage.</span>
-                                    </div>
-                                </div>
+                                <video src="https://www.w3schools.com/html/mov_bbb.mp4" className="h-full w-full" controls />
                             ) : (
                                 <video src={post.videoUrl} className="h-full w-full" controls />
                             )}
