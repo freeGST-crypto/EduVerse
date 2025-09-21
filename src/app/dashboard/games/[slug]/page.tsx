@@ -19,6 +19,9 @@ import { WordNinjaGame } from '@/components/word-ninja-game';
 import { FocusTapsGame } from '@/components/focus-taps-game';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
+import { awardPoints } from '@/lib/points';
+import { pointsConfig } from '@/lib/data';
 
 
 const DAILY_GAMES_STORAGE_KEY = 'eduverse-daily-games';
@@ -62,6 +65,7 @@ export default function GamePage() {
   const searchParams = useSearchParams();
   const source = searchParams.get('source');
   const { toast } = useToast();
+  const { user, setUser } = useAuth();
   const slug = typeof params.slug === 'string' ? params.slug : '';
   const game = useMemo(() => games.find((g) => g.slug === slug), [slug]);
 
@@ -208,6 +212,10 @@ export default function GamePage() {
     }
 
   const handleSubmit = (points: number, message: string) => {
+    if (user && setUser) {
+        const updatedUser = awardPoints(user.id, points, message);
+        setUser(updatedUser);
+    }
     toast({
         title: "Submission Successful!",
         description: `You've earned ${points} points for ${message}!`,
@@ -249,7 +257,7 @@ export default function GamePage() {
     if (game?.riddles && gameState.currentRiddleIndex < game.riddles.length - 1) {
         setGameState((p:any) => ({...p, currentRiddleIndex: p.currentRiddleIndex + 1, showRiddleAnswer: false}));
     } else {
-        handleSubmit(50, "completing all riddles");
+        handleSubmit(pointsConfig.playBrainGame * (game.riddles?.length || 1), "completing all riddles");
         toast({ title: "Congratulations!", description: "You've completed all the riddles!"});
     }
   }
@@ -265,7 +273,7 @@ export default function GamePage() {
       const correctWord = game.spellBee[gameState.currentSpellingIndex].word;
       if (gameState.spellingInput.trim().toUpperCase() === correctWord.toUpperCase()) {
           setGameState((p:any) => ({...p, lastSpellingResult: 'correct'}));
-          handleSubmit(15, "spelling a word correctly");
+          handleSubmit(pointsConfig.playBrainGame, "spelling a word correctly");
       } else {
           setGameState((p:any) => ({...p, lastSpellingResult: 'incorrect'}));
            toast({ variant: 'destructive', title: "Incorrect!", description: `The correct spelling was ${correctWord}.`});
@@ -298,7 +306,7 @@ export default function GamePage() {
 
       setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect, score: p.score + (isCorrect ? 1 : 0)}));
       if (isCorrect) {
-          handleSubmit(10, "answering a question correctly");
+          handleSubmit(pointsConfig.playBrainGame, "answering a question correctly");
       }
   }
 
@@ -385,7 +393,7 @@ export default function GamePage() {
         const isCorrect = option === level.correctAnswer;
         setGameState((p:any) => ({...p, selectedAnswer: option, isAnswerCorrect: isCorrect}));
         if (isCorrect) {
-            handleSubmit(20, "completing a sequence level");
+            handleSubmit(pointsConfig.playBrainGame, "completing a sequence level");
         }
     }
 
@@ -486,7 +494,7 @@ export default function GamePage() {
                     )
                 ) : (
                     <>
-                        <Button onClick={() => handleSubmit(25, "completing the tongue-twister challenge")} size="lg" className="bg-green-600 hover:bg-green-700">
+                        <Button onClick={() => handleSubmit(pointsConfig.playBrainGame, "completing the tongue-twister challenge")} size="lg" className="bg-green-600 hover:bg-green-700">
                            <Upload className="mr-2 h-5 w-5" /> Submit & Earn Points
                         </Button>
                          <Button onClick={handleNextRiddle} size="lg" variant="outline">
@@ -510,7 +518,7 @@ export default function GamePage() {
                         <Card className="text-center p-8">
                             <CardTitle className="text-3xl text-green-500 mb-4">You Won!</CardTitle>
                             <CardDescription className="mb-6">You matched all the cards in {gameState.moves} moves.</CardDescription>
-                            <Button size="lg" onClick={() => handleSubmit(50, "completing the Memory Game")}>Claim 50 Points</Button>
+                            <Button size="lg" onClick={() => handleSubmit(pointsConfig.playBrainGame * 2, "completing the Memory Game")}>Claim Points</Button>
                         </Card>
                     ) : (
                         <div className="grid grid-cols-4 gap-4" style={{ perspective: '1000px' }}>

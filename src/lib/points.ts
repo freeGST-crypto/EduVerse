@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User, Transaction } from "@/lib/types";

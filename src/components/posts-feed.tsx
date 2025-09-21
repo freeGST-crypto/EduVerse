@@ -75,11 +75,25 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
 
      const handleAddComment = async (postId: string, text: string) => {
         if (!user || !setUser) return;
-        const newComment = await addComment(postId, user.id, text);
+        
+        try {
+            const newComment = await addComment(postId, user.id, text);
+            if (newComment.isFlagged) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Comment Under Review',
+                    description: 'Your comment has been flagged for potentially harmful content and is now under review.',
+                });
+                return;
+            }
 
-        if (newComment && !newComment.isFlagged) {
             const basePoints = pointsConfig.answerQuestion;
-            awardPoints(user.id, basePoints, `commenting on post ${postId}`);
+            // The awardPoints function is a simulation and needs to be replaced by a real backend call.
+            // For now, it updates a local version of users.
+            const updatedUser = awardPoints(user.id, basePoints, `commenting on post ${postId}`);
+            
+            // To see the change reflected in the UI, we must update the auth context's user state.
+            setUser(updatedUser);
 
             setPosts(prevPosts => prevPosts.map(p => {
                 if (p.id === postId) {
@@ -92,11 +106,12 @@ export default function PostsFeed({ feedType = 'trending', subject }: PostsFeedP
                 return p;
             }));
             toast({ title: 'Comment posted!', description: `You earned ${basePoints} points!` });
-        } else if (newComment?.isFlagged) {
-             toast({
+
+        } catch (error) {
+            toast({
                 variant: 'destructive',
-                title: 'Comment Under Review',
-                description: 'Your comment has been flagged for containing potentially harmful content and is now under review.',
+                title: 'Error Posting Comment',
+                description: 'Could not post your comment at this time.',
             });
         }
     };

@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import { studyRooms as allStudyRooms, games as allGames, pointsConfig } from "@/lib/data";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { awardPoints } from "@/lib/points";
 
 const earningActions = [
     { source: 'quiz', points: 50, icon: BookOpen, label: 'Complete a Quiz' },
@@ -28,23 +29,9 @@ export default function WalletPage() {
 
   const handleEarnPoints = (source: string, points: number) => {
     if (!user || !setAuthUser) return;
-
-    const newTransaction: Transaction = {
-        id: `tx_${Date.now()}`,
-        type: 'earn',
-        description: `Simulated: ${source}`,
-        amount: points,
-        date: new Date().toISOString()
-    };
     
-    setAuthUser(prevUser => {
-        if (!prevUser) return null;
-        return {
-            ...prevUser,
-            coins: prevUser.coins + points,
-            transactions: [newTransaction, ...prevUser.transactions]
-        }
-    });
+    const updatedUser = awardPoints(user.id, points, `Simulated: ${source}`);
+    setAuthUser(updatedUser);
 
     toast({
         title: "Points Earned!",
