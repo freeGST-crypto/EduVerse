@@ -10,7 +10,11 @@ import Link from "next/link";
 import { useState, useEffect, Suspense } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { auth, db } from "@/lib/firebase/client-app";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { 
+  createUserWithEmailAndPassword, 
+  updateProfile,
+  User as FirebaseUser,
+} from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { doc, setDoc, Timestamp } from "firebase/firestore";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -65,17 +69,17 @@ function SignupFormComponent() {
             // Step 3: Create user document in Firestore
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
-
+            
             const validRoles = ["student", "parent", "teacher"];
             let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
 
             if (!validRoles.includes(finalRole)) {
-                finalRole = "student"; // Fallback just in case
+              finalRole = "student"; // fallback just in case
             }
-            
-            // This is a backdoor to create an admin user for testing.
+
+            // Backdoor for admin
             if (email === 'admin@test.com') {
-                finalRole = 'admin';
+              finalRole = 'admin';
             }
             
             const newUserProfile = {
@@ -84,7 +88,7 @@ function SignupFormComponent() {
                 name: name,
                 sudoName: name.replace(/\s+/g, '_').toLowerCase() || 'new_user',
                 email: firebaseUser.email,
-                role: finalRole,
+                role: finalRole, // Use the validated finalRole
                 avatar: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 class: '1', // Default value
@@ -209,3 +213,5 @@ export default function SignupPage() {
         </Suspense>
     )
 }
+
+    

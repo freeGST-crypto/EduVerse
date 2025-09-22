@@ -124,7 +124,7 @@ export default function DashboardHeader({ user }: { user: User }) {
             currentNavItems = navItems;
     }
 
-  const currentPage = currentNavItems.find(item => pathname.startsWith(item.href)) || currentNavItems[0] || { label: "Dashboard" };
+  const currentPage = currentNavItems.find(item => pathname.startsWith(item.href)) || { label: "Dashboard" };
   
   const handleLanguageChange = async (lang: string) => {
     if (lang === 'en' || !setUser) return;
@@ -257,3 +257,5 @@ export default function DashboardHeader({ user }: { user: User }) {
     </header>
   );
 }
+
+    

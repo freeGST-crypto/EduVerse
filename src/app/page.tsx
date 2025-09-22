@@ -64,7 +64,7 @@ export default function LandingPage() {
                         <p>✓ Manage your child's wallet and purchases.</p>
                     </CardContent>
                     <CardFooter>
-                         <Button asChild variant="outline" className="w-full">
+                         <Button asChild className="w-full">
                             <Link href="/signup?role=parent">Sign up as a Parent</Link>
                         </Button>
                     </CardFooter>
@@ -102,3 +102,5 @@ export default function LandingPage() {
     </main>
   );
 }
+
+    

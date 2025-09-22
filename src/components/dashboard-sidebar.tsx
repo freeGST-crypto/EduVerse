@@ -123,3 +123,5 @@ export default function DashboardSidebar({ user }: { user: User }) {
     </aside>
   );
 }
+
+    

@@ -28,8 +28,7 @@ export default function DashboardLayout({
     }
 
     const role = currentUser.role;
-    const baseDashboardPath = "/dashboard";
-    const isAtBaseDashboard = pathname === baseDashboardPath;
+    const isAtBaseDashboard = pathname === "/dashboard";
 
     // 1. Redirect users from the base /dashboard path to their specific home.
     if (isAtBaseDashboard) {
@@ -52,7 +51,8 @@ export default function DashboardLayout({
         "/dashboard/my-classes",
         "/dashboard/profile",
     ];
-
+    
+    // Check if the current path is NOT the base path and NOT allowed for the specific role.
     if (
       role === 'parent' &&
       !allowedParentPaths.some((p) => pathname.startsWith(p))
@@ -63,11 +63,16 @@ export default function DashboardLayout({
       !allowedTeacherPaths.some((p) => pathname.startsWith(p))
     ) {
       router.push("/dashboard/my-classes");
+    } else if (role === 'admin' && !pathname.startsWith('/admin')) {
+      router.push('/admin');
     } else if (
-      role === 'admin' &&
-      !pathname.startsWith('/admin')
+      role === 'student' && (
+        pathname.startsWith('/dashboard/parent') || 
+        pathname.startsWith('/dashboard/my-classes') ||
+        pathname.startsWith('/admin')
+      )
     ) {
-        router.push('/admin');
+      router.push('/dashboard/student');
     }
 
   }, [currentUser, loading, router, isClient, pathname]);
@@ -87,11 +92,10 @@ export default function DashboardLayout({
      return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading your dashboard...</p>
+        <p className="ml-2">Routing to your dashboard...</p>
       </div>
     );
   }
-
 
   return (
     <div className="flex min-h-screen w-full">
@@ -105,3 +109,5 @@ export default function DashboardLayout({
     </div>
   );
 }
+
+    
