@@ -66,9 +66,9 @@ function SignupFormComponent() {
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
 
-            let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
-            
             const validRoles = ["student", "parent", "teacher"];
+            let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
+
             if (!validRoles.includes(finalRole)) {
                 finalRole = "student"; // Fallback just in case
             }
@@ -82,7 +82,7 @@ function SignupFormComponent() {
                 id: firebaseUser.uid,
                 userId: firebaseUser.uid,
                 name: name,
-                sudoName: name.replace(/\s+/g, '_'),
+                sudoName: name.replace(/\s+/g, '_').toLowerCase() || 'new_user',
                 email: firebaseUser.email,
                 role: finalRole,
                 avatar: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,

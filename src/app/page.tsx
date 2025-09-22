@@ -25,6 +25,11 @@ export default function LandingPage() {
         <p className="mt-4 text-xl text-muted-foreground">
           Your universe of learning, community, and growth.
         </p>
+        <div className="mt-8 text-center">
+          <Button asChild size="lg">
+            <Link href="/login">Sign In</Link>
+          </Button>
+        </div>
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
@@ -40,7 +45,7 @@ export default function LandingPage() {
                         <p>✓ Showcase your talent and creativity.</p>
                     </CardContent>
                     <CardFooter>
-                        <Button asChild size="lg" className="w-full">
+                        <Button asChild variant="outline" className="w-full">
                             <Link href="/signup?role=student">Join as a Student</Link>
                         </Button>
                     </CardFooter>
@@ -59,7 +64,7 @@ export default function LandingPage() {
                         <p>✓ Manage your child's wallet and purchases.</p>
                     </CardContent>
                     <CardFooter>
-                         <Button asChild size="lg" className="w-full">
+                         <Button asChild variant="outline" className="w-full">
                             <Link href="/signup?role=parent">Sign up as a Parent</Link>
                         </Button>
                     </CardFooter>
@@ -78,7 +83,7 @@ export default function LandingPage() {
                         <p>✓ Partner with us to feature your courses.</p>
                     </CardContent>
                     <CardFooter>
-                         <Button asChild size="lg" className="w-full">
+                         <Button asChild variant="outline" className="w-full">
                             <Link href="/signup?role=teacher">Join as an Educator</Link>
                         </Button>
                     </CardFooter>
