@@ -70,14 +70,8 @@ function SignupFormComponent() {
             const userDocRef = doc(db, "users", firebaseUser.uid);
             const now = Timestamp.now();
             
-            const validRoles = ["student", "parent", "teacher"];
             let finalRole: 'student' | 'parent' | 'teacher' | 'admin' = role;
 
-            if (!validRoles.includes(finalRole)) {
-              finalRole = "student"; // fallback just in case
-            }
-
-            // Backdoor for admin
             if (email === 'admin@test.com') {
               finalRole = 'admin';
             }
@@ -88,7 +82,7 @@ function SignupFormComponent() {
                 name: name,
                 sudoName: name.replace(/\s+/g, '_').toLowerCase() || 'new_user',
                 email: firebaseUser.email,
-                role: finalRole, // Use the validated finalRole
+                role: finalRole,
                 avatar: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 avatarUrl: `https://picsum.photos/seed/${firebaseUser.uid}/200/200`,
                 class: '1', // Default value
@@ -213,5 +207,3 @@ export default function SignupPage() {
         </Suspense>
     )
 }
-
-    
